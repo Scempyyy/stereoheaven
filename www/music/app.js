@@ -121,6 +121,9 @@
     acctMsg: '',
     sessionsList: [],
     wrappedData: null,
+    listeningStats: loadJSON('scempyy_stats_v1', {}),
+    statsMode: 'monthly',
+    statsMonth: new Date().toISOString().slice(0, 7),
     aiDjReply: '',
     partyRoomCode: new URLSearchParams(location.search).get('room') || localStorage.getItem('scempyy_party_code') || '',
     partyDevName: devName,
@@ -153,6 +156,7 @@
       localStorage.setItem('scempyy_snoozed', JSON.stringify(state.snoozed || {}));
       localStorage.setItem('scempyy_offline_tracks', JSON.stringify((state.offlineTracks || []).slice(0, 100)));
       localStorage.setItem('scempyy_followed_artists', JSON.stringify((state.followedArtists || []).slice(0, 100)));
+      localStorage.setItem('scempyy_stats_v1', JSON.stringify(state.listeningStats || {}));
       localStorage.setItem(STATE_KEY, JSON.stringify({
         volume: state.volume, muted: state.muted, shuffleMode: state.shuffleMode,
         repeatMode: state.repeatMode, crossfadeSec: state.crossfadeSec, speed: state.speed,
@@ -165,6 +169,57 @@
         localStorage.setItem('scempyy_user_token', state.userToken);
       }
     } catch {}
+  };
+
+  const _ymNow = () => new Date().toISOString().slice(0, 7);
+  const _ensureBucket = ym => {
+    state.listeningStats[ym] = state.listeningStats[ym] || { secs: 0, plays: 0, artists: {}, tracks: {} };
+    return state.listeningStats[ym];
+  };
+  let _lastStatTick = 0;
+  const recordListenSec = () => {
+    const now = Date.now();
+    if (!_lastStatTick) { _lastStatTick = now; return; }
+    const dt = (now - _lastStatTick) / 1000;
+    if (dt < 5) return;
+    _lastStatTick = now;
+    const b = _ensureBucket(_ymNow());
+    b.secs = Math.round((b.secs || 0) + Math.min(dt, 15));
+    try { localStorage.setItem('scempyy_stats_v1', JSON.stringify(state.listeningStats)); } catch {}
+  };
+  const recordPlayStat = t => {
+    if (!t || !t.title) return;
+    _lastStatTick = Date.now();
+    const b = _ensureBucket(_ymNow());
+    b.plays = (b.plays || 0) + 1;
+    const art = String(t.artist || 'Unknown').split(',')[0].trim() || 'Unknown';
+    b.artists[art] = (b.artists[art] || 0) + 1;
+    const trk = `${t.title} — ${art}`;
+    b.tracks[trk] = (b.tracks[trk] || 0) + 1;
+    try { localStorage.setItem('scempyy_stats_v1', JSON.stringify(state.listeningStats)); } catch {}
+  };
+  const computeStatsView = () => {
+    const isYearly = state.statsMode === 'yearly';
+    const ym = state.statsMonth || _ymNow();
+    const yr = ym.slice(0, 4);
+    const agg = { secs: 0, plays: 0, artists: {}, tracks: {} };
+    const mergeB = b => {
+      if (!b) return;
+      agg.secs += b.secs || 0;
+      agg.plays += b.plays || 0;
+      Object.entries(b.artists || {}).forEach(([k, v]) => { agg.artists[k] = (agg.artists[k] || 0) + v; });
+      Object.entries(b.tracks || {}).forEach(([k, v]) => { agg.tracks[k] = (agg.tracks[k] || 0) + v; });
+    };
+    if (isYearly) {
+      Object.keys(state.listeningStats || {}).filter(k => k.startsWith(yr + '-')).forEach(k => mergeB(state.listeningStats[k]));
+    } else {
+      mergeB((state.listeningStats || {})[ym]);
+    }
+    const [y, m] = ym.split('-').map(Number);
+    const label = isYearly ? `${yr} Yearly` : new Date(y || 2026, (m || 1) - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+    const topArtists = Object.entries(agg.artists).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const topTracks = Object.entries(agg.tracks).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    return { label, minutes: Math.round(agg.secs / 60), plays: agg.plays, uniqueArtists: Object.keys(agg.artists).length, topArtists, topTracks };
   };
 
   // --- 3-Deck Web Audio Engine (audioA + audioB Crossfade + splitAudio L/R) + YT Fallback ---
@@ -482,6 +537,7 @@
       if (deck !== activeDeck || ytFallbackActive) return;
       state.curTime = deck.currentTime || 0;
       state.durTime = deck.duration || state.current.dur || 0;
+      recordListenSec();
       if (state.sbEnabled && state.skipSegments.length) {
         for (const [a, b] of state.skipSegments) {
           if (state.curTime >= a && state.curTime < b - 0.5) { deck.currentTime = b; toast('Skipped promo/sponsor'); break; }
@@ -531,6 +587,7 @@
     state.durTime = t.dur || 0;
     state.sourceStatus = 'Resolving 320kbps...';
     if (!state.history.some(h => h.yt && h.yt === t.yt)) state.history.push(state.current);
+    recordPlayStat(state.current);
     saveLocal();
     render();
     fetchLyrics(state.current);
@@ -1188,13 +1245,17 @@
       return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Party Room"><div class="sheet-head"><div><div class="section-kicker">MULTI-DEVICE SYNC</div><h2>Party Room</h2></div>${close}</div><p class="sheet-description">${esc(state.partyStatus || 'Host or join a live room across phone & laptop:')}</p><div class="party-row-inputs"><input id="party-code-inp" class="auth-input" value="${esc(state.partyRoomCode)}" placeholder="Room code (e.g. VIBE99)"><input id="party-dev-inp" class="auth-input" value="${esc(state.partyDevName)}" placeholder="Device name"></div><div class="chips" style="margin:6px 0 12px;"><button class="filter-chip ${state.partyRole === 'host' ? 'is-selected' : ''}" data-party-role="host">Host Room</button><button class="filter-chip ${state.partyRole === 'listener' ? 'is-selected' : ''}" data-party-role="listener">Join as Listener</button><button class="primary-button" data-party-join>Connect</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"><button class="secondary-button" data-copy-party="${esc(shareUrl)}">Copy Public Link</button><button class="secondary-button" data-party-vote>+ Nominate Current</button><a class="primary-button" href="/music/party/index.html" style="text-decoration:none;">Party Aux DJ ↗</a></div>${state.partyMembers.length ? `<div class="studio-list">${state.partyMembers.map(m => `<button data-remote-cmd="${esc(m.device_id)}"><span><strong>${esc(m.device_name || m.device_id)}</strong><small>${esc(m.role || 'listener')} · Tap to send Next</small></span><span>●</span></button>`).join('')}</div>` : ''}${state.partyVotes.length ? `<div class="studio-ctrl" style="margin-top:10px;"><label>Queue Votes</label><div class="studio-list">${state.partyVotes.map(v => `<button data-party-upvote="${esc(v.yt || v.title)}"><span><strong>${esc(v.title)}</strong><small>${esc(v.artist || '')}</small></span><span>▲ ${v.votes || 1}</span></button>`).join('')}</div></div>` : ''}</section></div>`;
     }
     if (state.overlay === 'Wrapped') {
-      const w = state.wrappedData || {};
-      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Wrapped"><div class="sheet-head"><div><div class="section-kicker">LISTENING STATS</div><h2>STEREOHEAVEN Wrapped</h2></div>${close}</div><div class="studio-list"><button><span><strong>Total Plays</strong><small>${w.total_plays || state.history.length} tracks</small></span><span>🎧</span></button><button><span><strong>Liked Songs</strong><small>${state.liked.length} favorites</small></span><span>💜</span></button><button><span><strong>Top Artist</strong><small>${esc(w.top_artist || state.current.artist || 'AP Dhillon')}</small></span><span>★</span></button></div></section></div>`;
+      const sv = computeStatsView();
+      const topArt = sv.topArtists.length ? `${sv.topArtists[0][0]} (${sv.topArtists[0][1]} plays)` : (state.wrappedData?.top_artist || state.current.artist || 'None yet');
+      const otherArts = sv.topArtists.slice(1).map((a, i) => `#${i + 2} ${a[0]}`).join(' · ');
+      const topTrk = sv.topTracks.length ? `${sv.topTracks[0][0]} (${sv.topTracks[0][1]}x)` : (state.current.title || 'None yet');
+      const otherTrks = sv.topTracks.slice(1).map((t, i) => `#${i + 2} ${t[0]}`).join(' · ');
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="STEREOHEAVEN Stats"><div class="sheet-head"><div><div class="section-kicker">LISTENING ANALYTICS</div><h2>STEREOHEAVEN Stats</h2></div>${close}</div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;"><div class="chips" style="margin:0;"><button class="filter-chip ${state.statsMode === 'monthly' ? 'is-selected' : ''}" data-stats-mode="monthly">Monthly</button><button class="filter-chip ${state.statsMode === 'yearly' ? 'is-selected' : ''}" data-stats-mode="yearly">Yearly</button></div><div style="display:flex;align-items:center;gap:6px;"><button class="secondary-button" data-stats-step="-1" style="padding:6px 10px;">‹</button><strong style="font-size:13px;min-width:110px;text-align:center;">${esc(sv.label)}</strong><button class="secondary-button" data-stats-step="1" style="padding:6px 10px;">›</button></div></div><div class="studio-list"><button><span><strong>Minutes Listened</strong><small>${sv.minutes} min${sv.minutes === 0 && state.history.length ? ` · ${state.history.length} total history tracks` : ''}</small></span><span>⏱</span></button><button><span><strong>Tracks Played</strong><small>${sv.plays} plays · ${sv.uniqueArtists} unique singers</small></span><span>🎧</span></button><button><span><strong>Top Singer / Artist</strong><small>${esc(topArt)}${otherArts ? ` · ${esc(otherArts)}` : ''}</small></span><span>★</span></button><button><span><strong>Top Track</strong><small>${esc(topTrk)}${otherTrks ? ` · ${esc(otherTrks)}` : ''}</small></span><span>♫</span></button><button><span><strong>Liked Songs</strong><small>${state.liked.length} favorites saved</small></span><span>💜</span></button></div></section></div>`;
     }
     if (state.userToken) {
       const gLinked = state.linkedOAuth.includes('google');
       const sLinked = state.linkedOAuth.includes('spotify');
-      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Account"><div class="sheet-head"><div><div class="section-kicker">STEREOHEAVEN</div><h2>Your account</h2></div>${close}</div><div class="account-profile"><span class="avatar large">${state.userName ? esc(state.userName[0].toUpperCase()) : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`}</span><div><strong>${esc(state.userName)}</strong><small>${state.userEmail ? esc(state.userEmail) : 'Cloud Sync Active'}</small></div></div><div class="studio-ctrl" style="margin-bottom:12px;"><label>Account Email</label><div style="display:flex;gap:8px;"><input id="acct-email-inp" class="auth-input" type="email" value="${esc(state.userEmail)}" placeholder="you@example.com"><button class="secondary-button" data-save-email>Save</button></div></div><div class="studio-ctrl" style="margin-bottom:12px;"><label>Connected Accounts</label><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;"><button type="button" class="secondary-button" data-oauth="google">${gLinked ? 'Google Linked ✓' : 'Link Google'}</button><button type="button" class="secondary-button" data-oauth="spotify">${sLinked ? 'Spotify Linked ✓ (Sync)' : 'Link Spotify & Sync'}</button></div></div><div class="studio-ctrl" style="margin-bottom:12px;"><label>Change Password</label><div style="display:flex;flex-direction:column;gap:8px;"><input id="cp-cur" class="auth-input" type="${state.showPw ? 'text' : 'password'}" placeholder="Current password"><div class="pw-wrap"><input id="cp-new" class="auth-input" type="${state.showPw ? 'text' : 'password'}" placeholder="New password (min 6 chars)"><button type="button" class="pw-eye" data-toggle-pw>${state.showPw ? 'Hide' : 'Show'}</button></div><button class="secondary-button" data-change-pw ${state.acctBusy ? 'disabled' : ''}>${state.acctBusy ? 'Updating...' : 'Update Password'}</button></div></div>${state.acctErr ? `<p style="color:#ff86a8;font-size:12px;margin:6px 0;">${esc(state.acctErr)}</p>` : ''}${state.acctMsg ? `<p style="color:#91eaf3;font-size:12px;margin:6px 0;">${esc(state.acctMsg)}</p>` : ''}<div class="studio-list"><button data-overlay="Wrapped"><span><strong>Listening Wrapped</strong><small>Your stats &amp; top artists</small></span>${icon('arrow', 18)}</button><button data-create-pl><span><strong>Create Cloud Playlist</strong><small>Syncs to your account</small></span>${icon('plus', 18)}</button><button data-import-pl><span><strong>Import Spotify / YT Playlist</strong><small>Paste a public playlist URL</small></span>${icon('arrow', 18)}</button><button data-revoke-others><span><strong>Active Sessions (${state.sessionsList.length || 1})</strong><small>Sign out other devices</small></span><span>Revoke</span></button><button data-logout style="color:#ff86a8;"><span><strong>Sign Out</strong><small>End this session</small></span></button></div></section></div>`;
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Account"><div class="sheet-head"><div><div class="section-kicker">STEREOHEAVEN</div><h2>Your account</h2></div>${close}</div><div class="account-profile"><span class="avatar large">${state.userName ? esc(state.userName[0].toUpperCase()) : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`}</span><div><strong>${esc(state.userName)}</strong><small>${state.userEmail ? esc(state.userEmail) : 'Cloud Sync Active'}</small></div></div><div class="studio-ctrl" style="margin-bottom:12px;"><label>Account Email</label><div style="display:flex;gap:8px;"><input id="acct-email-inp" class="auth-input" type="email" value="${esc(state.userEmail)}" placeholder="you@example.com"><button class="secondary-button" data-save-email>Save</button></div></div><div class="studio-ctrl" style="margin-bottom:12px;"><label>Connected Accounts</label><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;"><button type="button" class="secondary-button" data-oauth="google">${gLinked ? 'Google Linked ✓' : 'Link Google'}</button><button type="button" class="secondary-button" data-oauth="spotify">${sLinked ? 'Spotify Linked ✓ (Sync)' : 'Link Spotify & Sync'}</button></div></div><div class="studio-ctrl" style="margin-bottom:12px;"><label>Change Password</label><div style="display:flex;flex-direction:column;gap:8px;"><input id="cp-cur" class="auth-input" type="${state.showPw ? 'text' : 'password'}" placeholder="Current password"><div class="pw-wrap"><input id="cp-new" class="auth-input" type="${state.showPw ? 'text' : 'password'}" placeholder="New password (min 6 chars)"><button type="button" class="pw-eye" data-toggle-pw>${state.showPw ? 'Hide' : 'Show'}</button></div><button class="secondary-button" data-change-pw ${state.acctBusy ? 'disabled' : ''}>${state.acctBusy ? 'Updating...' : 'Update Password'}</button></div></div>${state.acctErr ? `<p style="color:#ff86a8;font-size:12px;margin:6px 0;">${esc(state.acctErr)}</p>` : ''}${state.acctMsg ? `<p style="color:#91eaf3;font-size:12px;margin:6px 0;">${esc(state.acctMsg)}</p>` : ''}<div class="studio-list"><button data-overlay="Wrapped"><span><strong>STEREOHEAVEN Stats</strong><small>Minutes, top singers &amp; monthly/yearly recap</small></span>${icon('arrow', 18)}</button><button data-create-pl><span><strong>Create Cloud Playlist</strong><small>Syncs to your account</small></span>${icon('plus', 18)}</button><button data-import-pl><span><strong>Import Spotify / YT Playlist</strong><small>Paste a public playlist URL</small></span>${icon('arrow', 18)}</button><button data-revoke-others><span><strong>Active Sessions (${state.sessionsList.length || 1})</strong><small>Sign out other devices</small></span><span>Revoke</span></button><button data-logout style="color:#ff86a8;"><span><strong>Sign Out</strong><small>End this session</small></span></button></div></section></div>`;
     }
     const mode = state.authMode || 'login';
     const pwToggleBtn = `<button type="button" class="pw-eye" data-toggle-pw>${state.showPw ? 'Hide' : 'Show'}</button>`;
@@ -1680,6 +1741,19 @@
           toast(`${prov.toUpperCase()} OAuth ready — set ${prov.toUpperCase()}_CLIENT_ID on server`);
         }
       } catch { toast('Could not reach OAuth server'); }
+      return;
+    }
+    if (target.dataset.statsMode) {
+      state.statsMode = target.dataset.statsMode;
+      render();
+      return;
+    }
+    if (target.dataset.statsStep !== undefined) {
+      const delta = Number(target.dataset.statsStep);
+      const [y, m] = (state.statsMonth || _ymNow()).split('-').map(Number);
+      const dt = state.statsMode === 'yearly' ? new Date(y + delta, m - 1, 1) : new Date(y, m - 1 + delta, 1);
+      const nextYm = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+      if (nextYm <= _ymNow()) { state.statsMonth = nextYm; render(); }
       return;
     }
     if (target.hasAttribute('data-vfx-cycle')) {

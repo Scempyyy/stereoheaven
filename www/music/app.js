@@ -536,11 +536,35 @@
       updatePlayerLive();
     });
     let gaplessTriggeredFor = '';
+    let lastNativeSync = 0;
+    const syncNativePos = () => {
+      syncAndroidPlayback();
+      if ('mediaSession' in navigator && typeof navigator.mediaSession.setPositionState === 'function' && state.durTime > 0) {
+        try {
+          navigator.mediaSession.setPositionState({ duration: state.durTime, playbackRate: state.speed || 1, position: Math.min(state.curTime || 0, state.durTime) });
+        } catch {}
+      }
+    };
+    deck.addEventListener('loadedmetadata', () => {
+      if (deck !== activeDeck) return;
+      if (deck.duration && isFinite(deck.duration)) state.durTime = deck.duration;
+      syncNativePos();
+    });
+    deck.addEventListener('seeked', () => {
+      if (deck !== activeDeck) return;
+      state.curTime = deck.currentTime || 0;
+      syncNativePos();
+    });
     deck.addEventListener('timeupdate', () => {
       if (deck !== activeDeck || ytFallbackActive) return;
       state.curTime = deck.currentTime || 0;
-      state.durTime = deck.duration || state.current.dur || 0;
+      state.durTime = (deck.duration && isFinite(deck.duration)) ? deck.duration : (state.current.dur || 0);
       recordListenSec();
+      const nowMs = Date.now();
+      if (nowMs - lastNativeSync > 4000) {
+        lastNativeSync = nowMs;
+        syncNativePos();
+      }
       if (state.sbEnabled && state.skipSegments.length) {
         for (const [a, b] of state.skipSegments) {
           if (state.curTime >= a && state.curTime < b - 0.5) { deck.currentTime = b; toast('Skipped promo/sponsor'); break; }

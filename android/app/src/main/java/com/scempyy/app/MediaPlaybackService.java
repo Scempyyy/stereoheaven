@@ -4,7 +4,7 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
-import android.app.Service;
+import android.os.Bundle;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
@@ -17,21 +17,27 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.support.v4.media.MediaBrowserCompat;
+import android.support.v4.media.MediaDescriptionCompat;
 import android.support.v4.media.MediaMetadataCompat;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
+import androidx.media.MediaBrowserServiceCompat;
 import androidx.media.session.MediaButtonReceiver;
 
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class MediaPlaybackService extends Service {
+public class MediaPlaybackService extends MediaBrowserServiceCompat {
     public static final String CHANNEL_ID = "scempyy_music_playback";
     public static final int NOTIF_ID = 4201;
 
@@ -121,7 +127,15 @@ public class MediaPlaybackService extends Service {
             public void onSeekTo(long pos) {
                 MainActivity.dispatchMediaAction("seek", pos);
             }
+
+            @Override
+            public void onPlayFromMediaId(String mediaId, Bundle extras) {
+                if ("aa_next".equals(mediaId)) MainActivity.dispatchMediaAction("next", 0);
+                else if ("aa_prev".equals(mediaId)) MainActivity.dispatchMediaAction("prev", 0);
+                else MainActivity.dispatchMediaAction("play", 0);
+            }
         });
+        setSessionToken(mediaSession.getSessionToken());
         mediaSession.setActive(true);
     }
 
@@ -367,7 +381,48 @@ public class MediaPlaybackService extends Service {
 
     @Nullable
     @Override
+    public BrowserRoot onGetRoot(@NonNull String clientPackageName, int clientUid, @Nullable Bundle rootHints) {
+        return new BrowserRoot("stereoheaven_root", null);
+    }
+
+    @Override
+    public void onLoadChildren(@NonNull String parentId, @NonNull Result<List<MediaBrowserCompat.MediaItem>> result) {
+        List<MediaBrowserCompat.MediaItem> items = new ArrayList<>();
+        if ("stereoheaven_root".equals(parentId)) {
+            items.add(new MediaBrowserCompat.MediaItem(
+                    new MediaDescriptionCompat.Builder()
+                            .setMediaId("aa_play")
+                            .setTitle(safeStr(currentTitle, "Resume STEREOHEAVEN"))
+                            .setSubtitle(safeStr(currentArtist, "Tap to play"))
+                            .build(),
+                    MediaBrowserCompat.MediaItem.FLAG_PLAYABLE
+            ));
+            items.add(new MediaBrowserCompat.MediaItem(
+                    new MediaDescriptionCompat.Builder()
+                            .setMediaId("aa_next")
+                            .setTitle("Next Track")
+                            .setSubtitle("Skip to next song in queue")
+                            .build(),
+                    MediaBrowserCompat.MediaItem.FLAG_PLAYABLE
+            ));
+            items.add(new MediaBrowserCompat.MediaItem(
+                    new MediaDescriptionCompat.Builder()
+                            .setMediaId("aa_prev")
+                            .setTitle("Previous Track")
+                            .setSubtitle("Go back to previous song")
+                            .build(),
+                    MediaBrowserCompat.MediaItem.FLAG_PLAYABLE
+            ));
+        }
+        result.sendResult(items);
+    }
+
+    @Nullable
+    @Override
     public IBinder onBind(Intent intent) {
+        if (SERVICE_INTERFACE.equals(intent.getAction())) {
+            return super.onBind(intent);
+        }
         return null;
     }
 }

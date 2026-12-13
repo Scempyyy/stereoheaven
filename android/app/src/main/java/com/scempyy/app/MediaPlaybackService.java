@@ -244,6 +244,14 @@ public class MediaPlaybackService extends Service {
                 if (conn != null) conn.disconnect();
             }
             if (bmp != null && artUrl.equals(currentArtUrl)) {
+                int w = bmp.getWidth(), h = bmp.getHeight();
+                if (w > h && h > 0) {
+                    int size = (int) (h * 0.75f);
+                    if (size > 64) {
+                        int x = (w - size) / 2, y = (h - size) / 2;
+                        bmp = Bitmap.createBitmap(bmp, x, y, size, size);
+                    }
+                }
                 currentArtBitmap = bmp;
                 updateMediaSessionMetadata();
                 showNotification();

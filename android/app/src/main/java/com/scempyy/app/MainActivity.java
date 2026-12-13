@@ -166,7 +166,91 @@ public class MainActivity extends BridgeActivity {
         ));
     }
 
+    public static void dispatchMediaTick(long posMs, long durMs, boolean isPlaying) {
+        MainActivity act = instanceRef.get();
+        if (act == null || act.bridge == null || act.bridge.getWebView() == null) return;
+        WebView wv = act.bridge.getWebView();
+        act.runOnUiThread(() -> wv.evaluateJavascript(
+                "window.__nativePlaybackTick && window.__nativePlaybackTick(" + posMs + ", " + durMs + ", " + isPlaying + ");",
+                null
+        ));
+    }
+
     private class NativeMediaBridge {
+        @JavascriptInterface
+        public void playStream(String streamUrl, String title, String artist, String artUrl, double durationSec, double seekSec, double speed, double volume) {
+            Intent i = new Intent(MainActivity.this, MediaPlaybackService.class);
+            i.setAction(MediaPlaybackService.ACTION_PLAY_URL);
+            i.putExtra("streamUrl", streamUrl);
+            i.putExtra("title", title);
+            i.putExtra("artist", artist);
+            i.putExtra("artUrl", artUrl);
+            i.putExtra("durationMs", Math.round(Math.max(0, durationSec) * 1000.0));
+            i.putExtra("positionMs", Math.round(Math.max(0, seekSec) * 1000.0));
+            i.putExtra("speed", (float) speed);
+            i.putExtra("volume", (float) volume);
+            startPlaybackServiceCompat(i);
+        }
+
+        @JavascriptInterface
+        public void pauseNative() {
+            Intent i = new Intent(MainActivity.this, MediaPlaybackService.class);
+            i.setAction(MediaPlaybackService.ACTION_PAUSE_NATIVE);
+            startPlaybackServiceCompat(i);
+        }
+
+        @JavascriptInterface
+        public void resumeNative() {
+            Intent i = new Intent(MainActivity.this, MediaPlaybackService.class);
+            i.setAction(MediaPlaybackService.ACTION_RESUME_NATIVE);
+            startPlaybackServiceCompat(i);
+        }
+
+        @JavascriptInterface
+        public void seekNative(double posSec) {
+            Intent i = new Intent(MainActivity.this, MediaPlaybackService.class);
+            i.setAction(MediaPlaybackService.ACTION_SEEK_NATIVE);
+            i.putExtra("positionMs", Math.round(Math.max(0, posSec) * 1000.0));
+            startPlaybackServiceCompat(i);
+        }
+
+        @JavascriptInterface
+        public void setVolumeNative(double vol) {
+            Intent i = new Intent(MainActivity.this, MediaPlaybackService.class);
+            i.setAction(MediaPlaybackService.ACTION_SET_VOL_NATIVE);
+            i.putExtra("volume", (float) vol);
+            startPlaybackServiceCompat(i);
+        }
+
+        @JavascriptInterface
+        public void setSpeedNative(double speed) {
+            Intent i = new Intent(MainActivity.this, MediaPlaybackService.class);
+            i.setAction(MediaPlaybackService.ACTION_SET_SPEED_NATIVE);
+            i.putExtra("speed", (float) speed);
+            startPlaybackServiceCompat(i);
+        }
+
+        @JavascriptInterface
+        public void openOAuth(String url) {
+            runOnUiThread(() -> {
+                try {
+                    androidx.browser.customtabs.CustomTabColorSchemeParams dark =
+                            new androidx.browser.customtabs.CustomTabColorSchemeParams.Builder()
+                                    .setToolbarColor(android.graphics.Color.parseColor("#0b0b0e"))
+                                    .build();
+                    androidx.browser.customtabs.CustomTabsIntent cti =
+                            new androidx.browser.customtabs.CustomTabsIntent.Builder()
+                                    .setDefaultColorSchemeParams(dark)
+                                    .setShowTitle(true)
+                                    .build();
+                    cti.launchUrl(MainActivity.this, android.net.Uri.parse(url));
+                } catch (Exception e) {
+                    Intent b = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
+                    startActivity(b);
+                }
+            });
+        }
+
         @JavascriptInterface
         public void updateTrack(String title, String artist, String artUrl, double durationSec, boolean isPlaying, double positionSec) {
             Intent i = new Intent(MainActivity.this, MediaPlaybackService.class);

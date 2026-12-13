@@ -134,6 +134,12 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
                 else if ("aa_prev".equals(mediaId)) MainActivity.dispatchMediaAction("prev", 0);
                 else MainActivity.dispatchMediaAction("play", 0);
             }
+
+            @Override
+            public void onCustomAction(String action, Bundle extras) {
+                if ("custom_like".equals(action)) MainActivity.dispatchMediaAction("like", 0);
+                else if ("custom_radio".equals(action)) MainActivity.dispatchMediaAction("radio", 0);
+            }
         });
         setSessionToken(mediaSession.getSessionToken());
         mediaSession.setActive(true);
@@ -297,6 +303,8 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
         PlaybackStateCompat playbackState = new PlaybackStateCompat.Builder()
                 .setActions(actions)
                 .setState(state, currentPositionMs, speed)
+                .addCustomAction("custom_like", "Like Song", R.drawable.ic_media_like)
+                .addCustomAction("custom_radio", "Song Radio", R.drawable.ic_media_radio)
                 .build();
         mediaSession.setPlaybackState(playbackState);
     }

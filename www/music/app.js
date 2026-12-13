@@ -507,6 +507,30 @@
       try { window.ScempyyNativeMedia.updatePlayback(Boolean(state.playing), Number(state.curTime || 0), Number(state.durTime || 0)); } catch {}
     }
   };
+  window.__nativeMediaAction = (act, posMs) => {
+    if (act === 'play') togglePlay(true);
+    else if (act === 'pause') togglePlay(false);
+    else if (act === 'next') advance(1);
+    else if (act === 'prev') advance(-1);
+    else if (act === 'seek') {
+      const sec = Math.max(0, Number(posMs || 0) / 1000);
+      if (ytFallbackActive && ytPlayer && ytReady) ytPlayer.seekTo(sec);
+      else if (activeDeck.duration) activeDeck.currentTime = sec;
+      state.curTime = sec; updateProgressDom(); syncAndroidPlayback();
+    } else if (act === 'like' && state.current) {
+      const t = state.current;
+      if (isLiked(t)) state.liked = state.liked.filter(x => !((t.yt && x.yt === t.yt) || (x.title === t.title && x.artist === t.artist)));
+      else state.liked.unshift({ ...t, image: thumbOf(t) });
+      saveLocal(); syncAccountPush(); render();
+    } else if (act === 'radio' && state.current) {
+      const t = state.current;
+      const curVibes = new Set(t.vibes || []);
+      const pool = [...baseTracks, ...punjabiTracks, ...maaTracks].filter(x => x && x.yt !== t.yt);
+      const related = pool.filter(x => (x.artist || '').toLowerCase().includes((t.artist || '').split(',')[0].trim().toLowerCase()) || (x.vibes || []).some(v => curVibes.has(v)));
+      state.queue = (related.length >= 4 ? related : pool).slice().sort(() => Math.random() - 0.5).slice(0, 15);
+      saveLocal(); toast(`Started Song Radio: ${t.title}`); render();
+    }
+  };
   const updateMediaSession = t => {
     const art = thumbOf(t);
     if ('mediaSession' in navigator) {

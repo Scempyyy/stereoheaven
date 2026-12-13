@@ -55,6 +55,9 @@ public class MainActivity extends BridgeActivity {
             ws.setMediaPlaybackRequiresUserGesture(false);
             ws.setDomStorageEnabled(true);
             ws.setDatabaseEnabled(true);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                wv.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+            }
             wv.addJavascriptInterface(new NativeMediaBridge(), "ScempyyNativeMedia");
             wv.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
                 try {
@@ -113,6 +116,15 @@ public class MainActivity extends BridgeActivity {
     public void onPause() {
         super.onPause();
         // Keep WebView JS/audio running when screen turns off or app is backgrounded
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            this.bridge.getWebView().onResume();
+            this.bridge.getWebView().resumeTimers();
+        }
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
         if (this.bridge != null && this.bridge.getWebView() != null) {
             this.bridge.getWebView().onResume();
             this.bridge.getWebView().resumeTimers();

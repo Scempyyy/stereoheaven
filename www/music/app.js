@@ -124,6 +124,9 @@
     listeningStats: loadJSON('scempyy_stats_v1', {}),
     statsMode: 'monthly',
     statsMonth: new Date().toISOString().slice(0, 7),
+    postQueueRecs: [],
+    postQueueKey: '',
+    postQueueLoading: false,
     aiDjReply: '',
     partyRoomCode: new URLSearchParams(location.search).get('room') || localStorage.getItem('scempyy_party_code') || '',
     partyDevName: devName,
@@ -591,6 +594,7 @@
     saveLocal();
     render();
     fetchLyrics(state.current);
+    fetchPostQueueRecs();
     if (t.yt) loadSkipSegments(t.yt);
     prebufferNext();
     if (state.partyRoomCode && state.partyRole === 'host') partyAction({ action: 'sync', track: state.current, playing: true, position: 0 });
@@ -722,18 +726,70 @@
     return baseTracks.length ? baseTracks : punjabiTracks;
   };
 
+  const getQueueAnchor = () => (state.queue.length ? state.queue[state.queue.length - 1] : state.current);
+  const fetchPostQueueRecs = async (force = false) => {
+    const anchor = getQueueAnchor();
+    if (!anchor || !anchor.artist) return;
+    const primaryArtist = String(anchor.artist).split(',')[0].trim();
+    const key = `${anchor.yt || anchor.title}|${primaryArtist}`.toLowerCase();
+    if (!force && state.postQueueKey === key && state.postQueueRecs.length) return;
+    state.postQueueKey = key;
+    state.postQueueLoading = true;
+    if (state.overlay === 'Queue') render();
+    try {
+      const r = await fetch(`${API_BASE}/api/music/artist?name=${encodeURIComponent(primaryArtist)}`, { signal: AbortSignal.timeout(6000) });
+      let list = [];
+      if (r.ok) {
+        const d = await r.json();
+        list = Array.isArray(d.tracks) ? d.tracks : [];
+      }
+      if (list.length < 3) {
+        const sr = await fetch(`${API_BASE}/api/music/search?q=${encodeURIComponent(primaryArtist)}`, { signal: AbortSignal.timeout(6000) });
+        if (sr.ok) {
+          const sd = await sr.json();
+          const more = Array.isArray(sd.tracks) ? sd.tracks : (Array.isArray(sd.results) ? sd.results : []);
+          list = [...list, ...more];
+        }
+      }
+      const seen = new Set([anchor.yt, state.current?.yt, ...state.queue.map(q => q.yt)].filter(Boolean));
+      const clean = [];
+      for (const tr of list) {
+        if (!tr || !tr.title) continue;
+        if (tr.yt && seen.has(tr.yt)) continue;
+        if (tr.title.toLowerCase() === (anchor.title || '').toLowerCase()) continue;
+        if (tr.yt) seen.add(tr.yt);
+        clean.push(tr);
+        if (clean.length >= 8) break;
+      }
+      if (state.postQueueKey === key) state.postQueueRecs = clean;
+    } catch {}
+    state.postQueueLoading = false;
+    if (state.overlay === 'Queue') render();
+  };
   const getAutoMixCandidates = () => {
+    const anchor = getQueueAnchor();
     const now = Date.now(), cutoff = 30 * 86400000;
-    const pool = [...baseTracks, ...punjabiTracks, ...maaTracks].filter(t => {
-      if (!t || t.yt === state.current?.yt) return false;
+    const isOk = t => {
+      if (!t || (t.yt && (t.yt === state.current?.yt || t.yt === anchor?.yt))) return false;
       const sn = state.snoozed?.[t.yt || t.title];
       return !(sn && now - sn < cutoff);
-    });
+    };
+    const primaryArtist = String(anchor?.artist || '').split(',')[0].trim().toLowerCase();
+    const anchorKey = `${anchor?.yt || anchor?.title}|${primaryArtist}`.toLowerCase();
+    if (state.postQueueKey === anchorKey && state.postQueueRecs.length) {
+      const online = state.postQueueRecs.filter(isOk);
+      if (online.length) return online.slice(0, 6);
+    }
+    const pool = [...baseTracks, ...punjabiTracks, ...maaTracks].filter(isOk);
     if (!pool.length) return [];
-    const curVibes = new Set(state.current?.vibes || []);
-    const matched = pool.filter(t => (t.vibes || []).some(v => curVibes.has(v)));
-    const src = matched.length >= 4 ? matched : pool;
-    return src.slice().sort(() => Math.random() - 0.5).slice(0, 6);
+    const sameArtist = primaryArtist ? pool.filter(t => String(t.artist || '').toLowerCase().includes(primaryArtist)) : [];
+    if (sameArtist.length) return sameArtist.slice().sort(() => Math.random() - 0.5).slice(0, 6);
+    const curVibes = new Set(anchor?.vibes || []);
+    if (curVibes.size) {
+      const matched = pool.filter(t => (t.vibes || []).some(v => curVibes.has(v)));
+      if (matched.length) return matched.slice().sort(() => Math.random() - 0.5).slice(0, 6);
+    }
+    return [];
   };
 
   const advance = dir => {
@@ -1227,7 +1283,11 @@
       return `<div class="modal-backdrop open" data-backdrop><section class="sheet now-playing" role="dialog" aria-modal="true" aria-label="Now Playing"><div class="sheet-head"><div><div class="section-kicker">PLAYING FROM · ${esc(srcName.toUpperCase())}</div></div><div style="display:flex;gap:6px;align-items:center;"><button class="icon-button circle" data-more-current aria-label="More track options">${icon('more', 19)}</button>${close}</div></div><div class="np-art-wrap"><img class="now-art" src="${esc(artUrl)}" alt="" style="${cropStyle}"></div><button type="button" id="np-live-lyric" data-overlay="Lyrics" style="margin:14px 0 0;padding:8px 12px;border-radius:10px;border:1px solid #2d263a;background:rgba(185,160,255,0.08);color:#e4d9ff;font-size:13px;font-weight:600;text-align:left;cursor:pointer;min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:8px;"><span id="np-lyric-txt" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(lyr.text || (state.lyrics.length ? state.lyrics[0].text : 'Tap for synced lyrics'))}</span><span style="font-size:10px;color:#a79ab9;flex-shrink:0;">LYRICS ↗</span></button><div class="now-title"><div><h2>${esc(state.current.title)}</h2><button type="button" class="np-artist-btn" data-artist-open="${esc(state.current.artist)}" style="background:none;border:0;color:#aaa;padding:0;margin:5px 0;text-align:left;cursor:pointer;">${esc(state.current.artist)}</button></div><button class="icon-button ${isLiked(state.current) ? 'is-liked' : ''}" data-like-current aria-label="Like track">${icon('heart', 25)}</button></div><div class="progress now-progress"><span id="m-cur">${fmtTime(state.curTime)}</span><input id="m-seek" type="range" min="0" max="1000" value="${Math.round(pct * 10)}" aria-label="Track progress"><span id="m-dur">${fmtTime(state.durTime)}</span></div><div class="now-controls"><button class="icon-button ${state.shuffleMode ? 'is-liked' : ''}" data-shuffle aria-label="Shuffle">${icon('shuffle')}</button><button class="icon-button" data-previous aria-label="Previous">${icon('previous')}</button><button class="play-button" data-play-toggle aria-label="Play or pause">${icon(state.playing ? 'pause' : 'play', 24)}</button><button class="icon-button" data-next aria-label="Next">${icon('next')}</button><button class="icon-button ${state.repeatMode ? 'is-liked' : ''}" data-repeat aria-label="Repeat">${icon('repeat')}</button></div><div class="sheet-links"><button data-overlay="Lyrics">♫<span>Lyrics</span></button><button data-overlay="Queue">${icon('queue')}<span>Queue</span></button><button data-overlay="SleepTimer">⏱<span>Sleep</span></button><button data-overlay="Studio Tools">${icon('studio')}<span>Studio</span></button><button data-share-current>↗<span>Share</span></button></div><p class="quick-note">${esc(state.sourceStatus || '320kbps Audio Engine')}</p></section></div>`;
     }
     if (state.overlay === 'Queue') {
-      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Up Next Queue"><div class="sheet-head"><div><div class="section-kicker">UP NEXT</div><h2>Queue (${state.queue.length})</h2></div>${close}</div>${state.queue.length ? `<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;"><button class="secondary-button" data-reshuffle-queue>🔀 Reshuffle Queue</button><button class="secondary-button" data-clear-queue>Clear Queue</button></div><div class="studio-list">${state.queue.map((t, i) => `<div style="display:flex;align-items:center;gap:6px;padding:10px 12px;background:#18181e;border:1px solid #26252e;border-radius:8px;"><button data-play-queue="${i}" style="flex:1;text-align:left;background:none;border:0;color:inherit;cursor:pointer;padding:0;min-width:0;"><strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(t.title)}</strong><small style="color:#96919c;">${esc(t.artist)}</small></button><button class="icon-button" data-q-up="${i}" title="Move Up">↑</button><button class="icon-button" data-q-down="${i}" title="Move Down">↓</button><button class="icon-button" data-q-more="${i}" title="More options">${icon('more', 16)}</button><button class="icon-button" data-remove-queue="${i}" title="Remove from queue" style="color:#ff86a8;">✕</button></div>`).join('')}</div>` : '<p class="quick-note">Queue is empty — Post-Queue Auto-Mix will pick tracks for your vibe.</p>'}</section></div>`;
+      const anchor = getQueueAnchor();
+      const pq = getAutoMixCandidates();
+      window.__scempyyPostQueue = pq;
+      const pqHtml = `<div style="margin-top:18px;border-top:1px solid #26252e;padding-top:14px;"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;"><div><div class="section-kicker">POST-QUEUE SUGGESTIONS</div><small style="color:#96919c;">Based on ${esc(anchor?.title || 'Current Track')} · ${esc(anchor?.artist || '')}</small></div><button class="secondary-button" data-pq-refresh style="padding:5px 10px;font-size:11px;">↻ Refresh</button></div>${state.postQueueLoading && !pq.length ? '<p class="quick-note">Finding similar tracks...</p>' : pq.length ? `<div class="studio-list">${pq.map((t, i) => `<div style="display:flex;align-items:center;gap:6px;padding:9px 12px;background:#16161c;border:1px solid #24232c;border-radius:8px;"><button data-pq-play="${i}" style="flex:1;text-align:left;background:none;border:0;color:inherit;cursor:pointer;padding:0;min-width:0;"><strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(t.title)}</strong><small style="color:#96919c;">${esc(t.artist)}</small></button><button class="secondary-button" data-pq-add="${i}" style="padding:5px 10px;font-size:11px;">+ Queue</button></div>`).join('')}</div>` : '<p class="quick-note">No suggestions yet — play any song to generate same-artist/genre recommendations.</p>'}</div>`;
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Up Next Queue"><div class="sheet-head"><div><div class="section-kicker">UP NEXT</div><h2>Queue (${state.queue.length})</h2></div>${close}</div>${state.queue.length ? `<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;"><button class="secondary-button" data-reshuffle-queue>🔀 Reshuffle Queue</button><button class="secondary-button" data-clear-queue>Clear Queue</button></div><div class="studio-list">${state.queue.map((t, i) => `<div style="display:flex;align-items:center;gap:6px;padding:10px 12px;background:#18181e;border:1px solid #26252e;border-radius:8px;"><button data-play-queue="${i}" style="flex:1;text-align:left;background:none;border:0;color:inherit;cursor:pointer;padding:0;min-width:0;"><strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(t.title)}</strong><small style="color:#96919c;">${esc(t.artist)}</small></button><button class="icon-button" data-q-up="${i}" title="Move Up">↑</button><button class="icon-button" data-q-down="${i}" title="Move Down">↓</button><button class="icon-button" data-q-more="${i}" title="More options">${icon('more', 16)}</button><button class="icon-button" data-remove-queue="${i}" title="Remove from queue" style="color:#ff86a8;">✕</button></div>`).join('')}</div>` : '<p class="quick-note">Queue is empty — Post-Queue Suggestions below will play next.</p>'}${pqHtml}</section></div>`;
     }
     if (state.overlay === 'Studio Tools') {
       return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Studio Tools"><div class="sheet-head"><div><div class="section-kicker">STEREOHEAVEN</div><h2>Studio Tools</h2></div>${close}</div><div class="studio-tabs">${['Audio Effects', 'Spatial Audio', 'Playback & AI', 'Visuals', 'DJ & Party'].map((tab, index) => `<button class="${index === state.studioTab ? 'selected' : ''}" data-studio-tab="${index}">${tab}</button>`).join('')}</div>${studioBody()}</section></div>`;
@@ -1367,7 +1427,22 @@
       if (state.overlay === 'Wrapped' && state.userToken) {
         fetch(`${API_BASE}/api/music/stats`, { headers: { Authorization: `Bearer ${state.userToken}` } }).then(r => r.json()).then(d => { state.wrappedData = d; render(); }).catch(() => {});
       }
+      if (state.overlay === 'Queue') fetchPostQueueRecs();
       render(); return;
+    }
+    if (target.dataset.pqAdd !== undefined) {
+      const t = (window.__scempyyPostQueue || [])[Number(target.dataset.pqAdd)];
+      if (t) { state.queue.push(t); saveLocal(); syncAccountPush(); fetchPostQueueRecs(true); toast(`Queued: ${t.title}`); render(); }
+      return;
+    }
+    if (target.dataset.pqPlay !== undefined) {
+      const t = (window.__scempyyPostQueue || [])[Number(target.dataset.pqPlay)];
+      if (t) { state.overlay = ''; playTrackObj(t, true); }
+      return;
+    }
+    if (target.hasAttribute('data-pq-refresh')) {
+      fetchPostQueueRecs(true);
+      return;
     }
     if (target.hasAttribute('data-close-overlay')) { state.overlay = ''; render(); return; }
     if (target.hasAttribute('data-start-listening')) { playTrackObj((punjabiTracks[0] || baseTracks[0] || state.current), true); return; }

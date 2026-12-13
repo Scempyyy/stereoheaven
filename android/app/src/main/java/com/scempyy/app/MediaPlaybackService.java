@@ -269,7 +269,6 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
 
     private void handleLocksAndFocus() {
         if (currentIsPlaying) {
-            requestAudioFocus();
             if (wakeLock != null && !wakeLock.isHeld()) {
                 wakeLock.acquire(4 * 60 * 60 * 1000L);
             }

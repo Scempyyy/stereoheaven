@@ -212,6 +212,38 @@ public class MainActivity extends BridgeActivity {
                 }
             });
         }
+
+        @JavascriptInterface
+        public boolean isCallOrOtherAudioActive() {
+            try {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                if (am == null) return false;
+                int mode = am.getMode();
+                if (mode == android.media.AudioManager.MODE_IN_CALL
+                        || mode == android.media.AudioManager.MODE_IN_COMMUNICATION
+                        || mode == android.media.AudioManager.MODE_RINGTONE) {
+                    return true;
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    java.util.List<android.media.AudioPlaybackConfiguration> cfgs = am.getActivePlaybackConfigurations();
+                    for (android.media.AudioPlaybackConfiguration cfg : cfgs) {
+                        if (cfg == null) continue;
+                        android.media.AudioAttributes attrs = cfg.getAudioAttributes();
+                        int u = attrs != null ? attrs.getUsage() : android.media.AudioAttributes.USAGE_UNKNOWN;
+                        if (u == android.media.AudioAttributes.USAGE_MEDIA
+                                || u == android.media.AudioAttributes.USAGE_GAME
+                                || u == android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION
+                                || u == android.media.AudioAttributes.USAGE_ALARM) {
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+                return am.isMusicActive();
+            } catch (Exception e) {
+                return false;
+            }
+        }
     }
 
     private void startPlaybackServiceCompat(Intent i) {

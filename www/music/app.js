@@ -584,6 +584,15 @@
       state.playing = false;
       updateMediaSession(state.current);
       updatePlayerLive();
+      if (state.userWantedPlay && !deck.ended) {
+        setTimeout(() => {
+          if (!state.userWantedPlay || deck !== activeDeck || !deck.paused || deck.ended) return;
+          const otherActive = window.ScempyyNativeMedia?.isCallOrOtherAudioActive?.();
+          if (otherActive === false) {
+            deck.play().catch(() => {});
+          }
+        }, 320);
+      }
     });
     let gaplessTriggeredFor = '';
     let lastNativeSync = 0;

@@ -61,7 +61,7 @@
     playing: false,
     curTime: 0,
     durTime: 0,
-    volume: Number(savedCfg.volume ?? localStorage.getItem('scempyy_vol') ?? 75),
+    volume: Number(savedCfg.volume ?? localStorage.getItem('scempyy_vol') ?? 100),
     muted: Boolean(savedCfg.muted ?? false),
     shuffleMode: Number(savedCfg.shuffleMode ?? localStorage.getItem('scempyy_shuffle') ?? 0), // 0=OFF, 1=PLAYLIST, 2=TASTE MIX
     repeatMode: Number(savedCfg.repeatMode ?? localStorage.getItem('scempyy_repeat') ?? 0),   // 0=OFF, 1=ALL, 2=ONE
@@ -171,7 +171,7 @@
     if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {}); return; }
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AC();
+      audioCtx = new AC({ latencyHint: 'playback' });
       const srcA = audioCtx.createMediaElementSource(audioA);
       const srcB = audioCtx.createMediaElementSource(audioB);
       const masterIn = audioCtx.createGain();
@@ -206,6 +206,23 @@
       leftGain = audioCtx.createGain();
       rightGain = audioCtx.createGain();
       const merger = audioCtx.createChannelMerger(2);
+
+      // Studio loudness normalization & anti-clipping mastering limiter
+      const airFilter = audioCtx.createBiquadFilter();
+      airFilter.type = 'highshelf';
+      airFilter.frequency.value = 10500;
+      airFilter.gain.value = 2.0;
+
+      const preampGain = audioCtx.createGain();
+      preampGain.gain.value = 1.38; // +2.8dB punch to match -14 LUFS streaming loudness
+
+      const limiter = audioCtx.createDynamicsCompressor();
+      limiter.threshold.value = -14;
+      limiter.knee.value = 12;
+      limiter.ratio.value = 4;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.18;
+
       analyser = audioCtx.createAnalyser();
       analyser.fftSize = 64;
 
@@ -229,7 +246,10 @@
       rightGain.gain.value = state.rightOn ? 1 : 0;
       leftGain.connect(merger, 0, 0);
       rightGain.connect(merger, 0, 1);
-      merger.connect(analyser);
+      merger.connect(airFilter);
+      airFilter.connect(preampGain);
+      preampGain.connect(limiter);
+      limiter.connect(analyser);
       analyser.connect(audioCtx.destination);
     } catch {}
   };

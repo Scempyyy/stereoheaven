@@ -8,3 +8,61 @@
 @media(max-width:390px){.mobile-topbar{padding-inline:14px}.content{padding-left:16px;padding-right:16px}.hero{height:244px}.hero h2{font-size:33px}.hero-content{padding-left:19px}.mix-grid{grid-template-columns:repeat(5,139px);margin-right:-16px;padding-right:16px}.recent-grid{grid-template-columns:repeat(4,120px);margin-right:-16px;padding-right:16px}.station{min-height:142px;padding:13px}.station strong{font-size:15px}.station small{font-size:8px}.now-art{width:min(82vw,340px)}.sheet{padding-inline:18px}.now-playing{padding-inline:21px}.playlist-cover{width:min(62vw,220px)}}
 @media(max-width:360px){.mobile-topbar{height:55px;padding-inline:12px}.content{padding:20px 13px}.welcome-row h1{font-size:23px}.chips{gap:6px}.chips button{padding:7px 11px;font-size:10px}.hero{height:224px}.hero-content{padding:25px 16px}.hero h2{font-size:30px}.hero p{font-size:9px}.hero .primary-button{min-height:36px;padding-inline:12px}.frequency-signature{right:13px;opacity:.4}.mix-grid{grid-template-columns:repeat(5,128px);margin-right:-13px;padding-right:13px}.recent-grid{grid-template-columns:repeat(4,112px);margin-right:-13px;padding-right:13px}.recent-item{gap:6px}.recent-item img{width:35px;height:35px}.recent-item strong{font-size:9px}.recent-item small{font-size:8px}.station{min-height:132px;padding:11px}.station strong{font-size:14px}.station>svg{width:21px}.player{left:7px;right:7px;height:60px;padding:5px 8px;bottom:calc(64px + env(safe-area-inset-bottom))}.player-track img{height:44px;width:44px}.player-track strong{font-size:10px}.player-track small{font-size:9px}.mobile-play{width:40px;height:40px}.mobile-nav{height:calc(64px + env(safe-area-inset-bottom))}.mobile-nav a{min-width:55px;font-size:8px}.page-title h1{font-size:27px}.search-field{padding-inline:12px}.vibe-grid button{min-height:81px;padding:10px}.stepper>div{font-size:8px}.mobile-dj .deck:first-child{grid-template-columns:68px 1fr 38px;column-gap:9px}.mobile-dj .deck:first-child img{width:68px}.mobile-dj .deck:not(:first-child){padding:7px}.mobile-dj .deck:not(:first-child) .section-kicker{font-size:6px}.mobile-dj .deck:not(:first-child) strong{font-size:9px}.mobile-dj .deck:not(:first-child) small{font-size:7px}.now-art{width:min(84vw,300px)}.now-title h2{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.music-app *{transition:none!important}}
+
+.lib-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.lib-head h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.lib-head-actions{display:flex;align-items:center;gap:8px}
+.lib-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 14px;color:#b8b0c8;font-size:12px;font-weight:600}
+.lib-list{display:flex;flex-direction:column;gap:4px}
+.lib-row{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:0;border-radius:10px;background:transparent;color:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.lib-row:hover{background:rgba(255,255,255,.05)}
+.lib-art{width:56px;height:56px;border-radius:8px;overflow:hidden;flex-shrink:0;background:#1c1a24;display:grid;place-items:center}
+.lib-art img{width:100%;height:100%;object-fit:cover;display:block}
+.lib-art.is-artist{border-radius:50%}
+.lib-art.is-liked{background:linear-gradient(135deg,#4f46e5,#a78bfa);color:#fff}
+.lib-collage{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:100%;height:100%}
+.lib-collage img{width:100%;height:100%;object-fit:cover}
+.lib-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.lib-meta strong{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f5f3ff}
+.lib-meta small{font-size:12px;color:#9b95a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
+.lib-pin{color:#4ade80;font-size:11px}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.lib-grid .lib-row{flex-direction:column;align-items:flex-start;padding:10px;background:#15141c}
+.lib-grid .lib-art{width:100%;height:auto;aspect-ratio:1/1}
+
+@media(max-width:760px){
+  .desktop-only-act{display:none!important}
+  .track-row{grid-template-columns:24px minmax(0,1fr) 34px 34px!important;gap:6px!important;overflow:hidden}
+  .track-main{min-width:0!important;overflow:hidden!important;max-width:100%}
+  .track-main>span{min-width:0!important;overflow:hidden!important;flex:1}
+  .track-main strong,.track-main small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .track-actions{display:flex;justify-content:flex-end;align-items:center}
+  .toast{bottom:calc(142px + env(safe-area-inset-bottom))!important}
+  .hero p{max-width:78%}
+  .now-playing{justify-content:flex-start!important;padding-top:calc(58px + env(safe-area-inset-top))!important}
+  .now-playing .sheet-head{top:calc(10px + env(safe-area-inset-top))!important}
+  .np-art-wrap{width:min(68vw,300px)!important;flex-shrink:0}
+  .now-title{margin-top:16px!important;gap:10px}
+  .now-title>div{min-width:0;flex:1}
+  .now-title h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .now-progress{margin:18px 0 8px!important}
+  .sheet-links{margin-top:18px!important}
+}
+
+.cover-title{padding-right:34px}
+.player-track{max-width:30%;min-width:0!important;overflow:hidden}
+.player-track>span{min-width:0;overflow:hidden;flex:1}
+.player-track strong,.player-track small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){.player-track{max-width:none}}
+#np-live-lyric{width:100%;box-sizing:border-box}
+
+@keyframes shFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes shSheetRight{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+@keyframes shSheetUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shToastPop{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.modal-backdrop.open{animation:shFadeIn .16s ease-out}
+.modal-backdrop.open .sheet{animation:shSheetRight .2s cubic-bezier(.22,1,.36,1)}
+@media(max-width:760px){.modal-backdrop.open .sheet{animation:shSheetUp .22s cubic-bezier(.22,1,.36,1)}}
+.toast:not([hidden]){animation:shToastPop .18s ease-out}
+@media(prefers-reduced-motion:reduce){.music-app *,.modal-backdrop.open,.modal-backdrop.open .sheet,.toast:not([hidden]){animation:none!important;transition:none!important}}
+

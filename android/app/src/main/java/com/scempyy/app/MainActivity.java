@@ -131,6 +131,30 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleOAuthIntent(intent);
+    }
+
+    private void handleOAuthIntent(Intent intent) {
+        if (intent == null || intent.getData() == null) return;
+        android.net.Uri data = intent.getData();
+        if ("com.scempyy.app".equals(data.getScheme()) && "oauth".equals(data.getHost())) {
+            String tok = data.getQueryParameter("oauth_token");
+            String usr = data.getQueryParameter("oauth_user");
+            if (tok != null && usr != null && this.bridge != null && this.bridge.getWebView() != null) {
+                String jsTok = org.json.JSONObject.quote(tok);
+                String jsUsr = org.json.JSONObject.quote(usr);
+                runOnUiThread(() -> this.bridge.getWebView().evaluateJavascript(
+                        "window.__handleOAuthReturn && window.__handleOAuthReturn(" + jsTok + ", " + jsUsr + ");",
+                        null
+                ));
+            }
+        }
+    }
+
     public static void dispatchMediaAction(String action, long posMs) {
         MainActivity act = instanceRef.get();
         if (act == null || act.bridge == null || act.bridge.getWebView() == null) return;

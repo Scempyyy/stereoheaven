@@ -13,9 +13,12 @@ import android.graphics.BitmapFactory;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
+import android.media.AudioPlaybackConfiguration;
 import android.net.wifi.WifiManager;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.support.v4.media.MediaBrowserCompat;
 import android.support.v4.media.MediaDescriptionCompat;
@@ -64,14 +67,74 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
     private long currentPositionMs = 0L;
     private boolean currentIsPlaying = false;
     private boolean pausedByFocusLoss = false;
+    private final Handler focusHandler = new Handler(Looper.getMainLooper());
+    private Runnable pendingFocusLossCheck;
+
+    private boolean isCallActive() {
+        if (audioManager == null) return false;
+        int mode = audioManager.getMode();
+        return mode == AudioManager.MODE_IN_CALL
+                || mode == AudioManager.MODE_IN_COMMUNICATION
+                || mode == AudioManager.MODE_RINGTONE;
+    }
+
+    private boolean isOtherAudioPlaying() {
+        if (audioManager == null) return false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                List<AudioPlaybackConfiguration> configs = audioManager.getActivePlaybackConfigurations();
+                int activeCount = 0;
+                for (AudioPlaybackConfiguration cfg : configs) {
+                    if (cfg == null) continue;
+                    AudioAttributes attrs = cfg.getAudioAttributes();
+                    int usage = attrs != null ? attrs.getUsage() : AudioAttributes.USAGE_UNKNOWN;
+                    if (usage == AudioAttributes.USAGE_MEDIA
+                            || usage == AudioAttributes.USAGE_GAME
+                            || usage == AudioAttributes.USAGE_VOICE_COMMUNICATION
+                            || usage == AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE
+                            || usage == AudioAttributes.USAGE_ALARM) {
+                        activeCount++;
+                    }
+                }
+                // If we are currently playing, 1 active config is our own WebView audio
+                return activeCount > (currentIsPlaying ? 1 : 0);
+            } catch (Exception ignored) {}
+        }
+        return audioManager.isMusicActive();
+    }
 
     private final AudioManager.OnAudioFocusChangeListener focusChangeListener = focusChange -> {
-        if (focusChange == AudioManager.AUDIOFOCUS_LOSS || focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+        if (pendingFocusLossCheck != null) {
+            focusHandler.removeCallbacks(pendingFocusLossCheck);
+            pendingFocusLossCheck = null;
+        }
+        if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
             if (currentIsPlaying) {
-                pausedByFocusLoss = (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT);
-                MainActivity.dispatchMediaAction("pause", 0);
+                MainActivity.dispatchMediaAction("duck", 0);
             }
+        } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS || focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+            if (isCallActive()) {
+                if (currentIsPlaying) {
+                    pausedByFocusLoss = true;
+                    MainActivity.dispatchMediaAction("pause", 0);
+                }
+                return;
+            }
+            pendingFocusLossCheck = () -> {
+                if (isCallActive() || isOtherAudioPlaying()) {
+                    if (currentIsPlaying) {
+                        pausedByFocusLoss = (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT || isCallActive());
+                        MainActivity.dispatchMediaAction("pause", 0);
+                    }
+                } else {
+                    // Silent app launch (e.g. Instagram feed/muted video): keep playing and reclaim focus
+                    requestAudioFocus();
+                    MainActivity.dispatchMediaAction("resume_if_wanted", 0);
+                }
+            };
+            focusHandler.postDelayed(pendingFocusLossCheck, 280);
         } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
+            MainActivity.dispatchMediaAction("unduck", 0);
             if (pausedByFocusLoss && !currentIsPlaying) {
                 pausedByFocusLoss = false;
                 MainActivity.dispatchMediaAction("play", 0);
@@ -206,6 +269,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
 
     private void handleLocksAndFocus() {
         if (currentIsPlaying) {
+            requestAudioFocus();
             if (wakeLock != null && !wakeLock.isHeld()) {
                 wakeLock.acquire(4 * 60 * 60 * 1000L);
             }

@@ -87,13 +87,18 @@ public class MainActivity extends BridgeActivity {
                 if (bridge != null && bridge.getWebView() != null) {
                     bridge.getWebView().evaluateJavascript(
                         "(() => {" +
+                        "  if (window.__scempyyGoBack && window.__scempyyGoBack()) return 'back';" +
                         "  if (window.__scempyyCloseModal && window.__scempyyCloseModal()) return 'closed';" +
                         "  const openEls = document.querySelectorAll('.mob-now-modal.open, .lyrics-panel.open, .modal.open, .modal-backdrop.open');" +
                         "  if (openEls.length) { openEls.forEach(e => e.classList.remove('open')); return 'closed'; }" +
                         "  return 'none';" +
                         "})()",
                         res -> {
-                            if (res != null && res.contains("closed")) return;
+                            if (res != null && (res.contains("back") || res.contains("closed"))) return;
+                            if (bridge.getWebView().canGoBack()) {
+                                bridge.getWebView().goBack();
+                                return;
+                            }
                             moveTaskToBack(true);
                         }
                     );

@@ -1329,7 +1329,15 @@
     state.toastTimer = setTimeout(() => { node.hidden = true; }, 2600);
   };
 
-  const openRoute = route => { state.route = route; location.hash = `/${route}`; render(); window.scrollTo(0, 0); };
+  const routeHistory = [];
+  const openRoute = route => {
+    if (route !== state.route) routeHistory.push(state.route);
+    if (routeHistory.length > 30) routeHistory.shift();
+    state.route = route;
+    location.hash = `/${route}`;
+    render();
+    window.scrollTo(0, 0);
+  };
 
   // --- Event Handlers ---
   app.addEventListener('click', async event => {
@@ -2366,6 +2374,25 @@
     else if (e.shiftKey && e.key === 'ArrowLeft') { advance(-1); }
   });
   window.__scempyyCloseModal = () => { if (state.overlay) { state.overlay = ''; render(); return true; } return false; };
+  window.__scempyyGoBack = () => {
+    if (state.overlay) { state.overlay = ''; render(); return true; }
+    if (routeHistory.length) {
+      const prev = routeHistory.pop();
+      state.route = prev;
+      location.hash = `/${prev}`;
+      render();
+      window.scrollTo(0, 0);
+      return true;
+    }
+    if (state.route !== 'home') {
+      state.route = 'home';
+      location.hash = '/home';
+      render();
+      window.scrollTo(0, 0);
+      return true;
+    }
+    return false;
+  };
 
   render();
   loadCatalogs().then(() => {

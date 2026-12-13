@@ -67,6 +67,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
 
     private android.media.MediaPlayer nativePlayer;
     private boolean nativePrepared = false;
+    private volatile boolean nativeShouldPlay = true;
     private float nativeVolume = 0.9f;
     private float nativeSpeed = 1.0f;
     private long pendingSeekMs = 0L;
@@ -291,6 +292,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
                 currentPositionMs = pendingSeekMs;
                 nativeVolume = Math.max(0f, Math.min(1f, intent.getFloatExtra("volume", nativeVolume)));
                 nativeSpeed = Math.max(0.5f, Math.min(2f, intent.getFloatExtra("speed", nativeSpeed)));
+                nativeShouldPlay = true;
                 currentIsPlaying = true;
                 handleLocksAndFocus();
                 updateMediaSessionMetadata();
@@ -307,6 +309,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
                 break;
             }
             case ACTION_PAUSE_NATIVE:
+                nativeShouldPlay = false;
                 if (nativePlayer != null && nativePrepared) {
                     try {
                         if (nativePlayer.isPlaying()) nativePlayer.pause();
@@ -321,6 +324,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
                 MainActivity.dispatchMediaTick(currentPositionMs, currentDurationMs, false);
                 break;
             case ACTION_RESUME_NATIVE:
+                nativeShouldPlay = true;
                 if (nativePlayer != null && nativePrepared) {
                     try {
                         requestAudioFocus();
@@ -418,6 +422,13 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
                     player.setVolume(nativeVolume, nativeVolume);
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Math.abs(nativeSpeed - 1.0f) > 0.01f) {
                         player.setPlaybackParams(player.getPlaybackParams().setSpeed(nativeSpeed));
+                    }
+                    if (!nativeShouldPlay) {
+                        currentIsPlaying = false;
+                        updatePlaybackState();
+                        showNotification();
+                        MainActivity.dispatchMediaTick(Math.max(0L, player.getCurrentPosition()), currentDurationMs, false);
+                        return;
                     }
                     requestAudioFocus();
                     player.start();

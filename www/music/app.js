@@ -891,37 +891,49 @@
   const getQueueAnchor = () => (state.queueSeedTrack || state.current);
   const fetchPostQueueRecs = async (force = false) => {
     const anchor = getQueueAnchor();
-    if (!anchor || !anchor.artist) return;
-    const primaryArtist = String(anchor.artist).split(',')[0].trim();
-    const key = `${anchor.yt || anchor.title}|${primaryArtist}`.toLowerCase();
-    if (!force && state.postQueueKey === key && state.postQueueRecs.length) return;
+    if (!anchor || (!anchor.artist && !anchor.title)) return;
+    const rawArtist = String(anchor.artist || '').split(',')[0].trim();
+    const cleanArtist = rawArtist.replace(/@\S+|\(.*?\)|\[.*?\]/g, '').trim();
+    const cleanTitle = String(anchor.title || '').replace(/\(.*?\)|\[.*?\]|official.*|full\s*video.*|@\S+|\|.*/gi, '').trim();
+    const key = `${anchor.yt || anchor.title}|${cleanArtist}`.toLowerCase();
+    if (!force && state.postQueueKey === key && state.postQueueRecs.length >= 3) return;
     state.postQueueKey = key;
     state.postQueueLoading = true;
     if (state.overlay === 'Queue') render();
     try {
-      const r = await fetch(`${API_BASE}/api/music/artist?name=${encodeURIComponent(primaryArtist)}`, { signal: AbortSignal.timeout(6000) });
-      let list = [];
-      if (r.ok) {
-        const d = await r.json();
-        list = Array.isArray(d.tracks) ? d.tracks : [];
-      }
-      if (list.length < 3) {
-        const sr = await fetch(`${API_BASE}/api/music/search?q=${encodeURIComponent(primaryArtist)}`, { signal: AbortSignal.timeout(6000) });
-        if (sr.ok) {
-          const sd = await sr.json();
-          const more = Array.isArray(sd.tracks) ? sd.tracks : (Array.isArray(sd.results) ? sd.results : []);
-          list = [...list, ...more];
-        }
-      }
+      const isNoisyLabel = /studios|records|t-series|vlogs|official|channel|entertainment/i.test(cleanArtist) || !cleanArtist || cleanArtist === 'YouTube';
+      const mixHint = (state.route === 'playlist' && state.mix?.title && !/imported|cloud/i.test(state.mix.title)) ? state.mix.title : '';
+      const q1 = !isNoisyLabel ? cleanArtist : (cleanTitle || mixHint || 'Desi Hip Hop');
+      const [r1, r2] = await Promise.all([
+        fetch(`${API_BASE}/api/music/search?q=${encodeURIComponent(q1)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null),
+        (!isNoisyLabel && cleanTitle)
+          ? fetch(`${API_BASE}/api/music/artist?name=${encodeURIComponent(cleanArtist)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null)
+          : (mixHint ? fetch(`${API_BASE}/api/music/search?q=${encodeURIComponent(mixHint)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null))
+      ]);
+      const list = [
+        ...((r1 && (r1.results || r1.tracks)) || []),
+        ...((r2 && (r2.tracks || r2.results)) || [])
+      ];
+      // Prioritize Spotify/JioSaavn clean tracks over raw YouTube video titles
+      list.sort((a, b) => {
+        const sA = a.source === 'Spotify' ? 0 : (a.source === 'JioSaavn' ? 1 : 2);
+        const sB = b.source === 'Spotify' ? 0 : (b.source === 'JioSaavn' ? 1 : 2);
+        return sA - sB;
+      });
       const seen = new Set([anchor.yt, state.current?.yt, ...state.queue.map(q => q.yt)].filter(Boolean));
+      const seenNames = new Set([(anchor.title || '').toLowerCase(), (state.current?.title || '').toLowerCase()]);
       const clean = [];
+      const spamRe = /\(official\s*video\)|full\s*video|latest\s*punjabi\s*songs|@\w+/i;
       for (const tr of list) {
         if (!tr || !tr.title) continue;
+        if (spamRe.test(tr.title) && clean.length >= 2) continue;
+        const tn = tr.title.toLowerCase();
+        if (seenNames.has(tn)) continue;
         if (tr.yt && seen.has(tr.yt)) continue;
-        if (tr.title.toLowerCase() === (anchor.title || '').toLowerCase()) continue;
         if (tr.yt) seen.add(tr.yt);
+        seenNames.add(tn);
         clean.push(tr);
-        if (clean.length >= 8) break;
+        if (clean.length >= 10) break;
       }
       if (state.postQueueKey === key) state.postQueueRecs = clean;
     } catch {}
@@ -932,19 +944,22 @@
     const anchor = getQueueAnchor();
     const now = Date.now(), cutoff = 30 * 86400000;
     const isOk = t => {
-      if (!t || (t.yt && (t.yt === state.current?.yt || t.yt === anchor?.yt))) return false;
+      if (!t) return false;
+      if (t.yt && (t.yt === state.current?.yt || t.yt === anchor?.yt)) return false;
+      if (t.title && state.current?.title && t.title.toLowerCase() === state.current.title.toLowerCase()) return false;
       const sn = state.snoozed?.[t.yt || t.title];
       return !(sn && now - sn < cutoff);
     };
-    const primaryArtist = String(anchor?.artist || '').split(',')[0].trim().toLowerCase();
-    const anchorKey = `${anchor?.yt || anchor?.title}|${primaryArtist}`.toLowerCase();
+    const rawArtist = String(anchor?.artist || '').split(',')[0].trim().replace(/@\S+|\(.*?\)|\[.*?\]/g, '').trim();
+    const anchorKey = `${anchor?.yt || anchor?.title}|${rawArtist}`.toLowerCase();
     if (state.postQueueKey === anchorKey && state.postQueueRecs.length) {
       const online = state.postQueueRecs.filter(isOk);
       if (online.length) return online.slice(0, 6);
     }
     const pool = [...baseTracks, ...punjabiTracks, ...maaTracks].filter(isOk);
     if (!pool.length) return [];
-    const sameArtist = primaryArtist ? pool.filter(t => String(t.artist || '').toLowerCase().includes(primaryArtist)) : [];
+    const pa = rawArtist.toLowerCase();
+    const sameArtist = pa ? pool.filter(t => String(t.artist || '').toLowerCase().includes(pa)) : [];
     if (sameArtist.length) return sameArtist.slice().sort(() => Math.random() - 0.5).slice(0, 6);
     const curVibes = new Set(anchor?.vibes || []);
     if (curVibes.size) {
@@ -954,7 +969,7 @@
     return [];
   };
 
-  const advance = dir => {
+  const advance = async dir => {
     if (dir > 0 && state.queue.length) {
       const next = state.queue.shift();
       saveLocal();
@@ -962,17 +977,28 @@
       return;
     }
     const pool = getPool();
-    if (!pool.length) return;
-    if (dir > 0 && (state.shuffleMode === 2 || (state.autoVibe && (state.route === 'search' || state.route === 'home')))) {
-      const taste = getAutoMixCandidates();
-      if (taste.length) { playTrackObj(taste[0], true); return; }
+    const idx = pool.findIndex(x => (x.yt && x.yt === state.current?.yt) || x.title === state.current?.title);
+    const atPlaylistEnd = pool.length <= 1 || (state.repeatMode === 0 && idx === pool.length - 1);
+    if (dir > 0 && (state.shuffleMode === 2 || atPlaylistEnd || (state.autoVibe && (state.route === 'search' || state.route === 'home')))) {
+      let taste = getAutoMixCandidates();
+      if (!taste.length) {
+        await fetchPostQueueRecs(true);
+        taste = getAutoMixCandidates();
+      }
+      if (taste.length) {
+        const pick = taste[0];
+        state.postQueueRecs = (state.postQueueRecs || []).filter(x => x !== pick && x.title !== pick.title);
+        if (state.postQueueRecs.length < 3) fetchPostQueueRecs(true);
+        playTrackObj(pick, true);
+        return;
+      }
     }
+    if (!pool.length) return;
     if (state.shuffleMode === 1) {
       const pick = pool[Math.floor(Math.random() * pool.length)];
       playTrackObj(pick, true);
       return;
     }
-    const idx = pool.findIndex(x => x.yt === state.current?.yt || x.title === state.current?.title);
     const nextIdx = idx === -1 ? 0 : (idx + dir + pool.length) % pool.length;
     playTrackObj(pool[nextIdx], true);
   };

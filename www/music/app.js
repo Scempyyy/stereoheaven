@@ -1196,7 +1196,7 @@
     const pwToggleBtn = `<button type="button" class="pw-eye" data-toggle-pw>${state.showPw ? 'Hide' : 'Show'}</button>`;
     let bodyHtml = '';
     if (mode === 'login' || mode === 'register') {
-      bodyHtml = `<div class="auth-tabs"><button type="button" class="${mode === 'login' ? 'selected' : ''}" data-auth-mode="login">Log In</button><button type="button" class="${mode === 'register' ? 'selected' : ''}" data-auth-mode="register">Create Account</button></div><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;"><input id="auth-u" class="auth-input" autocomplete="username" placeholder="Username">${mode === 'register' ? '<input id="auth-email" class="auth-input" type="email" autocomplete="email" placeholder="Recovery Email (optional)">' : ''}<div class="pw-wrap"><input id="auth-p" type="${state.showPw ? 'text' : 'password'}" class="auth-input" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}" placeholder="Password">${pwToggleBtn}</div>${mode === 'register' ? '<div class="strength-bar"><i id="pw-strength-fill" style="width:0%;background:#c1aaff;"></i></div>' : ''}${state.acctErr ? `<p style="color:#ff86a8;font-size:12px;">${esc(state.acctErr)}</p>` : ''}${state.acctMsg ? `<p style="color:#91eaf3;font-size:12px;">${esc(state.acctMsg)}</p>` : ''}<button class="primary-button" data-auth="${mode}" ${state.acctBusy ? 'disabled' : ''}>${state.acctBusy ? 'Please wait...' : (mode === 'login' ? 'Log In' : 'Create Account')}</button><div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;"><button type="button" data-auth-mode="forgot" style="background:none;border:0;color:#c1aaff;font-size:12px;font-weight:700;cursor:pointer;">Forgot Password?</button><button type="button" class="secondary-button" data-continue-guest>Continue as Guest</button></div></div>`;
+      bodyHtml = `<div class="auth-tabs"><button type="button" class="${mode === 'login' ? 'selected' : ''}" data-auth-mode="login">Log In</button><button type="button" class="${mode === 'register' ? 'selected' : ''}" data-auth-mode="register">Create Account</button></div><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;"><input id="auth-u" class="auth-input" autocomplete="username" placeholder="Username">${mode === 'register' ? '<input id="auth-email" class="auth-input" type="email" autocomplete="email" placeholder="Recovery Email (optional)">' : ''}<div class="pw-wrap"><input id="auth-p" type="${state.showPw ? 'text' : 'password'}" class="auth-input" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}" placeholder="Password">${pwToggleBtn}</div>${mode === 'register' ? '<div class="strength-bar"><i id="pw-strength-fill" style="width:0%;background:#c1aaff;"></i></div>' : ''}${state.acctErr ? `<p style="color:#ff86a8;font-size:12px;">${esc(state.acctErr)}</p>` : ''}${state.acctMsg ? `<p style="color:#91eaf3;font-size:12px;">${esc(state.acctMsg)}</p>` : ''}<button class="primary-button" data-auth="${mode}" ${state.acctBusy ? 'disabled' : ''}>${state.acctBusy ? 'Please wait...' : (mode === 'login' ? 'Log In' : 'Create Account')}</button><div style="display:flex;align-items:center;gap:8px;margin:4px 0;color:#7f7a88;font-size:11px;"><span style="flex:1;height:1px;background:#2a2833;"></span><span>OR CONTINUE WITH</span><span style="flex:1;height:1px;background:#2a2833;"></span></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;"><button type="button" class="secondary-button" data-oauth="google">Google</button><button type="button" class="secondary-button" data-oauth="spotify">Spotify</button><button type="button" class="secondary-button" data-oauth="apple">Apple</button></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;"><button type="button" data-auth-mode="forgot" style="background:none;border:0;color:#c1aaff;font-size:12px;font-weight:700;cursor:pointer;">Forgot Password?</button><button type="button" class="secondary-button" data-continue-guest>Continue as Guest</button></div></div>`;
     } else if (mode === 'forgot') {
       bodyHtml = `<p class="sheet-description" style="margin:8px 0 12px;">Enter your registered email to receive a 6-digit verification code.</p><div style="display:flex;flex-direction:column;gap:10px;"><input id="fp-email" class="auth-input" type="email" value="${esc(state.forgotEmail)}" placeholder="Registered email">${state.acctErr ? `<p style="color:#ff86a8;font-size:12px;">${esc(state.acctErr)}</p>` : ''}<button class="primary-button" data-fp-send ${state.acctBusy ? 'disabled' : ''}>${state.acctBusy ? 'Sending...' : 'Send Verification Code'}</button><button type="button" class="secondary-button" data-auth-mode="login">Back to Log In</button></div>`;
     } else if (mode === 'otp') {
@@ -1660,6 +1660,21 @@
         state.lyricsTranslating = false;
         render();
       })();
+      return;
+    }
+    if (target.dataset.oauth) {
+      const prov = target.dataset.oauth;
+      toast(`Connecting ${prov}...`);
+      try {
+        const r = await fetch(`${API_BASE}/api/music/auth/oauth/config`, { signal: AbortSignal.timeout(5000) });
+        const d = await r.json();
+        if (d.providers && d.providers[prov]) {
+          const redir = window.Capacitor ? 'https://scempyy.me/music/' : (location.origin + location.pathname);
+          location.href = `${API_BASE}/api/music/auth/oauth/start?provider=${encodeURIComponent(prov)}&redirect=${encodeURIComponent(redir)}`;
+        } else {
+          toast(`${prov.toUpperCase()} OAuth ready — set ${prov.toUpperCase()}_CLIENT_ID on server`);
+        }
+      } catch { toast('Could not reach OAuth server'); }
       return;
     }
     if (target.hasAttribute('data-vfx-cycle')) {
@@ -2277,6 +2292,18 @@
   render();
   loadCatalogs().then(() => {
     const params = new URLSearchParams(location.search);
+    const oaTok = params.get('oauth_token');
+    const oaUser = params.get('oauth_user');
+    if (oaTok && oaUser) {
+      state.userToken = oaTok;
+      state.userName = oaUser;
+      localStorage.setItem('scempyy_user_tok', oaTok);
+      localStorage.setItem('scempyy_user_token', oaTok);
+      localStorage.setItem('scempyy_user_name', oaUser);
+      history.replaceState(null, '', location.pathname);
+      syncAccountPull();
+      toast(`Signed in as ${oaUser}`);
+    }
     const playParam = params.get('play');
     if (playParam) {
       const match = [...baseTracks, ...punjabiTracks, ...maaTracks].find(x => x.yt === playParam || `${x.title} ${x.artist}`.toLowerCase().includes(playParam.toLowerCase()));

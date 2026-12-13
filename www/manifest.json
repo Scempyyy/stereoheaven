@@ -1,0 +1,20 @@
+{
+  "name": "SCEMPYY // Command Universe",
+  "short_name": "SCEMPYY",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#04060c",
+  "theme_color": "#00f5d4",
+  "icons": [
+    {
+      "src": "/assets/favicon.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/assets/og-banner.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

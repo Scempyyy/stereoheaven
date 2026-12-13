@@ -1,0 +1,365 @@
+package com.scempyy.app;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.net.wifi.WifiManager;
+import android.os.Build;
+import android.os.IBinder;
+import android.os.PowerManager;
+import android.support.v4.media.MediaMetadataCompat;
+import android.support.v4.media.session.MediaSessionCompat;
+import android.support.v4.media.session.PlaybackStateCompat;
+
+import androidx.annotation.Nullable;
+import androidx.core.app.NotificationCompat;
+import androidx.media.session.MediaButtonReceiver;
+
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class MediaPlaybackService extends Service {
+    public static final String CHANNEL_ID = "scempyy_music_playback";
+    public static final int NOTIF_ID = 4201;
+
+    public static final String ACTION_UPDATE_TRACK = "com.scempyy.app.ACTION_UPDATE_TRACK";
+    public static final String ACTION_UPDATE_PLAYBACK = "com.scempyy.app.ACTION_UPDATE_PLAYBACK";
+    public static final String ACTION_CMD_PLAY_PAUSE = "com.scempyy.app.ACTION_CMD_PLAY_PAUSE";
+    public static final String ACTION_CMD_NEXT = "com.scempyy.app.ACTION_CMD_NEXT";
+    public static final String ACTION_CMD_PREV = "com.scempyy.app.ACTION_CMD_PREV";
+    public static final String ACTION_STOP = "com.scempyy.app.ACTION_STOP";
+
+    private MediaSessionCompat mediaSession;
+    private NotificationManager notificationManager;
+    private AudioManager audioManager;
+    private AudioFocusRequest audioFocusRequest;
+    private PowerManager.WakeLock wakeLock;
+    private WifiManager.WifiLock wifiLock;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
+    private String currentTitle = "STEREOHEAVEN";
+    private String currentArtist = "Ready to play";
+    private String currentArtUrl = "";
+    private Bitmap currentArtBitmap = null;
+    private long currentDurationMs = 0L;
+    private long currentPositionMs = 0L;
+    private boolean currentIsPlaying = false;
+    private boolean pausedByFocusLoss = false;
+
+    private final AudioManager.OnAudioFocusChangeListener focusChangeListener = focusChange -> {
+        if (focusChange == AudioManager.AUDIOFOCUS_LOSS || focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+            if (currentIsPlaying) {
+                pausedByFocusLoss = (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT);
+                MainActivity.dispatchMediaAction("pause", 0);
+            }
+        } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
+            if (pausedByFocusLoss && !currentIsPlaying) {
+                pausedByFocusLoss = false;
+                MainActivity.dispatchMediaAction("play", 0);
+            }
+        }
+    };
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        createNotificationChannel();
+
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        if (pm != null) {
+            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ScempyyMusic::AudioWakeLock");
+            wakeLock.setReferenceCounted(false);
+        }
+        WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+        if (wm != null) {
+            int mode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                    ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                    : WifiManager.WIFI_MODE_FULL_HIGH_PERF;
+            wifiLock = wm.createWifiLock(mode, "ScempyyMusic::WifiLock");
+            wifiLock.setReferenceCounted(false);
+        }
+
+        mediaSession = new MediaSessionCompat(this, "ScempyyMediaSession");
+        mediaSession.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS);
+        mediaSession.setCallback(new MediaSessionCompat.Callback() {
+            @Override
+            public void onPlay() {
+                MainActivity.dispatchMediaAction("play", 0);
+            }
+
+            @Override
+            public void onPause() {
+                MainActivity.dispatchMediaAction("pause", 0);
+            }
+
+            @Override
+            public void onSkipToNext() {
+                MainActivity.dispatchMediaAction("next", 0);
+            }
+
+            @Override
+            public void onSkipToPrevious() {
+                MainActivity.dispatchMediaAction("prev", 0);
+            }
+
+            @Override
+            public void onSeekTo(long pos) {
+                MainActivity.dispatchMediaAction("seek", pos);
+            }
+        });
+        mediaSession.setActive(true);
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent == null) return START_STICKY;
+        MediaButtonReceiver.handleIntent(mediaSession, intent);
+        String action = intent.getAction();
+        if (action == null) return START_STICKY;
+
+        switch (action) {
+            case ACTION_UPDATE_TRACK: {
+                currentTitle = safeStr(intent.getStringExtra("title"), "STEREOHEAVEN");
+                currentArtist = safeStr(intent.getStringExtra("artist"), "STEREOHEAVEN");
+                String artUrl = safeStr(intent.getStringExtra("artUrl"), "");
+                currentDurationMs = Math.max(0L, intent.getLongExtra("durationMs", 0L));
+                currentPositionMs = Math.max(0L, intent.getLongExtra("positionMs", 0L));
+                currentIsPlaying = intent.getBooleanExtra("isPlaying", false);
+
+                handleLocksAndFocus();
+                updateMediaSessionMetadata();
+                updatePlaybackState();
+                showNotification();
+
+                if (!artUrl.isEmpty() && !artUrl.equals(currentArtUrl)) {
+                    currentArtUrl = artUrl;
+                    currentArtBitmap = null;
+                    fetchArtworkAsync(artUrl);
+                }
+                break;
+            }
+            case ACTION_UPDATE_PLAYBACK: {
+                currentIsPlaying = intent.getBooleanExtra("isPlaying", currentIsPlaying);
+                currentPositionMs = Math.max(0L, intent.getLongExtra("positionMs", currentPositionMs));
+                long dur = intent.getLongExtra("durationMs", -1L);
+                if (dur > 0) {
+                    currentDurationMs = dur;
+                    updateMediaSessionMetadata();
+                }
+                handleLocksAndFocus();
+                updatePlaybackState();
+                showNotification();
+                break;
+            }
+            case ACTION_CMD_PLAY_PAUSE:
+                MainActivity.dispatchMediaAction(currentIsPlaying ? "pause" : "play", 0);
+                break;
+            case ACTION_CMD_NEXT:
+                MainActivity.dispatchMediaAction("next", 0);
+                break;
+            case ACTION_CMD_PREV:
+                MainActivity.dispatchMediaAction("prev", 0);
+                break;
+            case ACTION_STOP:
+                releaseLocks();
+                stopForeground(STOP_FOREGROUND_REMOVE);
+                stopSelf();
+                break;
+        }
+        return START_STICKY;
+    }
+
+    private void handleLocksAndFocus() {
+        if (currentIsPlaying) {
+            if (wakeLock != null && !wakeLock.isHeld()) {
+                wakeLock.acquire(4 * 60 * 60 * 1000L);
+            }
+            if (wifiLock != null && !wifiLock.isHeld()) {
+                wifiLock.acquire();
+            }
+        } else {
+            releaseLocks();
+        }
+    }
+
+    private void releaseLocks() {
+        if (wakeLock != null && wakeLock.isHeld()) {
+            try { wakeLock.release(); } catch (Exception ignored) {}
+        }
+        if (wifiLock != null && wifiLock.isHeld()) {
+            try { wifiLock.release(); } catch (Exception ignored) {}
+        }
+    }
+
+    private void requestAudioFocus() {
+        if (audioManager == null) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (audioFocusRequest == null) {
+                AudioAttributes attrs = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build();
+                audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                        .setAudioAttributes(attrs)
+                        .setOnAudioFocusChangeListener(focusChangeListener)
+                        .build();
+            }
+            audioManager.requestAudioFocus(audioFocusRequest);
+        } else {
+            audioManager.requestAudioFocus(focusChangeListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+        }
+    }
+
+    private void fetchArtworkAsync(String artUrl) {
+        executor.execute(() -> {
+            Bitmap bmp = null;
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(artUrl);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(6000);
+                conn.setReadTimeout(6000);
+                conn.setDoInput(true);
+                conn.connect();
+                try (InputStream is = conn.getInputStream()) {
+                    bmp = BitmapFactory.decodeStream(is);
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+            if (bmp != null && artUrl.equals(currentArtUrl)) {
+                currentArtBitmap = bmp;
+                updateMediaSessionMetadata();
+                showNotification();
+            }
+        });
+    }
+
+    private void updateMediaSessionMetadata() {
+        MediaMetadataCompat.Builder meta = new MediaMetadataCompat.Builder()
+                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, currentTitle)
+                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, currentArtist)
+                .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "STEREOHEAVEN")
+                .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, currentDurationMs);
+        if (currentArtBitmap != null) {
+            meta.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, currentArtBitmap);
+        }
+        mediaSession.setMetadata(meta.build());
+    }
+
+    private void updatePlaybackState() {
+        long actions = PlaybackStateCompat.ACTION_PLAY
+                | PlaybackStateCompat.ACTION_PAUSE
+                | PlaybackStateCompat.ACTION_PLAY_PAUSE
+                | PlaybackStateCompat.ACTION_SKIP_TO_NEXT
+                | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS
+                | PlaybackStateCompat.ACTION_SEEK_TO;
+        int state = currentIsPlaying ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED;
+        float speed = currentIsPlaying ? 1.0f : 0.0f;
+        PlaybackStateCompat playbackState = new PlaybackStateCompat.Builder()
+                .setActions(actions)
+                .setState(state, currentPositionMs, speed)
+                .build();
+        mediaSession.setPlaybackState(playbackState);
+    }
+
+    private void showNotification() {
+        Intent openIntent = new Intent(this, MainActivity.class);
+        openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent contentIntent = PendingIntent.getActivity(
+                this, 0, openIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        PendingIntent prevIntent = servicePendingIntent(ACTION_CMD_PREV, 1);
+        PendingIntent playPauseIntent = servicePendingIntent(ACTION_CMD_PLAY_PAUSE, 2);
+        PendingIntent nextIntent = servicePendingIntent(ACTION_CMD_NEXT, 3);
+
+        int playPauseIcon = currentIsPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play;
+        String playPauseLabel = currentIsPlaying ? "Pause" : "Play";
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(currentTitle)
+                .setContentText(currentArtist)
+                .setSubText("STEREOHEAVEN")
+                .setContentIntent(contentIntent)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setOngoing(currentIsPlaying)
+                .setShowWhen(false)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .addAction(android.R.drawable.ic_media_previous, "Previous", prevIntent)
+                .addAction(playPauseIcon, playPauseLabel, playPauseIntent)
+                .addAction(android.R.drawable.ic_media_next, "Next", nextIntent)
+                .setStyle(new androidx.media.app.NotificationCompat.MediaStyle()
+                        .setMediaSession(mediaSession.getSessionToken())
+                        .setShowActionsInCompactView(0, 1, 2));
+
+        if (currentArtBitmap != null) {
+            builder.setLargeIcon(currentArtBitmap);
+        }
+
+        Notification notif = builder.build();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+        } else {
+            startForeground(NOTIF_ID, notif);
+        }
+    }
+
+    private PendingIntent servicePendingIntent(String action, int reqCode) {
+        Intent intent = new Intent(this, MediaPlaybackService.class);
+        intent.setAction(action);
+        return PendingIntent.getService(
+                this, reqCode, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && notificationManager != null) {
+            NotificationChannel ch = new NotificationChannel(
+                    CHANNEL_ID,
+                    "STEREOHEAVEN Playback",
+                    NotificationManager.IMPORTANCE_LOW
+            );
+            ch.setDescription("Lock screen and notification bar music controls");
+            ch.setShowBadge(false);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            notificationManager.createNotificationChannel(ch);
+        }
+    }
+
+    private static String safeStr(String s, String fallback) {
+        return (s != null && !s.trim().isEmpty()) ? s : fallback;
+    }
+
+    @Override
+    public void onDestroy() {
+        releaseLocks();
+        if (mediaSession != null) {
+            mediaSession.setActive(false);
+            mediaSession.release();
+        }
+        executor.shutdownNow();
+        super.onDestroy();
+    }
+
+    @Nullable
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+}

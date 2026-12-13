@@ -1,0 +1,2083 @@
+(() => {
+  const API_BASE = 'https://scempyy-cloud-backend.onrender.com';
+  const STATE_KEY = 'scempyy_music_state';
+  const app = document.querySelector('#music-app');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const images = {
+    portrait: 'https://images.pexels.com/photos/5667013/pexels-photo-5667013.jpeg?auto=compress&cs=tinysrgb&w=600',
+    woman: 'https://images.pexels.com/photos/8585208/pexels-photo-8585208.jpeg?auto=compress&cs=tinysrgb&w=600',
+    city: 'https://images.pexels.com/photos/6199739/pexels-photo-6199739.jpeg?auto=compress&cs=tinysrgb&w=600',
+    abstract: 'https://images.pexels.com/photos/20493158/pexels-photo-20493158.jpeg?auto=compress&cs=tinysrgb&w=600',
+    concert: 'https://images.pexels.com/photos/17120474/pexels-photo-17120474.jpeg?auto=compress&cs=tinysrgb&w=1400'
+  };
+  const thumbOf = t => (t && (t.thumb || t.image || (t.yt ? `https://i.ytimg.com/vi/${t.yt}/hqdefault.jpg` : ''))) || images.portrait;
+  const fmtTime = s => {
+    s = Math.max(0, Math.floor(Number(s) || 0));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  };
+  const loadJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch { return d; } };
+
+  let baseTracks = [];
+  let punjabiTracks = [];
+  let maaTracks = [];
+  let searchResults = [];
+  let artistResults = [];
+  let customPlaylists = loadJSON('scempyy_local_pls', {});
+  const PRIVATE_PLS = ['dhhontop', 'heyy', 'ehhh', 'en', 'barish'];
+
+  const mixes = [
+    { id: 'dhh', title: 'Desi Hip-Hop', subtitle: 'DHH anthems & bars.', image: images.city, color: 'pink', filter: t => (t.vibes || []).includes('dhh') },
+    { id: 'punjabi', title: 'Punjabi Heat', subtitle: '336 clean Punjabi bangers.', image: images.portrait, color: 'orange', filter: null, usePunjabi: true },
+    { id: 'lofi', title: 'After Hours Lo-Fi', subtitle: 'Late night mellow beats.', image: images.abstract, color: 'blue', filter: t => (t.vibes || []).includes('lofi') },
+    { id: 'love', title: 'Dil Se Melodic', subtitle: 'Romantic & acoustic vibes.', image: images.woman, color: 'rose', filter: t => (t.vibes || []).some(v => /love|romantic/.test(v)) },
+    { id: 'viral', title: 'Viral Reels', subtitle: 'Trending across feeds.', image: images.concert, color: 'violet', filter: t => (t.vibes || []).includes('viral') }
+  ];
+  const stations = [
+    { id: 'punjabi-dj', title: 'Punjabi Radio', image: images.portrait, desc: '336 Clean Punjabi Hits · DJ Mix' },
+    { id: 'dhh', title: 'DHH Radio', image: images.city, desc: 'Desi Hip-Hop · Non-stop' },
+    { id: 'lofi', title: 'Lo-Fi Radio', image: images.abstract, desc: 'Chill & Late Night' },
+    { id: 'romantic-love', title: 'Acoustic & Melodic Radio', image: images.woman, desc: 'Soulful & Unplugged' },
+    { id: 'maa-emotional', title: 'Maa & Emotional Radio', image: images.concert, desc: 'Heartfelt & Emotional' }
+  ];
+
+  const savedCfg = loadJSON(STATE_KEY, {});
+  const devId = localStorage.getItem('scempyy_dev_id') || (() => { const id = 'dev-' + Math.random().toString(36).slice(2, 10); localStorage.setItem('scempyy_dev_id', id); return id; })();
+  const devName = localStorage.getItem('scempyy_dev_name') || (/Android/i.test(navigator.userAgent) ? 'Android Phone' : 'Desktop Web');
+  const initTok = localStorage.getItem('scempyy_user_tok') || localStorage.getItem('scempyy_user_token') || '';
+
+  const state = {
+    route: location.hash.slice(2) || 'home',
+    current: loadJSON('scempyy_now_playing', loadJSON('scempyy_last_track', { yt: 'm8lM_vP0T_c', title: 'With You', artist: 'AP Dhillon', image: images.portrait, dur: 155 })),
+    queue: loadJSON('scempyy_queue', []),
+    liked: loadJSON('scempyy_liked', []),
+    history: loadJSON('scempyy_history', []),
+    search: '',
+    overlay: '',
+    studioTab: 0,
+    toastTimer: 0,
+    mix: mixes[0],
+    mixTracks: [],
+    filter: 'All',
+    playing: false,
+    curTime: 0,
+    durTime: 0,
+    volume: Number(savedCfg.volume ?? localStorage.getItem('scempyy_vol') ?? 75),
+    muted: Boolean(savedCfg.muted ?? false),
+    shuffleMode: Number(savedCfg.shuffleMode ?? localStorage.getItem('scempyy_shuffle') ?? 0), // 0=OFF, 1=PLAYLIST, 2=TASTE MIX
+    repeatMode: Number(savedCfg.repeatMode ?? localStorage.getItem('scempyy_repeat') ?? 0),   // 0=OFF, 1=ALL, 2=ONE
+    crossfadeSec: Number(savedCfg.crossfadeSec ?? localStorage.getItem('scempyy_xfade') ?? 3),
+    speed: Number(savedCfg.speed ?? localStorage.getItem('scempyy_speed') ?? 1),
+    bassGain: Number(savedCfg.bassGain ?? localStorage.getItem('scempyy_bass') ?? 4),
+    echoMix: Number(savedCfg.echoMix ?? localStorage.getItem('scempyy_echo') ?? 0),
+    eqGains: Array.isArray(savedCfg.eqGains) ? savedCfg.eqGains : loadJSON('scempyy_eq', [0, 0, 0, 0, 0]),
+    eqPreset: savedCfg.eqPreset || 'Custom',
+    pan8D: Boolean(savedCfg.pan8D ?? false),
+    leftOn: savedCfg.leftOn !== false,
+    rightOn: savedCfg.rightOn !== false,
+    vfxMode: localStorage.getItem('scempyy_vfx_mode') || 'HYPER',
+    zenMode: false,
+    autoVibe: true,
+    sbEnabled: false,
+    skipSegments: [],
+    sbCache: {},
+    sleepEndAt: 0,
+    sleepTimerId: 0,
+    abLoop: { a: null, b: null },
+    cuePoint: null,
+    djFader: 50,
+    bpm: 0,
+    lyrics: [],
+    lyricsTrackKey: '',
+    lyricsOffset: 0,
+    lyricsLoading: false,
+    userToken: initTok,
+    userName: localStorage.getItem('scempyy_user_name') || '',
+    userEmail: localStorage.getItem('scempyy_user_email') || '',
+    unlockPl: { name: '', showPw: false, busy: false, error: '' },
+    songMenuTrack: null,
+    recentSearches: loadJSON('scempyy_recent_searches', []),
+    pinnedPls: loadJSON('scempyy_pinned_pls', []),
+    snoozed: loadJSON('scempyy_snoozed', {}),
+    plSearch: '',
+    plSort: 'default',
+    monoAudio: false,
+    sleepEndOfTrack: false,
+    authMode: 'login', // login | register | forgot | otp | reset
+    forgotEmail: '',
+    forgotOtp: '',
+    showPw: false,
+    acctBusy: false,
+    acctErr: '',
+    acctMsg: '',
+    sessionsList: [],
+    wrappedData: null,
+    aiDjReply: '',
+    partyRoomCode: new URLSearchParams(location.search).get('room') || localStorage.getItem('scempyy_party_code') || '',
+    partyDevName: devName,
+    partyRole: 'host',
+    partyMembers: [],
+    partyVotes: [],
+    partyStatus: '',
+    splitDualOn: false,
+    splitPlaying: false,
+    splitVol: 65,
+    splitTrackIdx: 0,
+    splitTrack: null,
+    pendingAddTrack: null,
+    splitDevices: [],
+    sourceStatus: ''
+  };
+  if (!state.userToken && !localStorage.getItem('scempyy_auth_seen')) state.overlay = 'Account';
+
+  const isLiked = t => t && state.liked.some(x => (t.yt && x.yt === t.yt) || (x.title === t.title && x.artist === t.artist));
+  const saveLocal = () => {
+    try {
+      localStorage.setItem('scempyy_queue', JSON.stringify(state.queue.slice(0, 120)));
+      localStorage.setItem('scempyy_liked', JSON.stringify(state.liked.slice(0, 200)));
+      localStorage.setItem('scempyy_history', JSON.stringify(state.history.slice(-40)));
+      localStorage.setItem('scempyy_now_playing', JSON.stringify(state.current));
+      localStorage.setItem('scempyy_last_track', JSON.stringify(state.current));
+      localStorage.setItem('scempyy_local_pls', JSON.stringify(customPlaylists));
+      localStorage.setItem('scempyy_recent_searches', JSON.stringify((state.recentSearches || []).slice(0, 10)));
+      localStorage.setItem('scempyy_pinned_pls', JSON.stringify((state.pinnedPls || []).slice(0, 4)));
+      localStorage.setItem('scempyy_snoozed', JSON.stringify(state.snoozed || {}));
+      localStorage.setItem(STATE_KEY, JSON.stringify({
+        volume: state.volume, muted: state.muted, shuffleMode: state.shuffleMode,
+        repeatMode: state.repeatMode, crossfadeSec: state.crossfadeSec, speed: state.speed,
+        bassGain: state.bassGain, echoMix: state.echoMix, eqGains: state.eqGains,
+        eqPreset: state.eqPreset, pan8D: state.pan8D, leftOn: state.leftOn, rightOn: state.rightOn
+      }));
+      if (state.userToken) {
+        localStorage.setItem('scempyy_user_tok', state.userToken);
+        localStorage.setItem('scempyy_user_token', state.userToken);
+      }
+    } catch {}
+  };
+
+  // --- 3-Deck Web Audio Engine (audioA + audioB Crossfade + splitAudio L/R) + YT Fallback ---
+  const audioA = new Audio(); audioA.crossOrigin = 'anonymous'; audioA.preload = 'auto';
+  const audioB = new Audio(); audioB.crossOrigin = 'anonymous'; audioB.preload = 'auto';
+  const splitAudio = new Audio(); splitAudio.crossOrigin = 'anonymous'; splitAudio.preload = 'auto';
+  let activeDeck = audioA;
+  let idleDeck = audioB;
+  let audioCtx = null, eqNodes = [], bassNode = null, delayNode = null, dryGain = null, wetGain = null, pannerNode = null, leftGain = null, rightGain = null, analyser = null;
+  let ytPlayer = null, ytReady = false, ytFallbackActive = false, ytTimer = 0;
+  let streamCache = new Map();
+  let playGen = 0;
+  let crossfadeTimer = 0;
+  let panPhase = 0;
+
+  const initAudioGraph = () => {
+    if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {}); return; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      const srcA = audioCtx.createMediaElementSource(audioA);
+      const srcB = audioCtx.createMediaElementSource(audioB);
+      const masterIn = audioCtx.createGain();
+      srcA.connect(masterIn);
+      srcB.connect(masterIn);
+
+      bassNode = audioCtx.createBiquadFilter();
+      bassNode.type = 'lowshelf';
+      bassNode.frequency.value = 95;
+      bassNode.gain.value = state.bassGain;
+
+      const freqs = [60, 230, 910, 4000, 14000];
+      eqNodes = freqs.map((f, i) => {
+        const b = audioCtx.createBiquadFilter();
+        b.type = i === 0 ? 'lowshelf' : i === 4 ? 'highshelf' : 'peaking';
+        b.frequency.value = f;
+        b.gain.value = state.eqGains[i] || 0;
+        return b;
+      });
+
+      dryGain = audioCtx.createGain();
+      wetGain = audioCtx.createGain();
+      delayNode = audioCtx.createDelay(1.0);
+      delayNode.delayTime.value = 0.28;
+      const fb = audioCtx.createGain();
+      fb.gain.value = 0.35;
+      delayNode.connect(fb);
+      fb.connect(delayNode);
+
+      pannerNode = audioCtx.createStereoPanner();
+      const splitter = audioCtx.createChannelSplitter(2);
+      leftGain = audioCtx.createGain();
+      rightGain = audioCtx.createGain();
+      const merger = audioCtx.createChannelMerger(2);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 64;
+
+      let prev = masterIn;
+      prev.connect(bassNode);
+      prev = bassNode;
+      eqNodes.forEach(n => { prev.connect(n); prev = n; });
+
+      prev.connect(dryGain);
+      prev.connect(delayNode);
+      delayNode.connect(wetGain);
+      dryGain.gain.value = 1;
+      wetGain.gain.value = state.echoMix / 100;
+
+      dryGain.connect(pannerNode);
+      wetGain.connect(pannerNode);
+      pannerNode.connect(splitter);
+      splitter.connect(leftGain, 0);
+      splitter.connect(rightGain, 1);
+      leftGain.gain.value = state.leftOn ? 1 : 0;
+      rightGain.gain.value = state.rightOn ? 1 : 0;
+      leftGain.connect(merger, 0, 0);
+      rightGain.connect(merger, 0, 1);
+      merger.connect(analyser);
+      analyser.connect(audioCtx.destination);
+    } catch {}
+  };
+
+  setInterval(() => {
+    if (pannerNode && state.pan8D && state.playing) {
+      panPhase += 0.08;
+      pannerNode.pan.value = Math.sin(panPhase) * 0.85;
+    } else if (pannerNode && !state.pan8D) {
+      pannerNode.pan.value = 0;
+    }
+    if (analyser && state.playing) {
+      const arr = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(arr);
+      const canvas = document.getElementById('beat-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        const bw = w / arr.length;
+        arr.forEach((v, i) => {
+          const bh = Math.max(2, (v / 255) * h);
+          ctx.fillStyle = i % 2 ? '#c1aaff' : '#a77bff';
+          ctx.fillRect(i * bw + 1, h - bh, Math.max(2, bw - 2), bh);
+        });
+      }
+    }
+  }, 60);
+
+  const applyAudioSettings = () => {
+    const v = state.muted ? 0 : Math.max(0, Math.min(1, state.volume / 100));
+    const faderRatio = state.splitDualOn ? (1 - state.djFader / 100) : 1;
+    activeDeck.volume = v * Math.min(1, faderRatio * 1.4);
+    splitAudio.volume = (state.splitVol / 100) * (state.splitDualOn ? Math.min(1, (state.djFader / 100) * 1.4) : 1);
+    activeDeck.playbackRate = state.speed;
+    idleDeck.playbackRate = state.speed;
+    if (bassNode) bassNode.gain.value = state.bassGain;
+    eqNodes.forEach((n, i) => { n.gain.value = state.eqGains[i] || 0; });
+    if (wetGain) wetGain.gain.value = state.echoMix / 100;
+    if (leftGain) leftGain.gain.value = state.leftOn ? 1 : 0;
+    if (rightGain) rightGain.gain.value = state.rightOn ? 1 : 0;
+    if (audioCtx?.destination) {
+      try { audioCtx.destination.channelCount = state.monoAudio ? 1 : Math.min(2, audioCtx.destination.maxChannelCount || 2); } catch {}
+    }
+    if (ytPlayer && ytReady && ytFallbackActive) {
+      try { ytPlayer.setVolume(state.muted ? 0 : state.volume); ytPlayer.setPlaybackRate(state.speed); } catch {}
+    }
+  };
+
+  const stopYt = () => {
+    ytFallbackActive = false;
+    clearInterval(ytTimer);
+    if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch {} }
+  };
+
+  const loadYtApi = () => {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    if (document.getElementById('yt-api-script')) return new Promise(r => setTimeout(r, 800));
+    return new Promise(resolve => {
+      let host = document.getElementById('yt-fb-0');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'yt-fb-0';
+        host.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;pointer-events:none;';
+        document.body.appendChild(host);
+      }
+      window.onYouTubeIframeAPIReady = () => {
+        ytPlayer = new YT.Player('yt-fb-0', {
+          height: '1', width: '1', playerVars: { autoplay: 1, playsinline: 1 },
+          events: {
+            onReady: () => { ytReady = true; resolve(); },
+            onStateChange: e => {
+              if (!ytFallbackActive) return;
+              if (e.data === YT.PlayerState.PLAYING) { state.playing = true; syncAndroidPlayback(); updatePlayerLive(); }
+              else if (e.data === YT.PlayerState.PAUSED) { state.playing = false; syncAndroidPlayback(); updatePlayerLive(); }
+              else if (e.data === YT.PlayerState.ENDED) { onTrackEnded(); }
+            },
+            onError: () => { if (ytFallbackActive) { toast('Track unavailable — skipping'); advance(1); } }
+          }
+        });
+      };
+      const s = document.createElement('script');
+      s.id = 'yt-api-script';
+      s.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(s);
+      setTimeout(resolve, 2500);
+    });
+  };
+
+  // --- JioSaavn Client Resolver + Backend Stream ---
+  const cleanTitle = s => String(s || '').toLowerCase().replace(/\(.*?\)|\[.*?\]|official|video|audio|lyrics|full song|hd|4k/gi, '').replace(/[^a-z0-9 ]/g, ' ').trim();
+  const resolveSaavnClient = async t => {
+    const q = `${cleanTitle(t.title)} ${cleanTitle(t.artist).split(' ')[0] || ''}`.trim();
+    if (!q) return null;
+    for (const base of ['https://jiosaavn-api-privatecvc2.vercel.app/search/songs']) {
+      try {
+        const res = await fetch(`${base}?query=${encodeURIComponent(q)}&limit=5`, { signal: AbortSignal.timeout(4000) });
+        if (!res.ok) continue;
+        const j = await res.json();
+        const list = j?.data?.results || j?.results || [];
+        const want = cleanTitle(t.title);
+        for (const item of list) {
+          const got = cleanTitle(item.name || item.title);
+          if (!got.includes(want.slice(0, 6)) && !want.includes(got.slice(0, 6))) continue;
+          const urls = item.downloadUrl || item.media_url || [];
+          const best = Array.isArray(urls) ? (urls.find(u => u.quality === '320kbps') || urls[urls.length - 1])?.url || urls[urls.length - 1]?.link : urls;
+          if (best && String(best).startsWith('http')) return String(best).replace(/^http:\/\//, 'https://');
+        }
+      } catch {}
+    }
+    return null;
+  };
+
+  const resolveStream = async t => {
+    const key = t.yt || `${t.title}-${t.artist}`;
+    const cached = streamCache.get(key);
+    if (cached && Date.now() - cached.ts < 15 * 60 * 1000) return cached.url;
+    let url = await resolveSaavnClient(t);
+    if (!url && t.yt) {
+      url = `${API_BASE}/api/music/stream?yt=${encodeURIComponent(t.yt)}&title=${encodeURIComponent(t.title || '')}&artist=${encodeURIComponent(t.artist || '')}`;
+    }
+    if (url) streamCache.set(key, { url, ts: Date.now() });
+    return url;
+  };
+
+  const prebufferNext = () => {
+    const candidates = state.queue.length ? state.queue.slice(0, 2) : getAutoMixCandidates().slice(0, 2);
+    const yts = [];
+    candidates.forEach(t => {
+      if (!t) return;
+      resolveStream(t).catch(() => {});
+      if (t.yt) yts.push(t.yt);
+    });
+    if (yts.length) fetch(`${API_BASE}/api/music/precache`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yts }) }).catch(() => {});
+  };
+
+  // --- Android Native Media Bridge + Web MediaSession ---
+  const syncAndroidTrack = t => {
+    if (window.ScempyyNativeMedia?.updateTrack) {
+      try {
+        window.ScempyyNativeMedia.updateTrack(t.title || 'Track', t.artist || 'STEREOHEAVEN', thumbOf(t), Number(state.durTime || t.dur || 0), Boolean(state.playing), Number(state.curTime || 0));
+      } catch {}
+    }
+  };
+  const syncAndroidPlayback = () => {
+    if (window.ScempyyNativeMedia?.updatePlayback) {
+      try { window.ScempyyNativeMedia.updatePlayback(Boolean(state.playing), Number(state.curTime || 0), Number(state.durTime || 0)); } catch {}
+    }
+  };
+  const updateMediaSession = t => {
+    const art = thumbOf(t);
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || 'Track', artist: t.artist || 'STEREOHEAVEN', artwork: [{ src: art, sizes: '512x512', type: 'image/jpeg' }] });
+        navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused';
+        navigator.mediaSession.setActionHandler('play', () => togglePlay(true));
+        navigator.mediaSession.setActionHandler('pause', () => togglePlay(false));
+        navigator.mediaSession.setActionHandler('nexttrack', () => advance(1));
+        navigator.mediaSession.setActionHandler('previoustrack', () => advance(-1));
+      } catch {}
+    }
+    syncAndroidTrack(t);
+  };
+
+  const bindDeckEvents = deck => {
+    deck.addEventListener('play', () => {
+      if (deck !== activeDeck) return;
+      state.playing = true;
+      updateMediaSession(state.current);
+      updatePlayerLive();
+    });
+    deck.addEventListener('pause', () => {
+      if (deck !== activeDeck) return;
+      state.playing = false;
+      updateMediaSession(state.current);
+      updatePlayerLive();
+    });
+    deck.addEventListener('timeupdate', () => {
+      if (deck !== activeDeck || ytFallbackActive) return;
+      state.curTime = deck.currentTime || 0;
+      state.durTime = deck.duration || state.current.dur || 0;
+      if (state.sbEnabled && state.skipSegments.length) {
+        for (const [a, b] of state.skipSegments) {
+          if (state.curTime >= a && state.curTime < b - 0.5) { deck.currentTime = b; toast('Skipped promo/sponsor'); break; }
+        }
+      }
+      if (state.abLoop.a != null && state.abLoop.b != null && state.curTime >= state.abLoop.b) {
+        deck.currentTime = state.abLoop.a;
+      }
+      updateProgressDom();
+    });
+    deck.addEventListener('ended', () => { if (deck === activeDeck && !ytFallbackActive) onTrackEnded(); });
+  };
+  bindDeckEvents(audioA);
+  bindDeckEvents(audioB);
+
+  const loadSkipSegments = async yt => {
+    state.skipSegments = [];
+    if (!state.sbEnabled || !yt) return;
+    if (state.sbCache[yt]) { state.skipSegments = state.sbCache[yt]; return; }
+    try {
+      const cats = encodeURIComponent(JSON.stringify(['sponsor', 'selfpromo']));
+      const r = await fetch(`https://sponsor.ajay.app/api/skipSegments?videoID=${encodeURIComponent(yt)}&categories=${cats}`);
+      if (r.ok) {
+        const arr = await r.json();
+        const segs = Array.isArray(arr) ? arr.map(x => x.segment).filter(s => Array.isArray(s) && s.length === 2) : [];
+        state.sbCache[yt] = segs;
+        if (state.current?.yt === yt) state.skipSegments = segs;
+      }
+    } catch {}
+  };
+
+  const playTrackObj = async (t, useXfade = true) => {
+    if (!t) return;
+    const gen = ++playGen;
+    initAudioGraph();
+    stopYt();
+    clearInterval(crossfadeTimer);
+
+    state.current = { ...t, image: thumbOf(t) };
+    state.curTime = 0;
+    state.durTime = t.dur || 0;
+    state.sourceStatus = 'Resolving 320kbps...';
+    if (!state.history.some(h => h.yt && h.yt === t.yt)) state.history.push(state.current);
+    saveLocal();
+    render();
+    fetchLyrics(state.current);
+    if (t.yt) loadSkipSegments(t.yt);
+    prebufferNext();
+    if (state.partyRoomCode && state.partyRole === 'host') partyAction({ action: 'sync', track: state.current, playing: true, position: 0 });
+    if (state.userToken) fetch(`${API_BASE}/api/music/stats`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.userToken}` }, body: JSON.stringify({ event: 'play', track: state.current }) }).catch(() => {});
+    fetch(`${API_BASE}/api/music/discord_rpc`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: state.current.title, artist: state.current.artist, yt: state.current.yt || '' }) }).catch(() => {});
+
+    const url = await resolveStream(t);
+    if (gen !== playGen) return;
+
+    const prevDeck = activeDeck;
+    if (useXfade && state.crossfadeSec > 0 && !prevDeck.paused) {
+      activeDeck = idleDeck;
+      idleDeck = prevDeck;
+    } else {
+      prevDeck.pause();
+      prevDeck.src = '';
+    }
+
+    if (url) {
+      activeDeck.src = url;
+      const targetVol = state.muted ? 0 : state.volume / 100;
+      if (useXfade && state.crossfadeSec > 0 && idleDeck !== activeDeck && !idleDeck.paused) {
+        activeDeck.volume = 0;
+        const steps = 20, ms = (state.crossfadeSec * 1000) / steps;
+        let step = 0;
+        const startVol = idleDeck.volume;
+        crossfadeTimer = setInterval(() => {
+          step++;
+          const r = Math.min(1, step / steps);
+          activeDeck.volume = targetVol * r;
+          idleDeck.volume = startVol * (1 - r);
+          if (step >= steps) { clearInterval(crossfadeTimer); idleDeck.pause(); idleDeck.src = ''; }
+        }, ms);
+      } else {
+        activeDeck.volume = targetVol;
+      }
+      activeDeck.playbackRate = state.speed;
+      let started = false;
+      const watchdog = setTimeout(async () => {
+        if (started || gen !== playGen) return;
+        if (t.yt) {
+          activeDeck.pause();
+          state.sourceStatus = 'YouTube Fallback';
+          await loadYtApi();
+          if (gen !== playGen) return;
+          if (ytPlayer && ytReady) {
+            ytFallbackActive = true;
+            ytPlayer.loadVideoById(t.yt);
+            ytPlayer.setVolume(state.muted ? 0 : state.volume);
+            ytTimer = setInterval(() => {
+              if (!ytFallbackActive) return;
+              try {
+                state.curTime = ytPlayer.getCurrentTime() || 0;
+                state.durTime = ytPlayer.getDuration() || t.dur || 0;
+                updateProgressDom();
+              } catch {}
+            }, 500);
+          }
+        }
+      }, 6500);
+
+      try {
+        await activeDeck.play();
+        started = true;
+        window.__scempyyFails = 0;
+        clearTimeout(watchdog);
+        state.playing = true;
+        state.sourceStatus = url.includes('saavn') || url.includes('aac') ? '320kbps Direct' : 'Stream Ready';
+        updateMediaSession(state.current);
+        updatePlayerLive();
+      } catch {
+        clearTimeout(watchdog);
+        if (gen !== playGen) return;
+        if (t.yt) {
+          state.sourceStatus = 'YouTube Fallback';
+          await loadYtApi();
+          if (gen === playGen && ytPlayer && ytReady) {
+            ytFallbackActive = true;
+            ytPlayer.loadVideoById(t.yt);
+          }
+        } else {
+          state.playing = false;
+          toast('Tap play to start audio');
+          updatePlayerLive();
+        }
+      }
+    } else if (t.yt) {
+      state.sourceStatus = 'YouTube Fallback';
+      await loadYtApi();
+      if (gen === playGen && ytPlayer && ytReady) {
+        ytFallbackActive = true;
+        ytPlayer.loadVideoById(t.yt);
+      } else if (gen === playGen) {
+        state.playing = false;
+        toast('Stream unavailable');
+        updatePlayerLive();
+      }
+    } else {
+      window.__scempyyFails = (window.__scempyyFails || 0) + 1;
+      if (window.__scempyyFails < 2) {
+        toast('Track unavailable — skipping');
+        advance(1);
+      } else {
+        window.__scempyyFails = 0;
+        state.playing = false;
+        toast('Tracks unavailable right now');
+        updatePlayerLive();
+      }
+    }
+  };
+
+  const togglePlay = force => {
+    const next = force !== undefined ? force : !state.playing;
+    if (ytFallbackActive && ytPlayer && ytReady) {
+      if (next) ytPlayer.playVideo(); else ytPlayer.pauseVideo();
+      state.playing = next;
+      syncAndroidPlayback();
+      updatePlayerLive();
+      return;
+    }
+    if (!activeDeck.src && state.current) { playTrackObj(state.current, false); return; }
+    initAudioGraph();
+    if (next) activeDeck.play().catch(() => {}); else activeDeck.pause();
+  };
+
+  const getPool = () => {
+    if (state.route === 'playlist' && state.mixTracks.length) return state.mixTracks;
+    if (state.route === 'library' && state.liked.length) return state.liked;
+    return baseTracks.length ? baseTracks : punjabiTracks;
+  };
+
+  const getAutoMixCandidates = () => {
+    const now = Date.now(), cutoff = 30 * 86400000;
+    const pool = [...baseTracks, ...punjabiTracks, ...maaTracks].filter(t => {
+      if (!t || t.yt === state.current?.yt) return false;
+      const sn = state.snoozed?.[t.yt || t.title];
+      return !(sn && now - sn < cutoff);
+    });
+    if (!pool.length) return [];
+    const curVibes = new Set(state.current?.vibes || []);
+    const matched = pool.filter(t => (t.vibes || []).some(v => curVibes.has(v)));
+    const src = matched.length >= 4 ? matched : pool;
+    return src.slice().sort(() => Math.random() - 0.5).slice(0, 6);
+  };
+
+  const advance = dir => {
+    if (dir > 0 && state.queue.length) {
+      const next = state.queue.shift();
+      saveLocal();
+      playTrackObj(next, true);
+      return;
+    }
+    const pool = getPool();
+    if (!pool.length) return;
+    if (state.shuffleMode === 2) {
+      const taste = getAutoMixCandidates();
+      if (taste.length) { playTrackObj(taste[0], true); return; }
+    }
+    if (state.shuffleMode === 1) {
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      playTrackObj(pick, true);
+      return;
+    }
+    const idx = pool.findIndex(x => x.yt === state.current?.yt || x.title === state.current?.title);
+    const nextIdx = idx === -1 ? 0 : (idx + dir + pool.length) % pool.length;
+    playTrackObj(pool[nextIdx], true);
+  };
+
+  const onTrackEnded = () => {
+    if (state.sleepEndOfTrack) {
+      state.sleepEndOfTrack = false;
+      state.playing = false;
+      stopYt();
+      activeDeck.pause();
+      updatePlayerLive();
+      toast('Sleep Timer: Stopped after track');
+      return;
+    }
+    if (state.repeatMode === 2) {
+      if (ytFallbackActive && ytPlayer) { ytPlayer.seekTo(0); ytPlayer.playVideo(); }
+      else { activeDeck.currentTime = 0; activeDeck.play().catch(() => {}); }
+      return;
+    }
+    advance(1);
+  };
+
+  // --- Lyrics ---
+  const fetchLyrics = async t => {
+    if (!t) return;
+    const key = `${t.title}-${t.artist}`;
+    if (state.lyricsTrackKey === key && state.lyrics.length) return;
+    state.lyricsTrackKey = key;
+    state.lyrics = [];
+    state.lyricsLoading = true;
+    try {
+      const dur = Math.round(state.durTime || t.dur || 0);
+      const r = await fetch(`${API_BASE}/api/music/lyrics?title=${encodeURIComponent(t.title)}&artist=${encodeURIComponent(t.artist)}&duration=${dur}`, { signal: AbortSignal.timeout(6000) });
+      if (r.ok) {
+        const d = await r.json();
+        const raw = d.syncedLyrics || d.synced || d.plain || d.lyrics || '';
+        const lines = [];
+        raw.split('\n').forEach(line => {
+          const tags = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+          const text = line.replace(/\[(\d+):(\d+(?:\.\d+)?)\]/g, '').trim();
+          if (tags.length) {
+            tags.forEach(m => { if (text) lines.push({ time: Number(m[1]) * 60 + Number(m[2]), text }); });
+          } else if (text) lines.push({ time: null, text });
+        });
+        if (lines.some(l => l.time != null)) lines.sort((a, b) => (a.time ?? 1e9) - (b.time ?? 1e9));
+        state.lyrics = lines;
+      }
+    } catch {}
+    state.lyricsLoading = false;
+    if (state.overlay === 'Lyrics') render();
+  };
+
+  // --- Search & Artist Lookup ---
+  let searchDebounce = 0;
+  const runOnlineSearch = async q => {
+    if (!q.trim()) { searchResults = []; artistResults = []; render(); return; }
+    try {
+      const r = await fetch(`${API_BASE}/api/music/search?q=${encodeURIComponent(q.trim())}`, { signal: AbortSignal.timeout(7000) });
+      if (r.ok) {
+        const d = await r.json();
+        searchResults = Array.isArray(d.tracks) ? d.tracks : (Array.isArray(d.results) ? d.results : []);
+        artistResults = Array.isArray(d.artists) ? d.artists : [];
+        if (state.route === 'search') render();
+      }
+    } catch {}
+  };
+  const openArtistProfile = async name => {
+    if (!name) return;
+    state.overlay = '';
+    render();
+    toast(`Loading ${name}...`);
+    try {
+      const r = await fetch(`${API_BASE}/api/music/artist?name=${encodeURIComponent(name)}`, { signal: AbortSignal.timeout(6000) });
+      if (r.ok) {
+        const d = await r.json();
+        if (Array.isArray(d.tracks) && d.tracks.length) {
+          state.mix = { title: name, subtitle: `${d.tracks.length} tracks`, image: thumbOf(d.tracks[0]), tag: 'ARTIST' };
+          state.mixTracks = d.tracks;
+          openRoute('playlist');
+          return;
+        }
+      }
+    } catch {}
+    state.search = name;
+    openRoute('search');
+    runOnlineSearch(name);
+  };
+
+  // --- Party Room Sync (/api/music/room) ---
+  let partyPollId = 0;
+  const partyAction = async payload => {
+    try {
+      const r = await fetch(`${API_BASE}/api/music/room`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ room: state.partyRoomCode, device_id: devId, device_name: state.partyDevName, ...payload })
+      });
+      if (r.ok) {
+        const d = await r.json();
+        if (d.devices) state.partyMembers = Array.isArray(d.devices) ? d.devices : Object.values(d.devices);
+        if (Array.isArray(d.votes)) state.partyVotes = d.votes;
+        state.partyStatus = d.status || `Connected: ${state.partyRoomCode}`;
+        if (state.overlay === 'Party Room') render();
+      }
+    } catch {}
+  };
+  const startPartyPolling = () => {
+    clearInterval(partyPollId);
+    if (!state.partyRoomCode) return;
+    partyAction({ action: 'join' });
+    partyPollId = setInterval(async () => {
+      if (!state.partyRoomCode) return;
+      try {
+        const r = await fetch(`${API_BASE}/api/music/room?room=${encodeURIComponent(state.partyRoomCode)}&device_id=${encodeURIComponent(devId)}`);
+        if (r.ok) {
+          const d = await r.json();
+          if (d.devices) state.partyMembers = Array.isArray(d.devices) ? d.devices : Object.values(d.devices);
+          if (Array.isArray(d.votes)) state.partyVotes = d.votes;
+          if (state.partyRole === 'listener' && d.track && d.track.yt && d.track.yt !== state.current?.yt) {
+            playTrackObj(d.track, true);
+          }
+          if (state.overlay === 'Party Room') render();
+        }
+      } catch {}
+    }, 3500);
+  };
+
+  // --- Catalog Load + Top-2 Pre-Resolve ---
+  const loadCatalogs = async () => {
+    const fetchCat = async path => {
+      for (const base of ['', API_BASE]) {
+        try {
+          const r = await fetch(`${base}${path}`);
+          if (r.ok) return await r.json();
+        } catch {}
+      }
+      return [];
+    };
+    const [main, punj, maa] = await Promise.all([
+      fetchCat('/radio/tracks.json'),
+      fetchCat('/radio/clean_punjabi.json'),
+      fetchCat('/radio/maa_emotional.json')
+    ]);
+    baseTracks = Array.isArray(main) ? main : (main.tracks || []);
+    punjabiTracks = Array.isArray(punj) ? punj : (punj.tracks || []);
+    maaTracks = Array.isArray(maa) ? maa : (maa.tracks || []);
+    if (baseTracks.length) {
+      if (!state.current || !state.current.yt) state.current = { ...baseTracks[0], image: thumbOf(baseTracks[0]) };
+      if (!state.queue.length) state.queue = baseTracks.slice(1, 6);
+      baseTracks.slice(0, 2).forEach(t => resolveStream(t).catch(() => {}));
+    }
+    if (state.userToken) syncAccountPull();
+    if (state.partyRoomCode) startPartyPolling();
+    render();
+  };
+
+  // --- Account & Cloud Sync ---
+  const mergeGuestData = (guestLiked, guestPls) => {
+    let changed = false;
+    if (Array.isArray(guestLiked)) {
+      guestLiked.forEach(t => {
+        if (t && !state.liked.some(x => (t.yt && x.yt === t.yt) || (x.title === t.title && x.artist === t.artist))) {
+          state.liked.push(t);
+          changed = true;
+        }
+      });
+    }
+    if (guestPls && typeof guestPls === 'object') {
+      Object.keys(guestPls).forEach(pn => {
+        const list = guestPls[pn];
+        if (!Array.isArray(list) || !list.length) return;
+        const cur = customPlaylists[pn] || [];
+        list.forEach(t => {
+          if (t && !cur.some(x => (t.yt && x.yt === t.yt) || (x.title === t.title && x.artist === t.artist))) {
+            cur.push(t);
+            changed = true;
+          }
+        });
+        customPlaylists[pn] = cur;
+      });
+    }
+    return changed;
+  };
+  const fetchSessions = async () => {
+    if (!state.userToken) return;
+    try {
+      const r = await fetch(`${API_BASE}/api/music/auth/sessions`, { headers: { Authorization: `Bearer ${state.userToken}` } });
+      if (r.ok) {
+        const d = await r.json();
+        if (Array.isArray(d.sessions)) { state.sessionsList = d.sessions; if (state.overlay === 'Account') render(); }
+      }
+    } catch {}
+  };
+  const syncAccountPull = async (guestLiked = null, guestPls = null) => {
+    if (!state.userToken) return;
+    try {
+      const r = await fetch(`${API_BASE}/api/music/auth/me`, { headers: { Authorization: `Bearer ${state.userToken}` } });
+      if (r.ok) {
+        const d = await r.json();
+        const prof = d.profile || d;
+        if (d.username) { state.userName = d.username; localStorage.setItem('scempyy_user_name', d.username); }
+        if (typeof prof.email === 'string') { state.userEmail = prof.email; localStorage.setItem('scempyy_user_email', prof.email); }
+        if (Array.isArray(prof.liked)) state.liked = prof.liked;
+        if (Array.isArray(prof.queue)) state.queue = prof.queue;
+        if (prof.custom_playlists) customPlaylists = prof.custom_playlists;
+        const merged = (guestLiked || guestPls) ? mergeGuestData(guestLiked, guestPls) : false;
+        saveLocal();
+        if (merged) { await syncAccountPush(); toast('Merged your local likes & playlists'); }
+        render();
+      } else if (r.status === 401) {
+        state.userToken = ''; state.userName = ''; state.userEmail = '';
+        localStorage.removeItem('scempyy_user_tok'); localStorage.removeItem('scempyy_user_token');
+        localStorage.removeItem('scempyy_user_name'); localStorage.removeItem('scempyy_user_email');
+      }
+    } catch {}
+  };
+  const syncAccountPush = async () => {
+    if (!state.userToken) return;
+    try {
+      await fetch(`${API_BASE}/api/music/auth/sync`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.userToken}` },
+        body: JSON.stringify({ liked: state.liked, queue: state.queue, custom_playlists: customPlaylists })
+      });
+    } catch {}
+  };
+
+  // --- Icons ---
+  const icon = (name, size = 20) => {
+    const paths = {
+      home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+      search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+      library: '<path d="M4 5h16M4 10h16M4 15h10M4 20h10"/>',
+      party: '<path d="m13 2-3 8h7l-6 12 2-9H6z"/>',
+      play: '<path d="m8 5 12 7-12 7z" fill="currentColor" stroke="none"/>',
+      pause: '<path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/>',
+      next: '<path d="m6 5 9 7-9 7zM17 5v14"/>',
+      previous: '<path d="m18 5-9 7 9 7zM7 5v14"/>',
+      shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+      repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+      heart: '<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      studio: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+      queue: '<path d="M4 6h16M4 12h12M4 18h8M17 14v6l4-3z"/>',
+      close: '<path d="M18 6 6 18M6 6l12 12"/>',
+      arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+      spark: '<path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5z"/>',
+      radio: '<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/>',
+      download: '<path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/>',
+      rw: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+      fw: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+      vol: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
+      mute: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>',
+      more: '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>'
+    };
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${paths[name] || ''}</svg>`;
+  };
+
+  // --- UI Templates ---
+  const routeLink = (route, label, ic, active) => `<a href="#/${route}" class="${active ? 'active' : ''}" data-route="${route}">${icon(ic)}<span>${label}</span></a>`;
+  const header = () => `<header class="mobile-topbar"><a href="#/home" class="brand" data-route="home"><span class="brand-mark" style="width:40px;height:40px;background:transparent;overflow:hidden;"><img src="icon-192.png?v=2" alt="STEREOHEAVEN" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;"></span><span>STEREO<small>HEAVEN</small></span></a><button class="mobile-search-button" aria-label="Search music" data-route="search">${icon('search', 20)}</button><button class="top-avatar" aria-label="Open account" data-overlay="Account">${state.userName ? esc(state.userName[0].toUpperCase()) : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`}</button></header>`;
+  const getUnlockedMap = () => { try { return JSON.parse(sessionStorage.getItem('scempyy_unlocked_pls') || '{}'); } catch { return {}; } };
+  const sidebar = () => {
+    const plNames = Object.keys(customPlaylists);
+    const pinned = state.pinnedPls.filter(n => plNames.includes(n));
+    const orderedPls = [...pinned, ...plNames.filter(n => !pinned.includes(n))];
+    const isRoot = (state.userName || '').toLowerCase() === 'rootscempyy';
+    const unlocked = isRoot ? getUnlockedMap() : {};
+    const privHtml = isRoot ? PRIVATE_PLS.map(p => `<button class="nav-item" style="background:none;border:0;width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;color:#b8b2c4;font-size:13px;" data-unlock-pl="${p}"><span>${unlocked[p] ? '🔓' : '🔒'}</span><span>${esc(p)}</span></button>`).join('') : '';
+    return `<aside class="sidebar"><a href="#/home" class="brand" data-route="home"><span class="brand-mark" style="width:40px;height:40px;background:transparent;overflow:hidden;"><img src="icon-192.png?v=2" alt="STEREOHEAVEN" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;"></span><span>STEREO<small>HEAVEN</small></span></a><div class="side-label">MENU</div><nav class="side-nav">${routeLink('home', 'Home', 'home', state.route === 'home')}${routeLink('discover', 'Discover', 'spark', state.route === 'discover')}${routeLink('search', 'Search', 'search', state.route === 'search')}${routeLink('library', 'Library', 'library', state.route === 'library')}</nav><div class="side-label library-label">YOUR LIBRARY <button aria-label="Create playlist" data-create-pl>${icon('plus', 17)}</button></div><nav class="side-nav"><a href="#/library" data-route="library">${icon('heart')}<span>Liked Songs</span></a><a href="#/library" data-route="library">${icon('library')}<span>Playlists</span></a>${routeLink('radio', 'Radio Stations', 'radio', state.route === 'radio')}${orderedPls.slice(0, 6).map(n => `<a href="#/playlist" data-custom-pl="${esc(n)}">${icon('library')}<span>${pinned.includes(n) ? '📌 ' : ''}${esc(n)}</span></a>`).join('')}${privHtml}</nav><div class="side-spacer"></div><a class="party-promo" href="/music/party/index.html"><span class="party-icon">${icon('party', 19)}</span><span><strong>Party Aux DJ</strong><small>Set the mood, your way</small></span>${icon('arrow', 16)}</a><div class="side-bottom"><span class="avatar">${state.userName ? esc(state.userName[0].toUpperCase()) : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`}</span><span><strong>${esc(state.userName || 'Guest Listener')}</strong><small>${state.userToken ? 'Cloud Sync Active' : 'Guest Mode · Sign In'}</small></span><button class="icon-button" data-overlay="Account">···</button></div></aside>`;
+  };
+  const topbar = () => `<header class="topbar"><div class="history-buttons"><button class="icon-button circle" data-back aria-label="Go back">‹</button><button class="icon-button circle" data-forward aria-label="Go forward">›</button></div><button class="top-search" data-route="search">${icon('search')}<span>What do you want to listen to?</span><kbd>⌘ K</kbd></button><div class="top-actions"><span class="demo-label"><span></span> ${esc(state.sourceStatus || '320KBPS STUDIO')}</span><button class="icon-button" data-overlay="Shortcuts" title="Keyboard Shortcuts (?)">?</button><button class="icon-button" data-overlay="Studio Tools" title="Studio FX">${icon('studio', 19)}</button><button class="top-avatar" aria-label="Open account" data-overlay="Account">${state.userName ? esc(state.userName[0].toUpperCase()) : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`}</button></div></header>`;
+  const chips = (labels, selected = state.filter) => `<div class="chips">${labels.map(label => `<button class="filter-chip ${label === selected ? 'is-selected' : ''}" data-filter="${esc(label)}">${esc(label)}</button>`).join('')}</div>`;
+  const mixCards = (items = mixes) => `<div class="mix-grid">${items.map(mix => `<button class="mix-card" data-mix="${mixes.indexOf(mix)}"><div class="cover cover-${mix.color}"><img src="${mix.image}" alt=""><div class="cover-shade"></div><span class="cover-brand">✳ STEREOHEAVEN</span><span class="cover-title">${esc(mix.title)}</span><span class="cover-play">${icon('play', 17)}</span></div><strong>${esc(mix.title)}</strong><small>${esc(mix.subtitle)}</small></button>`).join('')}</div>`;
+
+  const isSameTrack = (a, b) => Boolean(a && b && ((a.yt && b.yt && a.yt === b.yt) || (a.title && b.title && a.title === b.title && a.artist === b.artist)));
+  const trackRows = (items, listId = 'pool') => {
+    window.__scempyyLists = window.__scempyyLists || {};
+    window.__scempyyLists[listId] = items;
+    return items.map((track, index) => {
+      const playing = isSameTrack(track, state.current);
+      const rawDur = track.dur ?? track.duration;
+      const durText = (typeof rawDur === 'number' || /^\d+$/.test(String(rawDur || ''))) ? fmtTime(Number(rawDur)) : (rawDur || '3:00');
+      return `<div class="track-row ${playing ? 'is-playing' : ''}" draggable="true" data-drag-list="${listId}" data-drag-idx="${index}"><span class="swipe-queue-badge">+ Queue</span><span class="track-number">${playing ? '▶' : String(index + 1).padStart(2, '0')}</span><button class="icon-button desktop-only-act desktop-hover-act track-row-play" data-play-list="${listId}" data-play-idx="${index}" title="Play now" aria-label="Play ${esc(track.title)}">${icon('play', 15)}</button><button class="track-main" data-play-list="${listId}" data-play-idx="${index}"><img src="${esc(thumbOf(track))}" alt="" onerror="this.style.opacity='0'"><span><strong>${esc(track.title)}</strong><small class="artist-link" data-artist-open="${esc(track.artist)}">${esc(track.artist)}</small></span></button><span class="track-album">${esc((track.vibes || ['Track'])[0])}</span><button class="icon-button track-heart ${isLiked(track) ? 'is-liked' : ''}" data-like-list="${listId}" data-like-idx="${index}" title="${isLiked(track) ? 'Unlike' : 'Like'}" aria-label="Like ${esc(track.title)}">${icon('heart', 17)}</button><span class="track-time">${durText}</span><div class="track-actions"><button class="icon-button desktop-only-act desktop-hover-act" data-add-list="${listId}" data-add-idx="${index}" title="Add to Queue" aria-label="Add to queue">${icon('plus', 16)}</button><button class="icon-button desktop-only-act desktop-hover-act" data-pick-pl-list="${listId}" data-pick-pl-idx="${index}" title="Add to Playlist" aria-label="Add to playlist">${icon('library', 15)}</button><button class="icon-button" data-more-list="${listId}" data-more-idx="${index}" title="More options" aria-label="More options for ${esc(track.title)}">${icon('more', 17)}</button></div></div>`;
+    }).join('');
+  };
+
+  const sectionHeading = (kicker, titleText, action = 'discover') => `<div class="section-heading"><div><div class="section-kicker">${kicker}</div><h2>${titleText}</h2></div><button class="see-all" data-route="${action}">Explore all ${icon('arrow', 16)}</button></div>`;
+
+  const homePage = () => {
+    const jump = [...state.history.slice(-4).reverse(), ...baseTracks.slice(0, 4)].slice(0, 4);
+    window.__scempyyLists = window.__scempyyLists || {};
+    window.__scempyyLists['jump'] = jump;
+    return `<div class="welcome-row"><div><div class="eyebrow"><span class="status-dot"></span> YOUR MUSIC, YOUR SPACE</div><h1>Good to see you <span class="wave">✳</span></h1><p>A little heaven in every sound.</p></div><span class="date-label">${state.userName ? esc(state.userName.toUpperCase()) : 'MADE FOR YOUR MOMENT'}</span></div>${chips(['All', 'Music', 'Radio', 'Your library'], 'All')}<section class="hero"><img src="${images.concert}" alt="Crowd enjoying live music"><div class="hero-overlay"></div><div class="hero-content"><div class="hero-kicker">${icon('spark', 15)} THE SOUND OF YOUR DAY</div><h2>Find your<br><em>frequency.</em></h2><p>320kbps audio, live radios, synced lyrics &amp; multi-device party sync.</p><div class="hero-actions"><button class="primary-button" data-start-listening>${icon('play', 15)} Start listening</button><button class="hero-text-button" data-route="discover">Explore music ${icon('arrow', 16)}</button></div></div><div class="frequency-signature" aria-hidden="true">${[12, 20, 31, 17, 26, 38, 22, 13, 29, 18, 34, 11, 24, 15, 30, 19, 10, 26, 14, 22, 34, 16, 27, 12].map(h => `<i style="height:${h}px"></i>`).join('')}<span>SC / 001</span></div><span class="hero-side-label">CURATED FOR YOU / 001</span></section><section class="section-block">${sectionHeading('A LITTLE SOMETHING FOR YOU', 'Made for your vibe ✳')}${mixCards()}</section><div class="lower-grid"><section class="section-block"><div class="section-heading"><div><div class="section-kicker">BACK IN ROTATION</div><h2>Jump back in</h2></div><button class="see-all" data-overlay="History">Recently played ${icon('arrow', 16)}</button></div><div class="recent-grid">${jump.map((track, index) => `<button class="recent-item" data-play-list="jump" data-play-idx="${index}"><img src="${esc(thumbOf(track))}" alt=""><span><strong>${esc(track.title)}</strong><small>${esc(track.artist)}</small></span>${icon('play', 15)}</button>`).join('')}</div></section><section class="section-block radio-preview"><div class="section-heading"><div><div class="section-kicker">TUNE IN, ZONE OUT</div><h2>On the radio</h2></div><button class="see-all" data-route="radio">See all ${icon('arrow', 16)}</button></div><button class="radio-feature" data-route="radio"><div class="radio-art">${icon('radio', 26)}</div><span><strong>Radio for every mood</strong><small>${punjabiTracks.length || 336} Punjabi, DHH, Lo-Fi &amp; Maa stations</small></span>${icon('arrow', 18)}</button></section></div>`;
+  };
+
+  const title = (kicker, heading, description) => `<div class="page-title view-title"><div class="eyebrow"><span class="status-dot"></span>${kicker}</div><h1>${heading}</h1><p>${description}</p></div>`;
+
+  const searchPage = () => `${title('FIND YOUR SOUND', 'Search', 'Search the local catalog & online YouTube/JioSaavn.')}<form id="search-form" class="search-field">${icon('search', 22)}<input type="search" id="search-input" value="${esc(state.search)}" placeholder="What do you want to listen to?"><button class="icon-button" type="button" data-clear-search aria-label="Clear search">${state.search ? icon('close', 18) : ''}</button></form><div class="search-results">${searchResultsHtml()}</div>`;
+
+  const searchResultsHtml = () => {
+    if (!state.search.trim()) {
+      const recHtml = state.recentSearches.length ? `<section class="section-block"><div class="section-heading"><h2>Recent searches</h2><button class="see-all" data-clear-recent>Clear</button></div><div class="chips">${state.recentSearches.map((q, i) => `<button class="filter-chip" data-recent-q="${esc(q)}">${esc(q)} <span data-del-recent="${i}" style="margin-left:6px;opacity:.7;">✕</span></button>`).join('')}</div></section>` : '';
+      return `${recHtml}<section class="section-block"><div class="section-heading"><h2>Trending searches</h2></div>${chips(['AP Dhillon', 'Karan Aujla', 'Seedhe Maut', 'Anuv Jain', 'Arjan Dhillon'], '')}</section><section class="section-block"><div class="section-heading"><h2>Browse your moods</h2></div>${mixCards()}</section>`;
+    }
+    const q = state.search.toLowerCase();
+    const localMatches = [...baseTracks, ...punjabiTracks, ...maaTracks].filter(t => `${t.title} ${t.artist}`.toLowerCase().includes(q)).slice(0, 25);
+    const merged = [...localMatches, ...searchResults.filter(r => !localMatches.some(l => l.yt && l.yt === r.yt))].slice(0, 40);
+    const artHtml = artistResults.length ? `<div class="chips">${artistResults.slice(0, 6).map(a => `<button class="filter-chip" data-artist-open="${esc(a.name || a)}">${esc(a.name || a)}</button>`).join('')}</div>` : '';
+    return `<section class="section-block"><div class="section-heading"><h2>Results for “${esc(state.search)}”</h2></div>${artHtml}${merged.length ? trackRows(merged, 'search') : `<div class="empty-state">${icon('search', 28)}<h3>Searching online...</h3><p>Press Enter or try another artist name.</p></div>`}</section>`;
+  };
+
+  const discoverPage = () => {
+    const f = state.filter;
+    let pool = baseTracks;
+    if (f === 'DHH') pool = baseTracks.filter(t => (t.vibes || []).includes('dhh'));
+    else if (f === 'Lo-Fi') pool = baseTracks.filter(t => (t.vibes || []).includes('lofi'));
+    else if (f === 'Melodic') pool = baseTracks.filter(t => (t.vibes || []).includes('love'));
+    else if (f === 'Acoustic') pool = baseTracks.filter(t => (t.vibes || []).includes('romantic'));
+    else if (f === 'Viral') pool = baseTracks.filter(t => (t.vibes || []).includes('viral'));
+    else if (f === 'Punjabi') pool = punjabiTracks;
+    return `${title('SOMETHING NEW AWAITS', 'Discover your sound', `${baseTracks.length + punjabiTracks.length + maaTracks.length} curated tracks across every vibe.`)}${chips(['All', 'Punjabi', 'DHH', 'Lo-Fi', 'Melodic', 'Acoustic', 'Viral'])}${mixCards()}<section class="section-block">${sectionHeading('CATALOG', `${f === 'All' ? 'All Good Vibes' : f} (${pool.length})`)}${trackRows(pool.slice(0, 80), 'discover')}</section>`;
+  };
+
+  const libraryPage = () => {
+    const plNames = Object.keys(customPlaylists);
+    const pinned = state.pinnedPls.filter(n => plNames.includes(n));
+    const orderedPls = [...pinned, ...plNames.filter(n => !pinned.includes(n))];
+    const isOwner = state.userToken && (state.userName || '').toLowerCase() === 'rootscempyy';
+    return `${title('YOUR COLLECTION', 'Your library', 'Liked songs, cloud playlists & private mixes.')}<div class="library-actions" style="margin-bottom:22px;flex-wrap:wrap;"><button class="primary-button" data-create-pl>+ New Playlist</button><button class="secondary-button" data-import-pl>Import Spotify / YT URL</button><button class="secondary-button" data-overlay="Queue">Up Next Queue (${state.queue.length})</button><button class="secondary-button" data-overlay="History">Recently Played (${state.history.length})</button></div>${state.liked.length ? `<section class="section-block"><div class="section-heading"><h2>Liked Songs (${state.liked.length})</h2></div>${trackRows(state.liked, 'liked')}</section>` : ''}<section class="section-block"><div class="section-heading"><h2>Cloud Playlists</h2></div>${orderedPls.length ? `<div class="mix-grid">${orderedPls.map(n => `<button class="mix-card" data-custom-pl="${esc(n)}"><div class="cover cover-violet"><img src="${esc(thumbOf((customPlaylists[n] || [])[0]))}" alt=""><div class="cover-shade"></div><span class="cover-brand">${pinned.includes(n) ? '📌 PINNED' : 'CLOUD'}</span><span class="cover-title">${esc(n)}</span></div><strong>${esc(n)}</strong><small>${(customPlaylists[n] || []).length} songs</small></button>`).join('')}</div>` : '<p class="quick-note">No cloud playlists yet — tap + New Playlist or Import URL above.</p>'}</section>${isOwner ? `<section class="section-block"><div class="section-heading"><h2>Your Private Playlists</h2></div><div class="chips">${PRIVATE_PLS.map(p => `<button class="filter-chip" data-unlock-pl="${p}">${p}</button>`).join('')}</div></section>` : ''}`;
+  };
+
+  const radioPage = () => `${title('LIVE STATIONS', 'DJ Radio Stations', 'Non-stop curated mixes with crossfade.')}<div class="station-grid">${stations.map((s, i) => `<button class="station" data-station="${i}">${icon('radio', 28)}<strong>${esc(s.title)}</strong><small>${esc(s.desc)}</small></button>`).join('')}</div>`;
+
+  const playlistPage = () => {
+    const isCloud = state.mix.tag === 'CLOUD';
+    const isPinned = state.pinnedPls.includes(state.mix.title);
+    const q = (state.plSearch || '').trim().toLowerCase();
+    let list = state.mixTracks.slice(0, 120);
+    if (q) list = list.filter(t => `${t.title} ${t.artist}`.toLowerCase().includes(q));
+    if (state.plSort === 'title') list = list.slice().sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+    else if (state.plSort === 'artist') list = list.slice().sort((a, b) => (a.artist || '').localeCompare(b.artist || ''));
+    else if (state.plSort === 'dur') list = list.slice().sort((a, b) => (a.dur || 0) - (b.dur || 0));
+    return `${title(state.mix.tag || 'PLAYLIST', state.mix.title, state.mix.subtitle || '')}<div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;"><button class="primary-button" data-play-list="mix" data-play-idx="0">${icon('play', 15)} Play All</button><button class="secondary-button" data-shuffle-play-mix>Shuffle Play</button>${isCloud ? `<button class="secondary-button" data-pin-pl="${esc(state.mix.title)}">${isPinned ? '📌 Unpin' : '📌 Pin'}</button><button class="secondary-button" data-ren-pl="${esc(state.mix.title)}">Rename</button><button class="secondary-button" data-del-pl="${esc(state.mix.title)}" style="color:#ff86a8;">Delete</button>` : ''}</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;"><input id="pl-filter-inp" class="auth-input" style="max-width:260px;" value="${esc(state.plSearch)}" placeholder="Filter songs in playlist..."><div class="chips" style="margin:0;">${[['default', 'Default'], ['title', 'Title'], ['artist', 'Artist'], ['dur', 'Duration']].map(([k, lbl]) => `<button class="filter-chip ${state.plSort === k ? 'is-selected' : ''}" data-pl-sort="${k}">${lbl}</button>`).join('')}</div></div>${trackRows(list, 'mix')}`;
+  };
+
+  const partyPage = () => `<div class="party-screen"><div class="party-heading"><div><div class="eyebrow"><span class="status-dot"></span> STEREOHEAVEN PARTY AUX</div><h1>Party Aux DJ</h1><p>Host or join a live multi-device party room with queue voting &amp; sync.</p></div><span class="party-live"><span></span> LIVE SYNC</span></div><div style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0;"><a class="primary-button" href="/music/party/index.html" style="text-decoration:none;">Open Full Party Aux DJ ↗</a><button class="secondary-button" data-overlay="Party Room">Quick Room Sync</button><button class="secondary-button" data-overlay="Studio Tools">Studio FX &amp; EQ</button></div><div class="dj-console mobile-dj"><div class="deck-grid">${[state.current, state.queue[0] || baseTracks[1] || state.current, baseTracks[2] || state.current, baseTracks[3] || state.current].map((track, index) => `<div class="deck"><div class="section-kicker">DECK ${String.fromCharCode(65 + index)} · ${index === 0 ? 'NOW PLAYING' : 'UP NEXT'}</div><img src="${esc(thumbOf(track))}" alt=""><strong>${esc(track.title)}</strong><small>${esc(track.artist)}</small><button class="deck-play" data-play-direct="${index}">${icon('play', 18)}</button></div>`).join('')}</div><div class="dj-buttons"><button data-play-toggle>${state.playing ? 'Pause' : 'Play'}</button><button data-next>Skip (Crossfade)</button><button data-overlay="Studio Tools">Effects &amp; EQ</button><button data-overlay="Queue">Queue (${state.queue.length})</button></div></div></div>`;
+
+  const nav = () => `<nav class="mobile-nav">${routeLink('home', 'Home', 'home', state.route === 'home')}${routeLink('search', 'Search', 'search', state.route === 'search')}${routeLink('library', 'Library', 'library', state.route === 'library')}<a href="/music/party/index.html" class="${state.route === 'party' ? 'active' : ''}">${icon('party')}<span>Party</span></a></nav>`;
+
+  const player = () => {
+    const pct = state.durTime > 0 ? Math.min(100, (state.curTime / state.durTime) * 100) : 0;
+    const shufTitle = ['Shuffle: OFF', 'Shuffle: Playlist', 'Shuffle: Taste Mix'][state.shuffleMode];
+    const repTitle = ['Repeat: OFF', 'Repeat: All', 'Repeat: One'][state.repeatMode];
+    return `<div class="player"><button class="player-track" data-overlay="Now Playing"><img src="${esc(thumbOf(state.current))}" alt=""><span><strong>${esc(state.current.title)}</strong><small>${esc(state.current.artist)}</small></span></button><button class="icon-button player-like ${isLiked(state.current) ? 'is-liked' : ''}" data-like-current aria-label="Like current song">${icon('heart', 19)}</button><div class="player-center"><div class="player-controls"><button class="icon-button ${state.shuffleMode ? 'is-liked' : ''}" data-shuffle title="${shufTitle}">${icon('shuffle', 18)}${state.shuffleMode === 2 ? '<sup style="font-size:9px">T</sup>' : ''}</button><button class="icon-button" data-seek-delta="-10" title="Rewind 10s">${icon('rw', 17)}</button><button class="icon-button" data-previous aria-label="Previous">${icon('previous', 19)}</button><button class="play-button" data-play-toggle aria-label="Play or pause">${icon(state.playing ? 'pause' : 'play', 18)}</button><button class="icon-button" data-next aria-label="Next">${icon('next', 19)}</button><button class="icon-button" data-seek-delta="10" title="Forward 10s">${icon('fw', 17)}</button><button class="icon-button ${state.repeatMode ? 'is-liked' : ''}" data-repeat title="${repTitle}">${icon('repeat', 18)}${state.repeatMode === 2 ? '<sup style="font-size:9px">1</sup>' : ''}</button></div><div class="progress"><span id="p-cur">${fmtTime(state.curTime)}</span><input id="p-seek" type="range" min="0" max="1000" value="${Math.round(pct * 10)}" aria-label="Track progress"><span id="p-dur">${fmtTime(state.durTime)}</span></div></div><div class="player-extra"><button class="icon-button" data-overlay="Lyrics" title="Synced Lyrics">♫</button><button class="icon-button" data-overlay="Studio Tools" title="Studio Tools">${icon('studio', 19)}</button><button class="icon-button" data-overlay="Queue" title="Queue (${state.queue.length})">${icon('queue', 19)}</button><button class="icon-button" data-download-current title="Save MP3">${icon('download', 18)}</button><button class="icon-button" data-mute title="Mute (M)">${icon(state.muted ? 'mute' : 'vol', 18)}</button><input id="p-vol" type="range" min="0" max="100" value="${state.muted ? 0 : state.volume}" aria-label="Volume"></div><button class="mobile-play" data-play-toggle aria-label="Play or pause">${icon(state.playing ? 'pause' : 'play', 21)}</button><div class="mob-mini-prog"><i id="mob-prog-bar" style="width:${pct}%"></i></div></div>`;
+  };
+
+  const studioBody = () => {
+    const t = state.studioTab;
+    if (t === 0) return `
+      <div class="studio-ctrl-grid">
+        <div class="studio-ctrl"><label>Bass Boost <span>+${state.bassGain}dB</span></label><input type="range" min="0" max="15" value="${state.bassGain}" data-set="bassGain"></div>
+        <div class="studio-ctrl"><label>Crossfade <span>${state.crossfadeSec}s</span></label><input type="range" min="0" max="8" value="${state.crossfadeSec}" data-set="crossfadeSec"></div>
+        <div class="studio-ctrl"><label>Echo / Reverb <span>${state.echoMix}%</span></label><input type="range" min="0" max="60" value="${state.echoMix}" data-set="echoMix"></div>
+        <div class="studio-ctrl"><label>Playback Speed <span>${state.speed}x</span></label><input type="range" min="0.75" max="1.5" step="0.05" value="${state.speed}" data-set="speed"></div>
+        <div class="studio-ctrl"><label>EQ Presets</label><div class="chips" style="margin:6px 0 0">${['Flat', 'Bass Beast', 'Vocal', 'Night'].map(p => `<button class="filter-chip ${state.eqPreset === p ? 'is-selected' : ''}" data-eq-preset="${p}">${p}</button>`).join('')}</div></div>
+        <div class="studio-ctrl"><label>5-Band EQ (60 / 230 / 910 / 4k / 14k)</label><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;">${state.eqGains.map((g, i) => `<input type="range" min="-12" max="12" value="${g}" data-eq-band="${i}">`).join('')}</div></div>
+      </div>`;
+    if (t === 1) {
+      const sharePool = [...baseTracks, ...punjabiTracks].slice(0, 60);
+      return `
+      <div class="studio-list">
+        <button data-toggle="pan8D"><span><strong>8D Spatial Auto-Pan</strong><small>${state.pan8D ? 'ON · Orbiting Stereo' : 'OFF'}</small></span><span>${state.pan8D ? 'ON' : 'OFF'}</span></button>
+        <button data-toggle="leftOn"><span><strong>Left Speaker (L)</strong><small>${state.leftOn ? 'Active' : 'Muted'}</small></span><span>${state.leftOn ? 'ON' : 'MUTED'}</span></button>
+        <button data-toggle="rightOn"><span><strong>Right Speaker (R)</strong><small>${state.rightOn ? 'Active' : 'Muted'}</small></span><span>${state.rightOn ? 'ON' : 'MUTED'}</span></button>
+        <button data-toggle="monoAudio"><span><strong>Mono Audio Downmix</strong><small>${state.monoAudio ? 'ON · Combined L+R for 1 earbud' : 'OFF · Stereo'}</small></span><span>${state.monoAudio ? 'ON' : 'OFF'}</span></button>
+      </div>
+      <div class="studio-ctrl" style="margin-top:10px;"><label>Split Dual-Song Track <span>${state.splitDualOn ? 'Playing' : 'Stopped'}</span></label><select id="split-track-sel" class="auth-input" style="margin-bottom:8px;">${sharePool.map((x, i) => `<option value="${i}" ${i === state.splitTrackIdx ? 'selected' : ''}>${esc(x.title)} — ${esc(x.artist)}</option>`).join('')}</select><div style="display:flex;gap:8px;align-items:center;"><button class="primary-button" data-split-toggle>${state.splitDualOn ? 'Stop Split' : 'Play Split'}</button><button class="secondary-button" data-split-next>Next Split</button><input type="range" min="0" max="100" value="${state.splitVol}" data-set="splitVol" style="flex:1;"></div></div>
+      <div class="studio-list" style="margin-top:8px;"><button data-scan-sinks><span><strong>Scan Audio Output Devices</strong><small>${state.splitDevices.length ? `${state.splitDevices.length} output(s) detected` : 'Route to Bluetooth / Wired (Chromium)'}</small></span>${icon('arrow', 18)}</button></div>
+      ${state.splitDevices.length ? `<div class="chips" style="margin-top:10px;">${state.splitDevices.map(d => `<button class="filter-chip" data-sink-id="${esc(d.deviceId)}">${esc(d.label || 'Audio Output')}</button>`).join('')}</div>` : ''}`;
+    }
+    if (t === 2) return `
+      <div class="studio-list">
+        <button data-shuffle><span><strong>Shuffle Mode</strong><small>${['OFF', 'Playlist Shuffle', 'Taste Mix (Playlist + Suggested)'][state.shuffleMode]}</small></span><span>Cycle</span></button>
+        <button data-toggle="sbEnabled"><span><strong>SponsorBlock Skip</strong><small>${state.sbEnabled ? 'ON · Auto-skip intros/outros' : 'OFF'}</small></span><span>${state.sbEnabled ? 'ON' : 'OFF'}</span></button>
+        <button data-server-autovibe><span><strong>Server Auto-Vibe Queue</strong><small>Load AI-curated queue for current vibe</small></span>${icon('arrow', 18)}</button>
+        <button data-ai-dj-prompt><span><strong>Roborabbit AI DJ</strong><small>${esc(state.aiDjReply || 'Generate a custom mood queue')}</small></span>${icon('arrow', 18)}</button>
+        <button data-overlay="SleepTimer"><span><strong>Sleep Timer</strong><small>${state.sleepEndOfTrack ? 'End of current track' : state.sleepEndAt ? `Ends in ${Math.max(1, Math.ceil((state.sleepEndAt - Date.now()) / 60000))}m` : 'OFF'}</small></span>${icon('arrow', 18)}</button>
+        <button data-ab-cycle><span><strong>A-B Drop Loop</strong><small>${state.abLoop.a == null ? 'Tap to set Point A' : state.abLoop.b == null ? `A: ${fmtTime(state.abLoop.a)} · Tap for B` : `Looping ${fmtTime(state.abLoop.a)} → ${fmtTime(state.abLoop.b)}`}</small></span><span>A-B</span></button>
+      </div>`;
+    if (t === 3) return `
+      <div class="studio-ctrl" style="margin-top:12px;"><label>Live Beat Visualizer <span>${state.bpm ? `${state.bpm} BPM` : '-- BPM'}</span></label><canvas id="beat-canvas" width="420" height="54" style="width:100%;height:54px;border-radius:6px;background:#0e0e12;"></canvas></div>
+      <div class="studio-list">
+        <button data-vfx-cycle><span><strong>VFX Mode</strong><small>Current: ${state.vfxMode}</small></span><span>Cycle</span></button>
+        <button data-toggle="zenMode"><span><strong>Zen Cinema Mode</strong><small>${state.zenMode ? 'Active' : 'OFF'}</small></span><span>${state.zenMode ? 'ON' : 'OFF'}</span></button>
+      </div>`;
+    return `
+      <div class="studio-ctrl" style="margin-top:12px;"><label>DJ Crossfader (Deck A ↔ Split Deck) <span>${state.djFader}%</span></label><input type="range" min="0" max="100" value="${state.djFader}" data-set="djFader"></div>
+      <div class="chips" style="margin:10px 0 6px;">
+        <button class="filter-chip" data-sfx="airhorn">Airhorn</button>
+        <button class="filter-chip" data-sfx="drop">808 Drop</button>
+        <button class="filter-chip" data-sfx="laser">Laser</button>
+        <button class="filter-chip" data-sfx="riser">Riser</button>
+      </div>
+      <div class="studio-list">
+        <button data-overlay="Party Room"><span><strong>Party Room &amp; Remote Sync</strong><small>${state.partyRoomCode ? `Room: ${state.partyRoomCode}` : 'Host or join a live room'}</small></span>${icon('arrow', 18)}</button>
+        <button data-cue-set><span><strong>Set Hot Cue</strong><small>${state.cuePoint != null ? `Cue @ ${fmtTime(state.cuePoint)}` : 'Mark drop position'}</small></span><span>Set</span></button>
+        <button data-cue-jump><span><strong>Jump to Cue</strong><small>Instant drop return</small></span><span>Jump</span></button>
+      </div>`;
+  };
+
+  const overlay = () => {
+    const close = `<button class="icon-button circle" data-close-overlay aria-label="Close">${icon('close', 20)}</button>`;
+    if (state.overlay === 'UnlockPlaylist') {
+      const up = state.unlockPl || { name: '', showPw: false, busy: false, error: '' };
+      const isRoot = state.userToken && (state.userName || '').toLowerCase() === 'rootscempyy';
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Unlock Playlist"><div class="sheet-head"><div><div class="section-kicker">PROTECTED PLAYLIST</div><h2>🔒 ${esc(up.name)}</h2></div>${close}</div>${isRoot ? `<p class="sheet-description">Enter the playlist password for <strong>${esc(up.name)}</strong>.</p><form id="unlock-pl-form" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;"><div class="pw-wrap"><input id="unlock-pl-pw" class="auth-input" type="${up.showPw ? 'text' : 'password'}" placeholder="Playlist password" autocomplete="off"><button type="button" class="pw-eye" data-toggle-unlock-pw>${up.showPw ? 'Hide' : 'Show'}</button></div>${up.error ? `<p style="color:#ff86a8;font-size:12px;margin:0;">${esc(up.error)}</p>` : ''}<button type="submit" class="primary-button" ${up.busy ? 'disabled' : ''}>${up.busy ? 'Unlocking...' : 'Unlock Playlist'}</button></form>` : `<p class="sheet-description" style="margin:8px 0 14px;">Private playlists belong to <strong>rootscempyy</strong>.${state.userToken && state.userName ? ` Currently signed in as <strong>${esc(state.userName)}</strong>.` : ''} Sign in as <code>rootscempyy</code> to enter the playlist password.</p><div style="display:flex;gap:8px;flex-wrap:wrap;">${state.userToken ? `<button class="primary-button" data-logout>Switch Account</button>` : `<button class="primary-button" data-overlay="Account">Sign In as rootscempyy</button>`}</div>`}</section></div>`;
+    }
+    if (state.overlay === 'SongOptions' && state.songMenuTrack) {
+      const t = state.songMenuTrack;
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Song Options"><div class="sheet-head"><div><div class="section-kicker">${esc(t.artist)}</div><h2>${esc(t.title)}</h2></div>${close}</div><div class="studio-list"><button data-song-act="play"><span><strong>Play Now</strong><small>Start playing immediately</small></span>${icon('play', 18)}</button><button data-song-act="playnext"><span><strong>Play Next</strong><small>Insert at top of queue</small></span>${icon('next', 18)}</button><button data-song-act="queue"><span><strong>Add to Queue</strong><small>Append to Up Next</small></span>${icon('plus', 18)}</button><button data-song-act="radio"><span><strong>Start Song Radio</strong><small>Play similar vibe &amp; artist tracks</small></span>${icon('radio', 18)}</button><button data-song-act="playlist"><span><strong>Add to Playlist</strong><small>Save to a custom playlist</small></span>${icon('library', 18)}</button><button data-song-act="like"><span><strong>${isLiked(t) ? 'Remove from Liked' : 'Like Song'}</strong><small>${state.userToken ? 'Syncs to your account' : 'Saved locally'}</small></span>${icon('heart', 18)}</button><button data-song-act="artist"><span><strong>Go to Artist</strong><small>${esc(t.artist)}</small></span>${icon('arrow', 18)}</button><button data-song-act="share"><span><strong>Share Track Link</strong><small>Copy or share direct STEREOHEAVEN link</small></span><span>↗</span></button><button data-song-act="download"><span><strong>Download MP3</strong><small>Save offline copy</small></span>${icon('download', 18)}</button><button data-song-act="copy"><span><strong>Copy Song Info</strong><small>Copy title &amp; artist</small></span><span>⎘</span></button><button data-song-act="snooze"><span><strong>Snooze for 30 Days</strong><small>Hide from Auto-Mix suggestions</small></span><span>💤</span></button></div></section></div>`;
+    }
+    if (state.overlay === 'History') {
+      const hist = state.history.slice().reverse().slice(0, 50);
+      window.__scempyyLists = window.__scempyyLists || {};
+      window.__scempyyLists['history'] = hist;
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Recently Played"><div class="sheet-head"><div><div class="section-kicker">LISTENING HISTORY</div><h2>Recently Played (${state.history.length})</h2></div>${close}</div>${hist.length ? `<div style="margin-bottom:12px;"><button class="secondary-button" data-clear-history>Clear History</button></div>${trackRows(hist, 'history')}` : '<p class="quick-note">No listening history yet — play any track to build your history.</p>'}</section></div>`;
+    }
+    if (state.overlay === 'SleepTimer') {
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Sleep Timer"><div class="sheet-head"><div><div class="section-kicker">AUTO STOP</div><h2>Sleep Timer</h2></div>${close}</div><p class="sheet-description">${state.sleepEndOfTrack ? 'Stops after the current track finishes.' : state.sleepEndAt ? `Timer active: ${Math.max(1, Math.ceil((state.sleepEndAt - Date.now()) / 60000))} min remaining` : 'Choose when playback should stop automatically.'}</p><div class="studio-list"><button data-sleep-eot><span><strong>End of Current Track</strong><small>Stop right after this song</small></span><span>${state.sleepEndOfTrack ? 'ACTIVE' : 'Set'}</span></button>${[5, 15, 30, 45, 60].map(m => `<button data-sleep-min="${m}"><span><strong>${m} Minutes</strong></span><span>Set</span></button>`).join('')}<button data-sleep-min="0" style="color:#ff86a8;"><span><strong>Turn Off Timer</strong></span><span>Off</span></button></div></section></div>`;
+    }
+    if (state.overlay === 'Shortcuts') {
+      const rows = [['Space', 'Play / Pause'], ['S', 'Cycle Shuffle (OFF / Playlist / Taste)'], ['M', 'Mute / Unmute'], ['L', 'Like / Unlike Current Track'], ['Q', 'Open / Close Queue'], ['Shift + → / ←', 'Next / Previous Track'], ['Cmd / Ctrl + K', 'Jump to Search'], ['?', 'Show Keyboard Shortcuts'], ['Esc', 'Close Active Modal']];
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Keyboard Shortcuts"><div class="sheet-head"><div><div class="section-kicker">DESKTOP CONTROLS</div><h2>Keyboard Shortcuts</h2></div>${close}</div><div class="studio-list">${rows.map(([k, d]) => `<button type="button"><span><strong>${esc(d)}</strong></span><kbd style="background:#23222b;padding:4px 8px;border-radius:6px;font-size:11px;color:#c1aaff;">${esc(k)}</kbd></button>`).join('')}</div></section></div>`;
+    }
+    if (state.overlay === 'AddToPlaylist' && state.pendingAddTrack) {
+      const plNames = Object.keys(customPlaylists);
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Add to Playlist"><div class="sheet-head"><div><div class="section-kicker">${esc(state.pendingAddTrack.title)}</div><h2>Add to Playlist</h2></div>${close}</div>${plNames.length ? `<div class="studio-list">${plNames.map(n => `<button data-add-to-pl="${esc(n)}"><span><strong>${esc(n)}</strong><small>${(customPlaylists[n] || []).length} songs</small></span>${icon('plus', 18)}</button>`).join('')}</div>` : '<p class="quick-note">No playlists yet.</p>'}<div style="margin-top:14px;"><button class="primary-button" data-create-pl>+ Create New Playlist</button></div></section></div>`;
+    }
+    if (state.overlay === 'Now Playing') {
+      const pct = state.durTime > 0 ? Math.min(100, (state.curTime / state.durTime) * 100) : 0;
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet now-playing" role="dialog" aria-modal="true" aria-label="Now Playing"><div class="sheet-head"><div><div class="section-kicker">STEREOHEAVEN</div></div>${close}</div><img class="now-art" src="${esc(thumbOf(state.current))}" alt=""><div class="now-title"><div><h2>${esc(state.current.title)}</h2><button type="button" class="np-artist-btn" data-artist-open="${esc(state.current.artist)}" style="background:none;border:0;color:#aaa;padding:0;margin:5px 0;text-align:left;cursor:pointer;">${esc(state.current.artist)}</button></div><button class="icon-button ${isLiked(state.current) ? 'is-liked' : ''}" data-like-current aria-label="Like track">${icon('heart', 25)}</button></div><div class="progress now-progress"><span id="m-cur">${fmtTime(state.curTime)}</span><input id="m-seek" type="range" min="0" max="1000" value="${Math.round(pct * 10)}" aria-label="Track progress"><span id="m-dur">${fmtTime(state.durTime)}</span></div><div class="now-waveform" aria-hidden="true">${Array.from({ length: 56 }, (_, i) => `<i style="height:${8 + ((i * 17 + i * i * 7) % 37)}%"></i>`).join('')}</div><div class="now-controls"><button class="icon-button ${state.shuffleMode ? 'is-liked' : ''}" data-shuffle aria-label="Shuffle">${icon('shuffle')}</button><button class="icon-button" data-previous aria-label="Previous">${icon('previous')}</button><button class="play-button" data-play-toggle aria-label="Play or pause">${icon(state.playing ? 'pause' : 'play', 24)}</button><button class="icon-button" data-next aria-label="Next">${icon('next')}</button><button class="icon-button ${state.repeatMode ? 'is-liked' : ''}" data-repeat aria-label="Repeat">${icon('repeat')}</button></div><div class="sheet-links"><button data-overlay="Lyrics">♫<span>Lyrics</span></button><button data-overlay="Queue">${icon('queue')}<span>Queue</span></button><button data-overlay="SleepTimer">⏱<span>Sleep</span></button><button data-overlay="Studio Tools">${icon('studio')}<span>Studio</span></button><button data-download-current>${icon('download')}<span>Save MP3</span></button></div><p class="quick-note">${esc(state.sourceStatus || '320kbps Audio Engine')}</p></section></div>`;
+    }
+    if (state.overlay === 'Queue') {
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Up Next Queue"><div class="sheet-head"><div><div class="section-kicker">UP NEXT</div><h2>Queue (${state.queue.length})</h2></div>${close}</div>${state.queue.length ? `<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;"><button class="secondary-button" data-reshuffle-queue>🔀 Reshuffle Queue</button><button class="secondary-button" data-clear-queue>Clear Queue</button></div><div class="studio-list">${state.queue.map((t, i) => `<div style="display:flex;align-items:center;gap:6px;padding:10px 12px;background:#18181e;border:1px solid #26252e;border-radius:8px;"><button data-play-queue="${i}" style="flex:1;text-align:left;background:none;border:0;color:inherit;cursor:pointer;padding:0;min-width:0;"><strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(t.title)}</strong><small style="color:#96919c;">${esc(t.artist)}</small></button><button class="icon-button" data-q-up="${i}" title="Move Up">↑</button><button class="icon-button" data-q-down="${i}" title="Move Down">↓</button><button class="icon-button" data-q-more="${i}" title="More options">${icon('more', 16)}</button><button class="icon-button" data-remove-queue="${i}" title="Remove from queue" style="color:#ff86a8;">✕</button></div>`).join('')}</div>` : '<p class="quick-note">Queue is empty — Post-Queue Auto-Mix will pick tracks for your vibe.</p>'}</section></div>`;
+    }
+    if (state.overlay === 'Studio Tools') {
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Studio Tools"><div class="sheet-head"><div><div class="section-kicker">STEREOHEAVEN</div><h2>Studio Tools</h2></div>${close}</div><div class="studio-tabs">${['Audio Effects', 'Spatial Audio', 'Playback & AI', 'Visuals', 'DJ & Party'].map((tab, index) => `<button class="${index === state.studioTab ? 'selected' : ''}" data-studio-tab="${index}">${tab}</button>`).join('')}</div>${studioBody()}</section></div>`;
+    }
+    if (state.overlay === 'Lyrics') {
+      const lyrHtml = state.lyricsLoading ? '<p class="quick-note">Loading synced lyrics...</p>' : state.lyrics.length ? `<div style="max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-top:12px;">${state.lyrics.map((l, i) => {
+        const active = l.time != null && state.curTime + state.lyricsOffset >= l.time && (!state.lyrics[i + 1] || state.lyrics[i + 1].time == null || state.curTime + state.lyricsOffset < state.lyrics[i + 1].time);
+        return `<button data-lyric-time="${l.time != null ? l.time : ''}" style="text-align:left;background:none;border:0;color:${active ? '#c1aaff' : '#96919c'};font-size:${active ? '17px' : '15px'};font-weight:700;padding:2px 0;">${esc(l.text)}</button>`;
+      }).join('')}</div>` : `<div class="lyrics-empty">♫<h3>No synced lyrics found</h3><p>Try another track or check back later.</p></div>`;
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Lyrics"><div class="sheet-head"><div><div class="section-kicker">${esc(state.current.title)}</div><h2>Synced Lyrics</h2></div>${close}</div><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;"><button class="secondary-button" data-lyr-off="-0.5">-0.5s</button><span style="font-size:12px;color:#c1aaff;">Offset: ${state.lyricsOffset.toFixed(1)}s</span><button class="secondary-button" data-lyr-off="0.5">+0.5s</button>${state.lyrics.length ? '<button class="secondary-button" data-lyric-copy style="margin-left:auto;">Copy Quote</button>' : ''}</div>${lyrHtml}</section></div>`;
+    }
+    if (state.overlay === 'Party Room') {
+      const shareUrl = `https://scempyy.me/music/?room=${encodeURIComponent(state.partyRoomCode || 'SCEMPYY')}`;
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Party Room"><div class="sheet-head"><div><div class="section-kicker">MULTI-DEVICE SYNC</div><h2>Party Room</h2></div>${close}</div><p class="sheet-description">${esc(state.partyStatus || 'Host or join a live room across phone & laptop:')}</p><div class="party-row-inputs"><input id="party-code-inp" class="auth-input" value="${esc(state.partyRoomCode)}" placeholder="Room code (e.g. VIBE99)"><input id="party-dev-inp" class="auth-input" value="${esc(state.partyDevName)}" placeholder="Device name"></div><div class="chips" style="margin:6px 0 12px;"><button class="filter-chip ${state.partyRole === 'host' ? 'is-selected' : ''}" data-party-role="host">Host Room</button><button class="filter-chip ${state.partyRole === 'listener' ? 'is-selected' : ''}" data-party-role="listener">Join as Listener</button><button class="primary-button" data-party-join>Connect</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"><button class="secondary-button" data-copy-party="${esc(shareUrl)}">Copy Public Link</button><button class="secondary-button" data-party-vote>+ Nominate Current</button><a class="primary-button" href="/music/party/index.html" style="text-decoration:none;">Party Aux DJ ↗</a></div>${state.partyMembers.length ? `<div class="studio-list">${state.partyMembers.map(m => `<button data-remote-cmd="${esc(m.device_id)}"><span><strong>${esc(m.device_name || m.device_id)}</strong><small>${esc(m.role || 'listener')} · Tap to send Next</small></span><span>●</span></button>`).join('')}</div>` : ''}${state.partyVotes.length ? `<div class="studio-ctrl" style="margin-top:10px;"><label>Queue Votes</label><div class="studio-list">${state.partyVotes.map(v => `<button data-party-upvote="${esc(v.yt || v.title)}"><span><strong>${esc(v.title)}</strong><small>${esc(v.artist || '')}</small></span><span>▲ ${v.votes || 1}</span></button>`).join('')}</div></div>` : ''}</section></div>`;
+    }
+    if (state.overlay === 'Wrapped') {
+      const w = state.wrappedData || {};
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Wrapped"><div class="sheet-head"><div><div class="section-kicker">LISTENING STATS</div><h2>STEREOHEAVEN Wrapped</h2></div>${close}</div><div class="studio-list"><button><span><strong>Total Plays</strong><small>${w.total_plays || state.history.length} tracks</small></span><span>🎧</span></button><button><span><strong>Liked Songs</strong><small>${state.liked.length} favorites</small></span><span>💜</span></button><button><span><strong>Top Artist</strong><small>${esc(w.top_artist || state.current.artist || 'AP Dhillon')}</small></span><span>★</span></button></div></section></div>`;
+    }
+    if (state.userToken) {
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Account"><div class="sheet-head"><div><div class="section-kicker">STEREOHEAVEN</div><h2>Your account</h2></div>${close}</div><div class="account-profile"><span class="avatar large">${state.userName ? esc(state.userName[0].toUpperCase()) : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`}</span><div><strong>${esc(state.userName)}</strong><small>${state.userEmail ? esc(state.userEmail) : 'Cloud Sync Active'}</small></div></div><div class="studio-ctrl" style="margin-bottom:12px;"><label>Recovery Email</label><div style="display:flex;gap:8px;"><input id="acct-email-inp" class="auth-input" type="email" value="${esc(state.userEmail)}" placeholder="you@example.com"><button class="secondary-button" data-save-email>Save</button></div></div><div class="studio-ctrl" style="margin-bottom:12px;"><label>Change Password</label><div style="display:flex;flex-direction:column;gap:8px;"><input id="cp-cur" class="auth-input" type="${state.showPw ? 'text' : 'password'}" placeholder="Current password"><div class="pw-wrap"><input id="cp-new" class="auth-input" type="${state.showPw ? 'text' : 'password'}" placeholder="New password (min 6 chars)"><button type="button" class="pw-eye" data-toggle-pw>${state.showPw ? 'Hide' : 'Show'}</button></div><button class="secondary-button" data-change-pw ${state.acctBusy ? 'disabled' : ''}>${state.acctBusy ? 'Updating...' : 'Update Password'}</button></div></div>${state.acctErr ? `<p style="color:#ff86a8;font-size:12px;margin:6px 0;">${esc(state.acctErr)}</p>` : ''}${state.acctMsg ? `<p style="color:#91eaf3;font-size:12px;margin:6px 0;">${esc(state.acctMsg)}</p>` : ''}<div class="studio-list"><button data-overlay="Wrapped"><span><strong>Listening Wrapped</strong><small>Your stats &amp; top artists</small></span>${icon('arrow', 18)}</button><button data-create-pl><span><strong>Create Cloud Playlist</strong><small>Syncs to your account</small></span>${icon('plus', 18)}</button><button data-import-pl><span><strong>Import Spotify / YT Playlist</strong><small>Paste a public playlist URL</small></span>${icon('arrow', 18)}</button><button data-revoke-others><span><strong>Active Sessions (${state.sessionsList.length || 1})</strong><small>Sign out other devices</small></span><span>Revoke</span></button><button data-logout style="color:#ff86a8;"><span><strong>Sign Out</strong><small>End this session</small></span></button></div></section></div>`;
+    }
+    const mode = state.authMode || 'login';
+    const pwToggleBtn = `<button type="button" class="pw-eye" data-toggle-pw>${state.showPw ? 'Hide' : 'Show'}</button>`;
+    let bodyHtml = '';
+    if (mode === 'login' || mode === 'register') {
+      bodyHtml = `<div class="auth-tabs"><button type="button" class="${mode === 'login' ? 'selected' : ''}" data-auth-mode="login">Log In</button><button type="button" class="${mode === 'register' ? 'selected' : ''}" data-auth-mode="register">Create Account</button></div><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;"><input id="auth-u" class="auth-input" autocomplete="username" placeholder="Username">${mode === 'register' ? '<input id="auth-email" class="auth-input" type="email" autocomplete="email" placeholder="Recovery Email (optional)">' : ''}<div class="pw-wrap"><input id="auth-p" type="${state.showPw ? 'text' : 'password'}" class="auth-input" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}" placeholder="Password">${pwToggleBtn}</div>${mode === 'register' ? '<div class="strength-bar"><i id="pw-strength-fill" style="width:0%;background:#c1aaff;"></i></div>' : ''}${state.acctErr ? `<p style="color:#ff86a8;font-size:12px;">${esc(state.acctErr)}</p>` : ''}${state.acctMsg ? `<p style="color:#91eaf3;font-size:12px;">${esc(state.acctMsg)}</p>` : ''}<button class="primary-button" data-auth="${mode}" ${state.acctBusy ? 'disabled' : ''}>${state.acctBusy ? 'Please wait...' : (mode === 'login' ? 'Log In' : 'Create Account')}</button><div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;"><button type="button" data-auth-mode="forgot" style="background:none;border:0;color:#c1aaff;font-size:12px;font-weight:700;cursor:pointer;">Forgot Password?</button><button type="button" class="secondary-button" data-continue-guest>Continue as Guest</button></div></div>`;
+    } else if (mode === 'forgot') {
+      bodyHtml = `<p class="sheet-description" style="margin:8px 0 12px;">Enter your registered email to receive a 6-digit verification code.</p><div style="display:flex;flex-direction:column;gap:10px;"><input id="fp-email" class="auth-input" type="email" value="${esc(state.forgotEmail)}" placeholder="Registered email">${state.acctErr ? `<p style="color:#ff86a8;font-size:12px;">${esc(state.acctErr)}</p>` : ''}<button class="primary-button" data-fp-send ${state.acctBusy ? 'disabled' : ''}>${state.acctBusy ? 'Sending...' : 'Send Verification Code'}</button><button type="button" class="secondary-button" data-auth-mode="login">Back to Log In</button></div>`;
+    } else if (mode === 'otp') {
+      bodyHtml = `<p class="sheet-description" style="margin:8px 0 12px;">Enter the 6-digit code sent to ${esc(state.forgotEmail)}.</p><div style="display:flex;flex-direction:column;gap:10px;"><input id="fp-otp" class="auth-input" inputmode="numeric" maxlength="6" placeholder="6-digit OTP">${state.acctErr ? `<p style="color:#ff86a8;font-size:12px;">${esc(state.acctErr)}</p>` : ''}<button class="primary-button" data-fp-verify ${state.acctBusy ? 'disabled' : ''}>${state.acctBusy ? 'Verifying...' : 'Verify Code'}</button><button type="button" class="secondary-button" data-auth-mode="forgot">Resend / Back</button></div>`;
+    } else if (mode === 'reset') {
+      bodyHtml = `<p class="sheet-description" style="margin:8px 0 12px;">Set a new password (min 6 characters) for ${esc(state.forgotEmail)}.</p><div style="display:flex;flex-direction:column;gap:10px;"><div class="pw-wrap"><input id="fp-new-pw" type="${state.showPw ? 'text' : 'password'}" class="auth-input" placeholder="New password">${pwToggleBtn}</div>${state.acctErr ? `<p style="color:#ff86a8;font-size:12px;">${esc(state.acctErr)}</p>` : ''}<button class="primary-button" data-fp-reset ${state.acctBusy ? 'disabled' : ''}>${state.acctBusy ? 'Resetting...' : 'Reset Password'}</button></div>`;
+    }
+    return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Account"><div class="sheet-head"><div><div class="section-kicker">STEREOHEAVEN</div><h2>Welcome</h2></div>${close}</div>${bodyHtml}</section></div>`;
+  };
+
+  const page = () => {
+    if (state.route === 'search') return searchPage();
+    if (state.route === 'discover') return discoverPage();
+    if (state.route === 'library') return libraryPage();
+    if (state.route === 'radio') return radioPage();
+    if (state.route === 'playlist') return playlistPage();
+    if (state.route === 'party') return partyPage();
+    return homePage();
+  };
+
+  const updateProgressDom = () => {
+    const pct = state.durTime > 0 ? Math.min(1000, Math.round((state.curTime / state.durTime) * 1000)) : 0;
+    const pSeek = document.getElementById('p-seek'); if (pSeek) pSeek.value = pct;
+    const mSeek = document.getElementById('m-seek'); if (mSeek) mSeek.value = pct;
+    const pCur = document.getElementById('p-cur'); if (pCur) pCur.textContent = fmtTime(state.curTime);
+    const pDur = document.getElementById('p-dur'); if (pDur) pDur.textContent = fmtTime(state.durTime);
+    const mCur = document.getElementById('m-cur'); if (mCur) mCur.textContent = fmtTime(state.curTime);
+    const mDur = document.getElementById('m-dur'); if (mDur) mDur.textContent = fmtTime(state.durTime);
+    const mp = document.getElementById('mob-prog-bar'); if (mp) mp.style.width = `${pct / 10}%`;
+  };
+
+  const updatePlayerLive = () => {
+    const pb = app.querySelectorAll('[data-play-toggle]');
+    pb.forEach(btn => { btn.innerHTML = icon(state.playing ? 'pause' : 'play', btn.closest('.now-controls') ? 24 : btn.classList.contains('mobile-play') ? 21 : 18); });
+    const dl = app.querySelector('.demo-label');
+    if (dl) dl.innerHTML = `<span></span> ${esc(state.sourceStatus || '320KBPS STUDIO')}`;
+  };
+
+  const render = () => {
+    const bgUrl = state.vfxMode !== 'OFF' ? `background-image:url('${esc(thumbOf(state.current))}')` : '';
+    app.innerHTML = `<div id="spicetify-bg" style="${bgUrl}"></div><div id="queue-dropzone">Drop here to add to Up Next Queue</div>${header()}${sidebar()}<div class="main-area">${topbar()}<main class="content">${page()}<footer class="content-footer"><span>A LITTLE HEAVEN IN EVERY SOUND.</span><span>STEREOHEAVEN</span></footer></main></div>${player()}${nav()}<div class="toast" hidden></div>${state.overlay ? overlay() : ''}`;
+  };
+
+  const toast = message => {
+    const node = app.querySelector('.toast');
+    if (!node) return;
+    node.textContent = message;
+    node.hidden = false;
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => { node.hidden = true; }, 2600);
+  };
+
+  const openRoute = route => { state.route = route; location.hash = `/${route}`; render(); window.scrollTo(0, 0); };
+
+  // --- Event Handlers ---
+  app.addEventListener('click', async event => {
+    if (event.target.hasAttribute('data-backdrop')) { state.overlay = ''; render(); return; }
+    const delRec = event.target.closest('[data-del-recent]');
+    if (delRec) {
+      event.stopPropagation();
+      state.recentSearches.splice(Number(delRec.dataset.delRecent), 1);
+      saveLocal(); render(); return;
+    }
+    const artistEl = event.target.closest('[data-artist-open]');
+    if (artistEl && artistEl.dataset.artistOpen) {
+      event.stopPropagation();
+      openArtistProfile(artistEl.dataset.artistOpen);
+      return;
+    }
+    const target = event.target.closest('button,a,span[data-remove-queue]');
+    if (!target) return;
+    if (target.hasAttribute('data-remove-queue')) {
+      event.stopPropagation();
+      state.queue.splice(Number(target.dataset.removeQueue), 1);
+      saveLocal(); syncAccountPush(); render(); return;
+    }
+    if (target.matches('[data-route]')) { event.preventDefault(); openRoute(target.dataset.route); return; }
+    if (target.hasAttribute('data-overlay')) {
+      state.overlay = target.dataset.overlay;
+      if (state.overlay === 'Wrapped' && state.userToken) {
+        fetch(`${API_BASE}/api/music/stats`, { headers: { Authorization: `Bearer ${state.userToken}` } }).then(r => r.json()).then(d => { state.wrappedData = d; render(); }).catch(() => {});
+      }
+      render(); return;
+    }
+    if (target.hasAttribute('data-close-overlay')) { state.overlay = ''; render(); return; }
+    if (target.hasAttribute('data-start-listening')) { playTrackObj((punjabiTracks[0] || baseTracks[0] || state.current), true); return; }
+    if (target.dataset.playList !== undefined) {
+      const list = (window.__scempyyLists || {})[target.dataset.playList] || [];
+      const t = list[Number(target.dataset.playIdx)];
+      if (t) playTrackObj(t, true);
+      return;
+    }
+    if (target.dataset.playDirect !== undefined) {
+      const idx = Number(target.dataset.playDirect);
+      const list = [state.current, state.queue[0] || baseTracks[1], baseTracks[2], baseTracks[3]].filter(Boolean);
+      if (list[idx]) playTrackObj(list[idx], true);
+      return;
+    }
+    if (target.dataset.playQueue !== undefined) {
+      const i = Number(target.dataset.playQueue);
+      const t = state.queue.splice(i, 1)[0];
+      if (t) playTrackObj(t, true);
+      return;
+    }
+    if (target.dataset.artistOpen) { openArtistProfile(target.dataset.artistOpen); return; }
+    if (target.dataset.mix !== undefined) {
+      const m = mixes[Number(target.dataset.mix)];
+      state.mix = { ...m, tag: 'STEREOHEAVEN MIX' };
+      state.mixTracks = m.usePunjabi ? punjabiTracks : baseTracks.filter(m.filter);
+      openRoute('playlist'); return;
+    }
+    if (target.dataset.station !== undefined) {
+      const st = stations[Number(target.dataset.station)];
+      state.mix = { title: st.title, subtitle: st.desc, image: st.image, tag: 'RADIO' };
+      if (st.id === 'punjabi-dj') state.mixTracks = punjabiTracks;
+      else if (st.id === 'maa-emotional') state.mixTracks = maaTracks;
+      else if (st.id === 'romantic-love') state.mixTracks = baseTracks.filter(t => (t.vibes || []).some(v => /romantic|love/.test(v)));
+      else state.mixTracks = baseTracks.filter(t => (t.vibes || []).includes(st.id));
+      openRoute('playlist');
+      if (state.mixTracks.length) playTrackObj(state.mixTracks[0], true);
+      return;
+    }
+    if (target.dataset.customPl !== undefined) {
+      const n = target.dataset.customPl;
+      state.mix = { title: n, subtitle: 'Cloud Playlist', image: thumbOf((customPlaylists[n] || [])[0]), tag: 'CLOUD' };
+      state.mixTracks = customPlaylists[n] || [];
+      openRoute('playlist'); return;
+    }
+    if (target.dataset.unlockPl !== undefined) {
+      const p = target.dataset.unlockPl;
+      if (state.userToken && !state.userName) await syncAccountPull();
+      const isRoot = state.userToken && (state.userName || '').toLowerCase() === 'rootscempyy';
+      if (!isRoot) { toast('Private playlists are only available to rootscempyy'); return; }
+      const unlocked = getUnlockedMap();
+      if (unlocked[p] && Array.isArray(unlocked[p])) {
+        state.mix = { title: p, subtitle: 'Private Playlist', image: thumbOf(unlocked[p][0]), tag: 'PRIVATE' };
+        state.mixTracks = unlocked[p];
+        openRoute('playlist');
+        return;
+      }
+      toast(`Loading ${p}...`);
+      try {
+        const r = await fetch(`${API_BASE}/api/music/playlist`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.userToken}` },
+          body: JSON.stringify({ name: p })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.ok) {
+          unlocked[p] = d.tracks || [];
+          try { sessionStorage.setItem('scempyy_unlocked_pls', JSON.stringify(unlocked)); } catch {}
+          state.mix = { title: p, subtitle: 'Private Playlist', image: thumbOf((d.tracks || [])[0]), tag: 'PRIVATE' };
+          state.mixTracks = d.tracks || [];
+          openRoute('playlist');
+        } else {
+          toast(d.error || `Could not load ${p}`);
+        }
+      } catch {
+        toast('Network error — could not load playlist');
+      }
+      return;
+    }
+    if (target.hasAttribute('data-toggle-unlock-pw')) {
+      state.unlockPl.showPw = !state.unlockPl.showPw;
+      render();
+      return;
+    }
+    if (target.dataset.moreList !== undefined) {
+      const t = ((window.__scempyyLists || {})[target.dataset.moreList] || [])[Number(target.dataset.moreIdx)];
+      if (t) { state.songMenuTrack = t; state.overlay = 'SongOptions'; render(); }
+      return;
+    }
+    if (target.dataset.qMore !== undefined) {
+      const t = state.queue[Number(target.dataset.qMore)];
+      if (t) { state.songMenuTrack = t; state.overlay = 'SongOptions'; render(); }
+      return;
+    }
+    if (target.dataset.songAct !== undefined) {
+      const t = state.songMenuTrack;
+      const act = target.dataset.songAct;
+      if (!t) return;
+      state.overlay = '';
+      if (act === 'play') { playTrackObj(t, true); }
+      else if (act === 'playnext') { state.queue.unshift(t); saveLocal(); syncAccountPush(); toast(`Playing next: ${t.title}`); render(); }
+      else if (act === 'queue') { state.queue.push(t); saveLocal(); syncAccountPush(); toast(`Added to queue: ${t.title}`); render(); }
+      else if (act === 'radio') {
+        const curVibes = new Set(t.vibes || []);
+        const pool = [...baseTracks, ...punjabiTracks, ...maaTracks].filter(x => x && x.yt !== t.yt);
+        const related = pool.filter(x => (x.artist || '').toLowerCase().includes((t.artist || '').split(',')[0].trim().toLowerCase()) || (x.vibes || []).some(v => curVibes.has(v)));
+        const mix = (related.length >= 4 ? related : pool).slice().sort(() => Math.random() - 0.5).slice(0, 15);
+        state.queue = mix;
+        saveLocal();
+        toast(`Started Song Radio: ${t.title}`);
+        playTrackObj(t, true);
+      }
+      else if (act === 'playlist') { state.pendingAddTrack = t; state.overlay = 'AddToPlaylist'; render(); }
+      else if (act === 'like') {
+        if (isLiked(t)) state.liked = state.liked.filter(x => !((t.yt && x.yt === t.yt) || (x.title === t.title && x.artist === t.artist)));
+        else state.liked.unshift({ ...t, image: thumbOf(t) });
+        saveLocal(); syncAccountPush(); render();
+      }
+      else if (act === 'artist') { openArtistProfile(t.artist); }
+      else if (act === 'share') {
+        const q = encodeURIComponent(t.yt || `${t.title} ${t.artist}`);
+        const url = `https://scempyy.me/music/?play=${q}`;
+        if (navigator.share) navigator.share({ title: `${t.title} — ${t.artist}`, url }).catch(() => {});
+        else navigator.clipboard?.writeText(url).catch(() => {});
+        toast('Share link copied!'); render();
+      }
+      else if (act === 'download') {
+        const q = encodeURIComponent(`${t.title} ${t.artist}`);
+        window.open(`${API_BASE}/api/music/download?yt=${encodeURIComponent(t.yt || '')}&q=${q}&title=${encodeURIComponent(t.title)}`, '_blank');
+      }
+      else if (act === 'copy') {
+        navigator.clipboard?.writeText(`${t.title} — ${t.artist}`).catch(() => {});
+        toast('Copied song info'); render();
+      }
+      else if (act === 'snooze') {
+        state.snoozed[t.yt || t.title] = Date.now();
+        saveLocal(); toast(`Snoozed ${t.title} for 30 days`);
+        if (isSameTrack(t, state.current)) advance(1); else render();
+      }
+      return;
+    }
+    if (target.dataset.delRecent !== undefined) {
+      state.recentSearches.splice(Number(target.dataset.delRecent), 1);
+      saveLocal(); render(); return;
+    }
+    if (target.dataset.recentQ !== undefined) {
+      state.search = target.dataset.recentQ;
+      openRoute('search'); runOnlineSearch(state.search); return;
+    }
+    if (target.hasAttribute('data-clear-recent')) {
+      state.recentSearches = []; saveLocal(); render(); return;
+    }
+    if (target.dataset.plSort !== undefined) {
+      state.plSort = target.dataset.plSort; render(); return;
+    }
+    if (target.hasAttribute('data-pin-pl')) {
+      const n = target.dataset.pinPl;
+      if (state.pinnedPls.includes(n)) state.pinnedPls = state.pinnedPls.filter(x => x !== n);
+      else state.pinnedPls = [n, ...state.pinnedPls].slice(0, 4);
+      saveLocal(); render(); toast(state.pinnedPls.includes(n) ? `Pinned ${n}` : `Unpinned ${n}`); return;
+    }
+    if (target.hasAttribute('data-reshuffle-queue')) {
+      state.queue = state.queue.slice().sort(() => Math.random() - 0.5);
+      saveLocal(); syncAccountPush(); render(); toast('Queue reshuffled'); return;
+    }
+    if (target.dataset.qUp !== undefined) {
+      const i = Number(target.dataset.qUp);
+      if (i > 0) { [state.queue[i - 1], state.queue[i]] = [state.queue[i], state.queue[i - 1]]; saveLocal(); render(); }
+      return;
+    }
+    if (target.dataset.qDown !== undefined) {
+      const i = Number(target.dataset.qDown);
+      if (i < state.queue.length - 1) { [state.queue[i + 1], state.queue[i]] = [state.queue[i], state.queue[i + 1]]; saveLocal(); render(); }
+      return;
+    }
+    if (target.hasAttribute('data-sleep-eot')) {
+      clearTimeout(state.sleepTimerId); state.sleepEndAt = 0; state.sleepEndOfTrack = true;
+      state.overlay = ''; render(); toast('Sleep Timer: Stops after current track'); return;
+    }
+    if (target.dataset.sleepMin !== undefined) {
+      const mins = Number(target.dataset.sleepMin);
+      clearTimeout(state.sleepTimerId); state.sleepEndOfTrack = false;
+      if (!mins) { state.sleepEndAt = 0; toast('Sleep Timer OFF'); }
+      else {
+        state.sleepEndAt = Date.now() + mins * 60000;
+        state.sleepTimerId = setTimeout(() => {
+          state.sleepEndAt = 0; state.playing = false; stopYt(); activeDeck.pause(); updatePlayerLive();
+          toast('Sleep Timer ended');
+        }, mins * 60000);
+        toast(`Sleep Timer: ${mins} minutes`);
+      }
+      state.overlay = ''; render(); return;
+    }
+    if (target.hasAttribute('data-lyric-copy')) {
+      const activeIdx = state.lyrics.findIndex((l, i) => l.time != null && state.curTime + state.lyricsOffset >= l.time && (!state.lyrics[i + 1] || state.lyrics[i + 1].time == null || state.curTime + state.lyricsOffset < state.lyrics[i + 1].time));
+      const line = (state.lyrics[activeIdx] || state.lyrics[0])?.text || '';
+      if (line) {
+        navigator.clipboard?.writeText(`“${line}” — ${state.current.title} (${state.current.artist})`).catch(() => {});
+        toast('Lyric quote copied!');
+      }
+      return;
+    }
+    if (target.hasAttribute('data-clear-history')) {
+      state.history = []; saveLocal(); render(); toast('Listening history cleared'); return;
+    }
+    if (target.dataset.likeList !== undefined) {
+      const t = ((window.__scempyyLists || {})[target.dataset.likeList] || [])[Number(target.dataset.likeIdx)];
+      if (!t) return;
+      if (isLiked(t)) state.liked = state.liked.filter(x => !((t.yt && x.yt === t.yt) || (x.title === t.title && x.artist === t.artist)));
+      else state.liked.unshift({ ...t, image: thumbOf(t) });
+      saveLocal(); syncAccountPush(); render(); return;
+    }
+    if (target.hasAttribute('data-like-current')) {
+      const t = state.current;
+      if (isLiked(t)) state.liked = state.liked.filter(x => !((t.yt && x.yt === t.yt) || (x.title === t.title && x.artist === t.artist)));
+      else state.liked.unshift({ ...t, image: thumbOf(t) });
+      saveLocal(); syncAccountPush(); render(); return;
+    }
+    if (target.dataset.addList !== undefined) {
+      const t = ((window.__scempyyLists || {})[target.dataset.addList] || [])[Number(target.dataset.addIdx)];
+      if (t) { state.queue.push(t); saveLocal(); syncAccountPush(); toast(`Queued: ${t.title}`); }
+      return;
+    }
+    if (target.hasAttribute('data-clear-queue')) { state.queue = []; saveLocal(); syncAccountPush(); render(); return; }
+    if (target.hasAttribute('data-shuffle-play-mix')) {
+      if (state.mixTracks.length) playTrackObj(state.mixTracks[Math.floor(Math.random() * state.mixTracks.length)], true);
+      return;
+    }
+    if (target.dataset.seekDelta !== undefined) {
+      const delta = Number(target.dataset.seekDelta);
+      if (ytFallbackActive && ytPlayer && ytReady) ytPlayer.seekTo(Math.max(0, state.curTime + delta));
+      else if (activeDeck.duration) activeDeck.currentTime = Math.max(0, Math.min(activeDeck.duration, (activeDeck.currentTime || 0) + delta));
+      return;
+    }
+    if (target.hasAttribute('data-mute')) {
+      state.muted = !state.muted;
+      applyAudioSettings(); saveLocal(); render(); return;
+    }
+    if (target.hasAttribute('data-next')) { advance(1); return; }
+    if (target.hasAttribute('data-previous')) { advance(-1); return; }
+    if (target.hasAttribute('data-play-toggle')) { togglePlay(); return; }
+    if (target.hasAttribute('data-shuffle')) {
+      state.shuffleMode = (state.shuffleMode + 1) % 3;
+      saveLocal(); render();
+      toast(['Shuffle OFF', 'Shuffle: Playlist', 'Shuffle: Taste Mix'][state.shuffleMode]);
+      return;
+    }
+    if (target.hasAttribute('data-repeat')) {
+      state.repeatMode = (state.repeatMode + 1) % 3;
+      saveLocal(); render();
+      toast(['Repeat OFF', 'Repeat All', 'Repeat One'][state.repeatMode]);
+      return;
+    }
+    if (target.hasAttribute('data-download-current')) {
+      const t = state.current;
+      if (!t || !t.yt) { toast('Select a catalog track to download'); return; }
+      const url = `${API_BASE}/api/music/download?yt=${encodeURIComponent(t.yt)}&title=${encodeURIComponent(t.title || 'track')}&artist=${encodeURIComponent(t.artist || '')}`;
+      const a = document.createElement('a'); a.href = url; a.download = `${t.title || t.yt}.m4a`;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast(`Downloading ${t.title}...`); return;
+    }
+    if (target.dataset.filter) {
+      const f = target.dataset.filter;
+      if (state.route === 'home') {
+        const dest = { Music: 'discover', Radio: 'radio', 'Your library': 'library' };
+        if (dest[f]) { state.filter = 'All'; openRoute(dest[f]); return; }
+      }
+      state.filter = f;
+      if (state.route === 'search') { state.search = state.filter; runOnlineSearch(state.search); render(); return; }
+      render(); return;
+    }
+    if (target.hasAttribute('data-clear-search')) { state.search = ''; searchResults = []; render(); return; }
+    if (target.dataset.studioTab !== undefined) { state.studioTab = Number(target.dataset.studioTab); render(); return; }
+    if (target.dataset.eqPreset) {
+      const presets = { Flat: [0, 0, 0, 0, 0], 'Bass Beast': [8, 5, 0, 2, 3], Vocal: [-2, 1, 5, 4, 2], Night: [4, 2, -1, 1, -2] };
+      state.eqPreset = target.dataset.eqPreset;
+      state.eqGains = [...(presets[state.eqPreset] || [0, 0, 0, 0, 0])];
+      applyAudioSettings(); saveLocal(); render(); return;
+    }
+    if (target.dataset.toggle) {
+      const k = target.dataset.toggle;
+      state[k] = !state[k];
+      if (k === 'zenMode') document.body.classList.toggle('zen-mode', state.zenMode);
+      applyAudioSettings(); saveLocal(); render(); return;
+    }
+    if (target.hasAttribute('data-vfx-cycle')) {
+      const modes = ['HYPER', 'CYBER', 'AURORA', 'OFF'];
+      state.vfxMode = modes[(modes.indexOf(state.vfxMode) + 1) % modes.length];
+      localStorage.setItem('scempyy_vfx_mode', state.vfxMode);
+      render(); return;
+    }
+    if (target.hasAttribute('data-server-autovibe')) {
+      const vibe = (state.current?.vibes || ['dhh'])[0];
+      toast('Fetching Auto-Vibe set...');
+      try {
+        const r = await fetch(`${API_BASE}/api/music/autovibe?vibe=${encodeURIComponent(vibe)}&yt=${encodeURIComponent(state.current?.yt || '')}`);
+        const d = await r.json();
+        if (Array.isArray(d.tracks) && d.tracks.length) {
+          state.queue = d.tracks;
+          saveLocal(); toast(`Auto-Vibe queued ${d.tracks.length} tracks`);
+        }
+      } catch { toast('Auto-Vibe unavailable'); }
+      return;
+    }
+    if (target.hasAttribute('data-ai-dj-prompt')) {
+      const q = prompt('Tell AI DJ your mood (e.g. gym dhh, late night lofi, sad punjabi):');
+      if (!q) return;
+      toast('Mixing AI DJ set...');
+      try {
+        const r = await fetch(`${API_BASE}/api/music/ai_dj`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: q }) });
+        const d = await r.json();
+        if (Array.isArray(d.tracks) && d.tracks.length) {
+          state.queue = d.tracks.slice(1);
+          state.aiDjReply = d.message || `Queued ${d.tracks.length} tracks`;
+          playTrackObj(d.tracks[0], true);
+        }
+      } catch { toast('AI DJ unavailable'); }
+      return;
+    }
+    if (target.hasAttribute('data-sleep-cycle')) {
+      clearTimeout(state.sleepTimerId);
+      if (state.sleepEndAt) { state.sleepEndAt = 0; toast('Sleep timer OFF'); render(); return; }
+      state.sleepEndAt = Date.now() + 30 * 60 * 1000;
+      state.sleepTimerId = setTimeout(() => { togglePlay(false); state.sleepEndAt = 0; toast('Sleep timer paused playback'); }, 30 * 60 * 1000);
+      toast('Sleep timer set for 30 min'); render(); return;
+    }
+    if (target.hasAttribute('data-ab-cycle')) {
+      if (state.abLoop.a == null) state.abLoop.a = state.curTime;
+      else if (state.abLoop.b == null) state.abLoop.b = Math.max(state.abLoop.a + 2, state.curTime);
+      else state.abLoop = { a: null, b: null };
+      render(); return;
+    }
+    if (target.hasAttribute('data-cue-set')) { state.cuePoint = state.curTime; toast(`Cue set @ ${fmtTime(state.cuePoint)}`); render(); return; }
+    if (target.hasAttribute('data-cue-jump')) { if (state.cuePoint != null) { activeDeck.currentTime = state.cuePoint; } return; }
+    if (target.dataset.sfx) {
+      initAudioGraph();
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const now = audioCtx.currentTime, pad = target.dataset.sfx;
+      const g = audioCtx.createGain(); g.connect(audioCtx.destination);
+      if (pad === 'airhorn') {
+        [370, 466, 554].forEach(f => {
+          const o = audioCtx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, now);
+          o.frequency.exponentialRampToValueAtTime(f * 0.96, now + 0.55); o.connect(g); o.start(now); o.stop(now + 0.58);
+        });
+        g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+      } else if (pad === 'drop') {
+        const o = audioCtx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(140, now);
+        o.frequency.exponentialRampToValueAtTime(34, now + 0.7);
+        g.gain.setValueAtTime(0.6, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+        o.connect(g); o.start(now); o.stop(now + 0.74);
+      } else if (pad === 'laser') {
+        const o = audioCtx.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(1400, now);
+        o.frequency.exponentialRampToValueAtTime(120, now + 0.28);
+        g.gain.setValueAtTime(0.32, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        o.connect(g); o.start(now); o.stop(now + 0.32);
+      } else {
+        const o = audioCtx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(180, now);
+        o.frequency.exponentialRampToValueAtTime(1320, now + 0.75);
+        g.gain.setValueAtTime(0.04, now); g.gain.linearRampToValueAtTime(0.26, now + 0.65); g.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        o.connect(g); o.start(now); o.stop(now + 0.82);
+      }
+      return;
+    }
+    if (target.hasAttribute('data-split-toggle')) {
+      state.splitDualOn = !state.splitDualOn;
+      if (state.splitDualOn) {
+        const pool = [...baseTracks, ...punjabiTracks];
+        const second = pool[state.splitTrackIdx] || state.queue[0] || baseTracks[1] || punjabiTracks[0];
+        if (second) {
+          const url = await resolveStream(second);
+          if (url) { splitAudio.src = url; splitAudio.play().catch(() => {}); toast(`Split Deck: ${second.title}`); }
+        }
+      } else { splitAudio.pause(); splitAudio.src = ''; }
+      applyAudioSettings(); render(); return;
+    }
+    if (target.hasAttribute('data-split-next')) {
+      const pool = [...baseTracks, ...punjabiTracks];
+      if (!pool.length) return;
+      state.splitTrackIdx = (state.splitTrackIdx + 1) % Math.min(pool.length, 40);
+      state.splitDualOn = true;
+      const second = pool[state.splitTrackIdx];
+      const url = await resolveStream(second);
+      if (url) { splitAudio.src = url; splitAudio.play().catch(() => {}); toast(`Split Deck: ${second.title}`); }
+      applyAudioSettings(); render(); return;
+    }
+    if (target.hasAttribute('data-pick-pl-list')) {
+      const list = (window.__scempyyLists || {})[target.dataset.pickPlList] || [];
+      const track = list[Number(target.dataset.pickPlIdx)];
+      if (track) { state.pendingAddTrack = track; state.overlay = 'AddToPlaylist'; render(); }
+      return;
+    }
+    if (target.hasAttribute('data-add-to-pl')) {
+      const pn = target.dataset.addToPl;
+      if (pn && state.pendingAddTrack) {
+        customPlaylists[pn] = customPlaylists[pn] || [];
+        if (!customPlaylists[pn].some(x => (x.yt && state.pendingAddTrack.yt && x.yt === state.pendingAddTrack.yt) || (x.id && x.id === state.pendingAddTrack.id) || (x.title === state.pendingAddTrack.title && x.artist === state.pendingAddTrack.artist))) {
+          customPlaylists[pn].push(state.pendingAddTrack);
+        }
+        saveLocal(); syncAccountPush();
+        toast(`Added to ${pn}`);
+        state.pendingAddTrack = null; state.overlay = ''; render();
+      }
+      return;
+    }
+    if (target.hasAttribute('data-ren-pl')) {
+      const oldName = target.dataset.renPl;
+      const nn = prompt('Rename playlist:', oldName);
+      if (nn && nn.trim() && nn.trim() !== oldName && customPlaylists[oldName]) {
+        customPlaylists[nn.trim()] = customPlaylists[oldName];
+        delete customPlaylists[oldName];
+        if (state.mix?.title === oldName) state.mix.title = nn.trim();
+        saveLocal(); syncAccountPush(); render(); toast(`Renamed to ${nn.trim()}`);
+      }
+      return;
+    }
+    if (target.hasAttribute('data-del-pl')) {
+      const pn = target.dataset.delPl;
+      if (pn && customPlaylists[pn] && confirm(`Delete playlist "${pn}"?`)) {
+        delete customPlaylists[pn];
+        saveLocal(); syncAccountPush(); openRoute('library'); toast(`Deleted ${pn}`);
+      }
+      return;
+    }
+    if (target.hasAttribute('data-scan-sinks')) {
+      if (navigator.mediaDevices?.enumerateDevices) {
+        const devs = await navigator.mediaDevices.enumerateDevices();
+        state.splitDevices = devs.filter(d => d.kind === 'audiooutput');
+        render(); toast(`Found ${state.splitDevices.length} audio output device(s)`);
+      } else toast('Audio output selection requires Chromium');
+      return;
+    }
+    if (target.dataset.sinkId) {
+      if (typeof activeDeck.setSinkId === 'function') {
+        try { await activeDeck.setSinkId(target.dataset.sinkId); toast('Switched audio output device'); } catch { toast('Output switch blocked'); }
+      }
+      return;
+    }
+    if (target.dataset.lyrOff !== undefined) { state.lyricsOffset += Number(target.dataset.lyrOff); render(); return; }
+    if (target.dataset.lyricTime !== undefined && target.dataset.lyricTime !== '') {
+      const sec = Number(target.dataset.lyricTime);
+      if (ytFallbackActive && ytPlayer) ytPlayer.seekTo(sec);
+      else activeDeck.currentTime = sec;
+      return;
+    }
+    if (target.hasAttribute('data-create-pl')) {
+      const name = prompt('New playlist name:');
+      if (!name || !name.trim()) return;
+      customPlaylists[name.trim()] = customPlaylists[name.trim()] || [];
+      saveLocal(); syncAccountPush(); render(); toast(`Created ${name.trim()}`); return;
+    }
+    if (target.hasAttribute('data-import-pl')) {
+      const url = prompt('Paste Spotify or YouTube playlist URL:');
+      if (!url) return;
+      toast('Importing playlist...');
+      try {
+        const r = await fetch(`${API_BASE}/api/music/import_url`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+        const d = await r.json();
+        if (Array.isArray(d.tracks) && d.tracks.length) {
+          const pname = d.title || 'Imported Mix';
+          customPlaylists[pname] = d.tracks;
+          saveLocal(); syncAccountPush(); render(); toast(`Imported ${d.tracks.length} tracks`);
+        } else toast(d.error || 'Import failed');
+      } catch { toast('Import failed'); }
+      return;
+    }
+    if (target.dataset.authMode) {
+      state.authMode = target.dataset.authMode; state.acctErr = ''; state.acctMsg = ''; render(); return;
+    }
+    if (target.hasAttribute('data-toggle-pw')) {
+      state.showPw = !state.showPw; render(); return;
+    }
+    if (target.hasAttribute('data-continue-guest')) {
+      localStorage.setItem('scempyy_auth_seen', '1');
+      state.overlay = ''; render(); toast('Listening in Guest Mode'); return;
+    }
+    if (target.dataset.auth) {
+      const u = (document.getElementById('auth-u')?.value || '').trim();
+      const p = document.getElementById('auth-p')?.value || '';
+      const em = (document.getElementById('auth-email')?.value || '').trim();
+      if (!u || !p) { state.acctErr = 'Enter username & password'; render(); return; }
+      const guestLiked = state.liked.slice();
+      const guestPls = JSON.parse(JSON.stringify(customPlaylists));
+      state.acctBusy = true; state.acctErr = ''; render();
+      try {
+        const r = await fetch(`${API_BASE}/api/music/auth/${target.dataset.auth}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u, password: p, email: em, device_name: devName })
+        });
+        const d = await r.json();
+        state.acctBusy = false;
+        if (r.ok && d.token) {
+          state.userToken = d.token; state.userName = d.username || u; state.acctErr = '';
+          localStorage.setItem('scempyy_user_tok', state.userToken);
+          localStorage.setItem('scempyy_user_token', state.userToken);
+          localStorage.setItem('scempyy_user_name', state.userName);
+          localStorage.setItem('scempyy_auth_seen', '1');
+          await syncAccountPull(guestLiked, guestPls);
+          fetchSessions();
+          state.overlay = ''; render(); toast(`Welcome, ${state.userName}`);
+        } else { state.acctErr = d.error || 'Auth failed'; render(); }
+      } catch { state.acctBusy = false; state.acctErr = 'Network error'; render(); }
+      return;
+    }
+    if (target.hasAttribute('data-save-email')) {
+      const em = (document.getElementById('acct-email-inp')?.value || '').trim();
+      state.acctBusy = true; state.acctErr = ''; state.acctMsg = ''; render();
+      try {
+        const r = await fetch(`${API_BASE}/api/music/auth/profile`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.userToken}` },
+          body: JSON.stringify({ email: em })
+        });
+        const d = await r.json();
+        state.acctBusy = false;
+        if (r.ok) { state.userEmail = d.email || ''; localStorage.setItem('scempyy_user_email', state.userEmail); state.acctMsg = 'Recovery email saved'; }
+        else state.acctErr = d.error || 'Save failed';
+      } catch { state.acctBusy = false; state.acctErr = 'Network error'; }
+      render(); return;
+    }
+    if (target.hasAttribute('data-change-pw')) {
+      const cur = document.getElementById('cp-cur')?.value || '';
+      const nw = document.getElementById('cp-new')?.value || '';
+      if (!cur || nw.length < 6) { state.acctErr = 'Enter current password & new password (min 6 chars)'; render(); return; }
+      state.acctBusy = true; state.acctErr = ''; state.acctMsg = ''; render();
+      try {
+        const r = await fetch(`${API_BASE}/api/music/auth/change_password`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.userToken}` },
+          body: JSON.stringify({ current_password: cur, new_password: nw })
+        });
+        const d = await r.json();
+        state.acctBusy = false;
+        if (r.ok) { state.acctMsg = 'Password updated & other sessions signed out'; fetchSessions(); }
+        else state.acctErr = d.error || 'Update failed';
+      } catch { state.acctBusy = false; state.acctErr = 'Network error'; }
+      render(); return;
+    }
+    if (target.hasAttribute('data-revoke-others')) {
+      try {
+        await fetch(`${API_BASE}/api/music/auth/revoke_all`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.userToken}` },
+          body: JSON.stringify({ keep_current: true })
+        });
+        await fetchSessions();
+        toast('Other sessions signed out');
+      } catch { toast('Could not revoke sessions'); }
+      return;
+    }
+    if (target.hasAttribute('data-fp-send')) {
+      const em = (document.getElementById('fp-email')?.value || '').trim().toLowerCase();
+      if (!em) { state.acctErr = 'Enter your registered email'; render(); return; }
+      state.forgotEmail = em; state.acctBusy = true; state.acctErr = ''; render();
+      try {
+        const r = await fetch(`${API_BASE}/api/music/auth/forgot_password`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em })
+        });
+        const d = await r.json();
+        state.acctBusy = false;
+        if (r.ok) { state.authMode = 'otp'; state.acctMsg = d.message || 'Check your email'; }
+        else state.acctErr = d.error || 'Recovery unavailable';
+      } catch { state.acctBusy = false; state.acctErr = 'Network error'; }
+      render(); return;
+    }
+    if (target.hasAttribute('data-fp-verify')) {
+      const otp = (document.getElementById('fp-otp')?.value || '').trim();
+      if (!otp) { state.acctErr = 'Enter 6-digit code'; render(); return; }
+      state.forgotOtp = otp; state.acctBusy = true; state.acctErr = ''; render();
+      try {
+        const r = await fetch(`${API_BASE}/api/music/auth/verify_otp`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: state.forgotEmail, otp })
+        });
+        const d = await r.json();
+        state.acctBusy = false;
+        if (r.ok) state.authMode = 'reset';
+        else state.acctErr = d.error || 'Invalid code';
+      } catch { state.acctBusy = false; state.acctErr = 'Network error'; }
+      render(); return;
+    }
+    if (target.hasAttribute('data-fp-reset')) {
+      const nw = document.getElementById('fp-new-pw')?.value || '';
+      if (nw.length < 6) { state.acctErr = 'New password must be at least 6 chars'; render(); return; }
+      state.acctBusy = true; state.acctErr = ''; render();
+      try {
+        const r = await fetch(`${API_BASE}/api/music/auth/reset_password`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: state.forgotEmail, otp: state.forgotOtp, new_password: nw })
+        });
+        const d = await r.json();
+        state.acctBusy = false;
+        if (r.ok) { state.authMode = 'login'; state.acctMsg = 'Password reset! Log in with your new password.'; }
+        else state.acctErr = d.error || 'Reset failed';
+      } catch { state.acctBusy = false; state.acctErr = 'Network error'; }
+      render(); return;
+    }
+    if (target.hasAttribute('data-logout')) {
+      if (state.userToken) fetch(`${API_BASE}/api/music/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${state.userToken}` } }).catch(() => {});
+      state.userToken = ''; state.userName = ''; state.userEmail = ''; state.sessionsList = []; state.authMode = 'login';
+      state.liked = []; state.queue = []; customPlaylists = {}; state.pinnedPls = []; state.history = [];
+      saveLocal();
+      localStorage.removeItem('scempyy_user_tok'); localStorage.removeItem('scempyy_user_token');
+      localStorage.removeItem('scempyy_user_name'); localStorage.removeItem('scempyy_user_email');
+      try { sessionStorage.removeItem('scempyy_unlocked_pls'); } catch {}
+      render(); toast('Signed out'); return;
+    }
+    if (target.hasAttribute('data-copy-party')) {
+      navigator.clipboard?.writeText(target.dataset.copyParty).catch(() => {});
+      toast('Party link copied!'); return;
+    }
+    if (target.hasAttribute('data-party-role')) {
+      state.partyRole = target.dataset.partyRole === 'host' ? 'host' : 'listener';
+      localStorage.setItem('scempyy_party_role', state.partyRole);
+      render(); return;
+    }
+    if (target.hasAttribute('data-remote-cmd')) {
+      if (!state.partyRoomCode) { toast('Connect to a party room first'); return; }
+      partyAction({ action: 'remote', target_device: target.dataset.remoteCmd, command: 'next' });
+      toast(`Sent remote Next to ${target.dataset.remoteCmd}`); return;
+    }
+    if (target.hasAttribute('data-party-upvote')) {
+      const k = target.dataset.partyUpvote;
+      const v = (state.partyVotes || []).find(x => (x.yt || x.title) === k);
+      if (v) {
+        partyAction({ action: 'vote', track: v });
+        toast(`Upvoted: ${v.title}`);
+      }
+      return;
+    }
+    if (target.hasAttribute('data-party-join')) {
+      const code = (document.getElementById('party-code-inp')?.value || 'SCEMPYY').trim();
+      state.partyRoomCode = code; localStorage.setItem('scempyy_party_code', code);
+      startPartyPolling(); toast(`Connected to room: ${code}`); return;
+    }
+    if (target.hasAttribute('data-party-vote')) {
+      if (!state.partyRoomCode) { toast('Join a party room first'); return; }
+      partyAction({ action: 'vote', track: state.current });
+      toast(`Nominated: ${state.current.title}`); return;
+    }
+    if (target.hasAttribute('data-back')) { history.back(); return; }
+    if (target.hasAttribute('data-forward')) { history.forward(); }
+  });
+
+  app.addEventListener('change', async event => {
+    const t = event.target;
+    if (t.id === 'split-track-sel') {
+      state.splitTrackIdx = Number(t.value) || 0;
+      if (state.splitDualOn) {
+        const pool = [...baseTracks, ...punjabiTracks];
+        const second = pool[state.splitTrackIdx];
+        if (second) {
+          const url = await resolveStream(second);
+          if (url) { splitAudio.src = url; splitAudio.play().catch(() => {}); toast(`Split Deck: ${second.title}`); }
+        }
+      }
+      render();
+    }
+  });
+
+  let dragPayload = null;
+  app.addEventListener('dragstart', e => {
+    const row = e.target.closest?.('.track-row[draggable]');
+    if (!row) return;
+    const list = (window.__scempyyLists || {})[row.dataset.dragList] || [];
+    dragPayload = list[Number(row.dataset.dragIdx)] || null;
+    const dz = document.getElementById('queue-dropzone');
+    if (dz && dragPayload) dz.classList.add('active');
+    if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'copy'; try { e.dataTransfer.setData('text/plain', dragPayload?.title || ''); } catch {} }
+  });
+  app.addEventListener('dragover', e => {
+    const dz = e.target.closest?.('#queue-dropzone');
+    if (dz) { e.preventDefault(); dz.classList.add('over'); }
+  });
+  app.addEventListener('dragleave', e => {
+    const dz = e.target.closest?.('#queue-dropzone');
+    if (dz) dz.classList.remove('over');
+  });
+  app.addEventListener('drop', e => {
+    const dz = e.target.closest?.('#queue-dropzone');
+    if (dz && dragPayload) {
+      e.preventDefault();
+      state.queue.push(dragPayload);
+      saveLocal(); syncAccountPush();
+      toast(`Queued: ${dragPayload.title}`);
+      render();
+    }
+    dragPayload = null;
+    document.getElementById('queue-dropzone')?.classList.remove('active', 'over');
+  });
+  app.addEventListener('dragend', () => {
+    dragPayload = null;
+    document.getElementById('queue-dropzone')?.classList.remove('active', 'over');
+  });
+
+  // Mobile swipe-right-to-queue on track rows (touch + scroll safe)
+  let swipeState = null;
+  let suppressClickUntil = 0;
+  app.addEventListener('click', e => {
+    if (Date.now() < suppressClickUntil && e.target.closest?.('.track-row')) {
+      e.preventDefault(); e.stopPropagation();
+    }
+  }, true);
+  app.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    const row = e.target.closest?.('.track-row');
+    if (!row || e.target.closest?.('button.icon-button')) return;
+    swipeState = { row, x0: e.touches[0].clientX, y0: e.touches[0].clientY, dx: 0, locked: '' };
+  }, { passive: true });
+  app.addEventListener('touchmove', e => {
+    if (!swipeState || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - swipeState.x0;
+    const dy = e.touches[0].clientY - swipeState.y0;
+    if (!swipeState.locked) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { swipeState = null; return; }
+      if (dx > 12 && dx > Math.abs(dy) * 1.3) swipeState.locked = 'h';
+      else if (dx < -10) { swipeState = null; return; }
+      else return;
+    }
+    swipeState.dx = Math.max(0, Math.min(dx, 96));
+    swipeState.row.classList.add('swiping');
+    swipeState.row.style.transform = `translateX(${swipeState.dx}px)`;
+    const badge = swipeState.row.querySelector('.swipe-queue-badge');
+    if (badge) badge.style.opacity = String(Math.min(1, swipeState.dx / 72));
+  }, { passive: true });
+  const finishSwipe = () => {
+    if (!swipeState) return;
+    const { row, dx, locked } = swipeState;
+    swipeState = null;
+    row.classList.remove('swiping');
+    row.style.transform = '';
+    const badge = row.querySelector('.swipe-queue-badge');
+    if (badge) badge.style.opacity = '0';
+    if (locked === 'h' && dx >= 72) {
+      suppressClickUntil = Date.now() + 350;
+      const list = (window.__scempyyLists || {})[row.dataset.dragList] || [];
+      const track = list[Number(row.dataset.dragIdx)];
+      if (track) {
+        state.queue.push(track);
+        saveLocal(); syncAccountPush();
+        toast(`Added to queue: ${track.title}`);
+      }
+    }
+  };
+  app.addEventListener('touchend', finishSwipe, { passive: true });
+  app.addEventListener('touchcancel', finishSwipe, { passive: true });
+
+  app.addEventListener('submit', async e => {
+    if (e.target.id === 'search-form') {
+      e.preventDefault();
+      const inp = document.getElementById('search-input');
+      if (inp) inp.blur();
+      try { if (window.ScempyyNativeMedia?.hideKeyboard) window.ScempyyNativeMedia.hideKeyboard(); } catch {}
+      runOnlineSearch(state.search);
+      return;
+    }
+    if (e.target.id === 'unlock-pl-form') {
+      e.preventDefault();
+      const pw = (document.getElementById('unlock-pl-pw')?.value || '').trim();
+      const name = state.unlockPl?.name;
+      if (!name || !pw) { state.unlockPl.error = 'Enter playlist password'; render(); return; }
+      state.unlockPl.busy = true; state.unlockPl.error = ''; render();
+      try {
+        const hdrs = { 'Content-Type': 'application/json' };
+        if (state.userToken) hdrs.Authorization = `Bearer ${state.userToken}`;
+        const r = await fetch(`${API_BASE}/api/music/playlist`, {
+          method: 'POST', headers: hdrs, body: JSON.stringify({ name, password: pw })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.ok) {
+          const map = getUnlockedMap();
+          map[name] = d.tracks || [];
+          try { sessionStorage.setItem('scempyy_unlocked_pls', JSON.stringify(map)); } catch {}
+          state.unlockPl = { name: '', showPw: false, busy: false, error: '' };
+          state.overlay = '';
+          state.mix = { title: name, subtitle: 'Protected Playlist', image: thumbOf((d.tracks || [])[0]), tag: 'UNLOCKED' };
+          state.mixTracks = d.tracks || [];
+          openRoute('playlist');
+          toast(`Unlocked ${name}`);
+        } else {
+          state.unlockPl.busy = false;
+          state.unlockPl.error = d.error || (r.status === 401 ? 'Wrong playlist password' : `Unlock failed (${r.status})`);
+          render();
+          setTimeout(() => document.getElementById('unlock-pl-pw')?.focus(), 20);
+        }
+      } catch {
+        state.unlockPl.busy = false;
+        state.unlockPl.error = 'Network error — could not verify password';
+        render();
+      }
+    }
+  });
+
+  let miniSwipeX = null;
+  app.addEventListener('touchstart', e => {
+    if (e.touches.length === 1 && e.target.closest?.('.player')) miniSwipeX = e.touches[0].clientX;
+  }, { passive: true });
+  app.addEventListener('touchend', e => {
+    if (miniSwipeX == null || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - miniSwipeX;
+    miniSwipeX = null;
+    if (Math.abs(dx) >= 65 && !e.target.closest?.('input[type="range"]')) {
+      if (dx < 0) advance(1); else advance(-1);
+    }
+  }, { passive: true });
+
+  app.addEventListener('input', event => {
+    const t = event.target;
+    if (t.id === 'pl-filter-inp') {
+      const start = t.selectionStart;
+      state.plSearch = t.value;
+      render();
+      const inp = document.getElementById('pl-filter-inp');
+      if (inp) { inp.focus(); inp.setSelectionRange(start, start); }
+      return;
+    }
+    if (t.id === 'party-dev-inp') {
+      state.partyDevName = t.value;
+      localStorage.setItem('scempyy_party_dev', t.value);
+      return;
+    }
+    if (t.id === 'auth-p') {
+      const bar = document.getElementById('pw-strength-fill');
+      if (bar) {
+        const v = t.value || '';
+        let sc = 0;
+        if (v.length >= 6) sc += 30;
+        if (v.length >= 10) sc += 25;
+        if (/[A-Z]/.test(v) && /[0-9]/.test(v)) sc += 25;
+        if (/[^a-zA-Z0-9]/.test(v)) sc += 20;
+        bar.style.width = `${Math.min(100, sc)}%`;
+        bar.style.background = sc < 50 ? '#ff86a8' : sc < 80 ? '#c1aaff' : '#91eaf3';
+      }
+      return;
+    }
+    if (t.id === 'search-input') {
+      const start = t.selectionStart;
+      state.search = t.value;
+      const results = app.querySelector('.search-results');
+      if (results) results.innerHTML = searchResultsHtml();
+      const input = app.querySelector('#search-input');
+      if (input) { input.focus(); input.setSelectionRange(start, start); }
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(() => {
+        const q = (state.search || '').trim();
+        if (q.length >= 2) {
+          state.recentSearches = [q, ...state.recentSearches.filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 10);
+          saveLocal();
+        }
+        runOnlineSearch(state.search);
+      }, 450);
+      return;
+    }
+    if (t.id === 'p-seek' || t.id === 'm-seek') {
+      const sec = (Number(t.value) / 1000) * (state.durTime || state.current.dur || 180);
+      if (ytFallbackActive && ytPlayer && ytReady) ytPlayer.seekTo(sec);
+      else if (activeDeck.duration) activeDeck.currentTime = sec;
+      state.curTime = sec; updateProgressDom(); return;
+    }
+    if (t.id === 'p-vol') { state.volume = Number(t.value); state.muted = false; applyAudioSettings(); saveLocal(); return; }
+    if (t.dataset.set) {
+      const k = t.dataset.set;
+      state[k] = Number(t.value);
+      applyAudioSettings();
+      saveLocal();
+      const lbl = t.closest('.studio-ctrl')?.querySelector('label span');
+      if (lbl) {
+        if (k === 'bassGain') lbl.textContent = `+${state[k]}dB`;
+        else if (k === 'crossfadeSec') lbl.textContent = `${state[k]}s`;
+        else if (k === 'echoMix' || k === 'djFader') lbl.textContent = `${state[k]}%`;
+        else if (k === 'speed') lbl.textContent = `${state[k]}x`;
+      }
+      return;
+    }
+    if (t.dataset.eqBand !== undefined) { state.eqGains[Number(t.dataset.eqBand)] = Number(t.value); state.eqPreset = 'Custom'; applyAudioSettings(); saveLocal(); }
+  });
+
+  window.addEventListener('hashchange', () => { state.route = location.hash.slice(2) || 'home'; render(); });
+  window.addEventListener('keydown', e => {
+    const tag = (e.target?.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea';
+    if (e.key === 'Escape' && state.overlay) { state.overlay = ''; render(); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openRoute('search'); setTimeout(() => app.querySelector('#search-input')?.focus(), 0); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key === '/') { e.preventDefault(); state.overlay = state.overlay === 'Shortcuts' ? '' : 'Shortcuts'; render(); return; }
+    if (typing) return;
+    if (e.key === '?') { state.overlay = state.overlay === 'Shortcuts' ? '' : 'Shortcuts'; render(); }
+    else if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key.toLowerCase() === 's') { state.shuffleMode = (state.shuffleMode + 1) % 3; saveLocal(); render(); }
+    else if (e.key.toLowerCase() === 'm') { state.muted = !state.muted; applyAudioSettings(); saveLocal(); render(); }
+    else if (e.key.toLowerCase() === 'l' && state.current) {
+      const t = state.current;
+      if (isLiked(t)) state.liked = state.liked.filter(x => !((t.yt && x.yt === t.yt) || (x.title === t.title && x.artist === t.artist)));
+      else state.liked.unshift({ ...t, image: thumbOf(t) });
+      saveLocal(); syncAccountPush(); render();
+    }
+    else if (e.key.toLowerCase() === 'q') { state.overlay = state.overlay === 'Queue' ? '' : 'Queue'; render(); }
+    else if (e.shiftKey && e.key === 'ArrowRight') { advance(1); }
+    else if (e.shiftKey && e.key === 'ArrowLeft') { advance(-1); }
+  });
+  window.__scempyyCloseModal = () => { if (state.overlay) { state.overlay = ''; render(); return true; } return false; };
+
+  render();
+  loadCatalogs().then(() => {
+    const playParam = new URLSearchParams(location.search).get('play');
+    if (playParam) {
+      const match = [...baseTracks, ...punjabiTracks, ...maaTracks].find(x => x.yt === playParam || `${x.title} ${x.artist}`.toLowerCase().includes(playParam.toLowerCase()));
+      if (match) playTrackObj(match, true);
+    }
+  });
+})();

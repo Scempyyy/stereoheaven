@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCEMPYY // SERVER CONTROL</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+  <style>
+    :root {
+      --bg: #070b12;
+      --card: rgba(11, 18, 30, 0.92);
+      --border: rgba(0, 245, 212, 0.22);
+      --cyan: #00f5d4;
+      --amber: #f59e0b;
+      --red: #f43f5e;
+      --green: #10b981;
+      --text: #e2e8f0;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 20%, rgba(0, 245, 212, 0.08), transparent 45%),
+                  radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.08), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 760px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .shell.login-mode { max-width: 460px; }
+    .hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+    .hdr-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .back-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .back-link:hover { color: var(--cyan); border-color: var(--cyan); }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .field input {
+      width: 100%;
+      background: rgba(5, 8, 15, 0.9);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 8px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--cyan); }
+    .field input:-webkit-autofill,
+    .field input:-webkit-autofill:hover,
+    .field input:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 1000px #05080f inset;
+      -webkit-text-fill-color: var(--text);
+      caret-color: var(--text);
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--cyan); color: #041014; }
+    .btn-amber { background: var(--amber); color: #160e02; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      color: var(--red);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+    .alert {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      display: none;
+    }
+    .alert.err { display: block; background: rgba(244,63,94,0.12); border: 1px solid rgba(244,63,94,0.35); color: #fda4af; }
+    .alert.ok { display: block; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #6ee7b7; }
+    .panel-grid { display: flex; flex-direction: column; gap: 14px; }
+    .panel-card {
+      background: rgba(6, 10, 18, 0.85);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+    }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .badge.on { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.4); }
+    .badge.off { background: rgba(244,63,94,0.15); color: var(--red); border: 1px solid rgba(244,63,94,0.4); }
+    .mono-box {
+      background: #04070d;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--cyan);
+      margin-bottom: 10px;
+      word-break: break-all;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 140px; }
+    #term-wrap {
+      margin-top: 12px;
+      border: 1px solid rgba(0, 245, 212, 0.28);
+      border-radius: 8px;
+      background: #04070d;
+      padding: 8px;
+      height: 360px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="shell login-mode" id="main-shell">
+    <div class="hdr">
+      <div class="hdr-title"><i class="fa-solid fa-server"></i> ADMIN // SERVER</div>
+      <a class="back-link" href="/admin/"><i class="fa-solid fa-arrow-left"></i> ADMIN HUB</a>
+    </div>
+
+    <section id="login-view">
+      <form id="login-form" autocomplete="off">
+        <div class="field">
+          <label for="username">Operator ID</label>
+          <input id="username" name="username" type="password" required autocomplete="new-password" />
+        </div>
+        <div class="field">
+          <label for="password">Passkey</label>
+          <input id="password" name="password" type="password" required autocomplete="new-password" />
+        </div>
+        <button class="btn btn-primary" id="login-btn" type="submit">
+          <i class="fa-solid fa-lock"></i> AUTHENTICATE
+        </button>
+      </form>
+      <div id="login-alert" class="alert"></div>
+    </section>
+
+    <section id="panel-view" class="hidden">
+      <div class="panel-grid">
+        <div class="panel-card">
+          <div class="card-top">
+            <span><i class="fa-solid fa-server"></i> HOME SERVER</span>
+            <span id="srv-badge" class="badge off">CHECKING...</span>
+          </div>
+          <div id="wake-wrap">
+            <button class="btn btn-amber" id="wake-btn" type="button">
+              <i class="fa-solid fa-bolt"></i> WAKE MY SERVER
+            </button>
+          </div>
+          <div id="power-wrap" class="row hidden">
+            <button class="btn btn-amber" id="reboot-btn" type="button">
+              <i class="fa-solid fa-rotate-right"></i> REBOOT
+            </button>
+            <button class="btn btn-danger" id="poweroff-btn" type="button">
+              <i class="fa-solid fa-power-off"></i> POWER OFF / SHUTDOWN
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card" id="ssh-card">
+          <div class="card-top">
+            <span><i class="fa-solid fa-terminal"></i> DIRECT WEB SSH</span>
+            <span style="color:var(--muted)" id="ssh-state">READY</span>
+          </div>
+          <div class="mono-box" id="ssh-cmd">Loading...</div>
+          <div class="row">
+            <button class="btn btn-primary" id="web-ssh-btn" type="button">
+              <i class="fa-solid fa-terminal"></i> OPEN WEB TERMINAL
+            </button>
+            <button class="btn btn-ghost" id="copy-ssh-btn" type="button">
+              <i class="fa-regular fa-copy"></i> COPY SSH
+            </button>
+            <button class="btn btn-danger hidden" id="close-ssh-btn" type="button">
+              <i class="fa-solid fa-plug-circle-xmark"></i> DISCONNECT
+            </button>
+          </div>
+          <div id="term-wrap" class="hidden"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-top">
+            <span><i class="fa-solid fa-network-wired"></i> TAILSCALE MESH</span>
+            <span id="ts-badge" class="badge off">...</span>
+          </div>
+          <div class="row">
+            <a class="btn btn-ghost" id="ts-console-btn" href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener">
+              <i class="fa-solid fa-up-right-from-square"></i> TAILSCALE CONSOLE
+            </a>
+            <button class="btn btn-ghost" id="refresh-btn" type="button">
+              <i class="fa-solid fa-rotate"></i> REFRESH
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn-danger" id="logout-btn" type="button">
+          <i class="fa-solid fa-right-from-bracket"></i> LOCK &amp; LOGOUT
+        </button>
+      </div>
+      <div id="panel-alert" class="alert"></div>
+    </section>
+  </main>
+
+  <script>
+    let API_BASE = 'https://scempyy-cloud-backend.onrender.com';
+    let WS_BASE = 'wss://scempyy-cloud-backend.onrender.com';
+    const resolveAdminApiBase = async () => API_BASE;
+    const getAdminWsBase = () => WS_BASE;
+    const TOKEN_KEY = 'scempyy_admin_tok';
+    let sessionToken = sessionStorage.getItem(TOKEN_KEY) || null;
+    let cooldownTimer = null;
+    let wakeCooldownTimer = null;
+    let pollTimer = null;
+    let term = null;
+    let fitAddon = null;
+    let sshWs = null;
+
+    const mainShell = document.getElementById('main-shell');
+    const loginView = document.getElementById('login-view');
+    const panelView = document.getElementById('panel-view');
+    const loginForm = document.getElementById('login-form');
+    const loginBtn = document.getElementById('login-btn');
+    const loginAlert = document.getElementById('login-alert');
+    const panelAlert = document.getElementById('panel-alert');
+    const srvBadge = document.getElementById('srv-badge');
+    const tsBadge = document.getElementById('ts-badge');
+    const wakeWrap = document.getElementById('wake-wrap');
+    const wakeBtn = document.getElementById('wake-btn');
+    const powerWrap = document.getElementById('power-wrap');
+    const rebootBtn = document.getElementById('reboot-btn');
+    const poweroffBtn = document.getElementById('poweroff-btn');
+    const sshCmd = document.getElementById('ssh-cmd');
+    const sshState = document.getElementById('ssh-state');
+    const webSshBtn = document.getElementById('web-ssh-btn');
+    const closeSshBtn = document.getElementById('close-ssh-btn');
+    const termWrap = document.getElementById('term-wrap');
+    const copySshBtn = document.getElementById('copy-ssh-btn');
+    const tsConsoleBtn = document.getElementById('ts-console-btn');
+    const refreshBtn = document.getElementById('refresh-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    function showAlert(el, msg, type) {
+      el.textContent = msg;
+      el.className = 'alert ' + type;
+    }
+
+    function startCooldown(seconds) {
+      if (cooldownTimer) clearInterval(cooldownTimer);
+      let left = seconds;
+      loginBtn.disabled = true;
+      const tick = () => {
+        if (left <= 0) {
+          clearInterval(cooldownTimer);
+          loginBtn.disabled = false;
+          loginBtn.innerHTML = '<i class="fa-solid fa-lock"></i> AUTHENTICATE';
+          return;
+        }
+        loginBtn.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> COOLDOWN (${left}s)`;
+        left -= 1;
+      };
+      tick();
+      cooldownTimer = setInterval(tick, 1000);
+    }
+
+    function startWakeCooldown(seconds) {
+      if (wakeCooldownTimer) clearInterval(wakeCooldownTimer);
+      let left = seconds;
+      wakeBtn.disabled = true;
+      const tick = () => {
+        if (left <= 0) {
+          clearInterval(wakeCooldownTimer);
+          wakeCooldownTimer = null;
+          wakeBtn.disabled = false;
+          wakeBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> WAKE MY SERVER';
+          return;
+        }
+        wakeBtn.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> BOOTING SERVER (${left}s)`;
+        left -= 1;
+      };
+      tick();
+      wakeCooldownTimer = setInterval(tick, 1000);
+    }
+
+    async function loadStatus() {
+      if (!sessionToken) return false;
+      try {
+        const res = await fetch(`${API_BASE}/api/status`, {
+          headers: { Authorization: `Bearer ${sessionToken}` },
+        });
+        if (res.status === 401 || !res.ok) {
+          doLogout(false);
+          showAlert(loginAlert, 'Session expired. Please authenticate again.', 'err');
+          return false;
+        }
+        const data = await res.json();
+        const online = Boolean(data.server_online);
+        srvBadge.textContent = online ? 'ONLINE' : 'OFFLINE';
+        srvBadge.className = 'badge ' + (online ? 'on' : 'off');
+        wakeWrap.classList.toggle('hidden', online);
+        powerWrap.classList.toggle('hidden', !online);
+        if (online && wakeCooldownTimer) {
+          clearInterval(wakeCooldownTimer);
+          wakeCooldownTimer = null;
+          wakeBtn.disabled = false;
+          wakeBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> WAKE MY SERVER';
+        } else if (!online && data.wake_retry_after > 0 && !wakeCooldownTimer) {
+          startWakeCooldown(data.wake_retry_after);
+        }
+        sshState.textContent = online ? 'ONLINE • READY' : 'OFFLINE • WAKE OR TAILSCALE';
+
+        sshCmd.textContent = data.ssh_command || '';
+        tsConsoleBtn.href = data.tailscale_console_url || 'https://login.tailscale.com/admin/machines';
+
+        const tsOnline = Boolean(data.tailscale && data.tailscale.server && data.tailscale.server.online);
+        tsBadge.textContent = tsOnline ? 'CONNECTED' : 'OFFLINE';
+        tsBadge.className = 'badge ' + (tsOnline ? 'on' : 'off');
+        return true;
+      } catch (e) {
+        showAlert(panelAlert, 'Unable to reach home relay.', 'err');
+        return false;
+      }
+    }
+
+    async function enterPanel() {
+      const ok = await loadStatus();
+      if (!ok) return;
+      mainShell.classList.remove('login-mode');
+      loginView.classList.add('hidden');
+      panelView.classList.remove('hidden');
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(loadStatus, 5000);
+    }
+
+    function closeWebSsh() {
+      if (sshWs) {
+        try { sshWs.close(); } catch (e) {}
+        sshWs = null;
+      }
+      if (term) {
+        try { term.dispose(); } catch (e) {}
+        term = null;
+      }
+      termWrap.classList.add('hidden');
+      closeSshBtn.classList.add('hidden');
+      webSshBtn.classList.remove('hidden');
+    }
+
+    function openWebSsh() {
+      if (!sessionToken) return;
+      closeWebSsh();
+      termWrap.classList.remove('hidden');
+      webSshBtn.classList.add('hidden');
+      closeSshBtn.classList.remove('hidden');
+
+      term = new Terminal({
+        cursorBlink: true,
+        fontFamily: '"JetBrains Mono", monospace',
+        fontSize: 13,
+        theme: { background: '#04070d', foreground: '#e2e8f0', cursor: '#00f5d4' },
+      });
+      fitAddon = new FitAddon.FitAddon();
+      term.loadAddon(fitAddon);
+      term.open(termWrap);
+      fitAddon.fit();
+      term.writeln('\x1b[36m[Connecting to server SSH via encrypted tunnel...]\x1b[0m');
+
+      sshWs = new WebSocket(`${WS_BASE}/ws/ssh?token=${encodeURIComponent(sessionToken)}`);
+      sshWs.onopen = () => {
+        fitAddon.fit();
+        sshWs.send('\x00RESIZE:' + JSON.stringify({ cols: term.cols, rows: term.rows }));
+      };
+      sshWs.onmessage = (ev) => {
+        if (typeof ev.data === 'string') {
+          term.write(ev.data);
+        } else if (ev.data instanceof Blob) {
+          ev.data.text().then((t) => term.write(t));
+        }
+      };
+      sshWs.onclose = () => {
+        if (term) term.writeln('\r\n\x1b[31m[SSH connection closed]\x1b[0m');
+        closeSshBtn.classList.add('hidden');
+        webSshBtn.classList.remove('hidden');
+      };
+      term.onData((data) => {
+        if (sshWs && sshWs.readyState === WebSocket.OPEN) {
+          sshWs.send(data);
+        }
+      });
+      window.addEventListener('resize', () => {
+        if (fitAddon && term && sshWs && sshWs.readyState === WebSocket.OPEN) {
+          fitAddon.fit();
+          sshWs.send('\x00RESIZE:' + JSON.stringify({ cols: term.cols, rows: term.rows }));
+        }
+      });
+    }
+
+    webSshBtn.addEventListener('click', openWebSsh);
+    closeSshBtn.addEventListener('click', closeWebSsh);
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginAlert.className = 'alert';
+      loginBtn.disabled = true;
+      loginBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> AUTHENTICATING...';
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      try {
+        API_BASE = await resolveAdminApiBase();
+        WS_BASE = getAdminWsBase();
+        const res = await fetch(`${API_BASE}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+        if (res.status === 429) {
+          showAlert(loginAlert, data.error || 'Cooldown active.', 'err');
+          startCooldown(data.retry_after || 30);
+          return;
+        }
+        if (!res.ok || !data.token) {
+          loginBtn.disabled = false;
+          loginBtn.innerHTML = '<i class="fa-solid fa-lock"></i> AUTHENTICATE';
+          showAlert(loginAlert, data.error || 'Authentication failed.', 'err');
+          return;
+        }
+        sessionToken = data.token;
+        sessionStorage.setItem(TOKEN_KEY, sessionToken);
+        loginForm.reset();
+        loginBtn.innerHTML = '<i class="fa-solid fa-lock"></i> AUTHENTICATE';
+        enterPanel();
+      } catch (err) {
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = '<i class="fa-solid fa-lock"></i> AUTHENTICATE';
+        showAlert(loginAlert, 'Auth backend unreachable (waking cloud server, retry in 10s).', 'err');
+      }
+    });
+
+    wakeBtn.addEventListener('click', async () => {
+      if (!sessionToken) return;
+      wakeBtn.disabled = true;
+      wakeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> SENDING MAGIC PACKET...';
+      try {
+        const res = await fetch(`${API_BASE}/api/wake`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${sessionToken}` },
+        });
+        const data = await res.json();
+        if (res.status === 429) {
+          showAlert(panelAlert, data.error || 'Boot cooldown active.', 'err');
+          startWakeCooldown(data.retry_after || 75);
+          return;
+        }
+        showAlert(panelAlert, data.message || 'Magic packet sent.', 'ok');
+        startWakeCooldown(data.cooldown || 75);
+      } catch (e) {
+        wakeBtn.disabled = false;
+        wakeBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> WAKE MY SERVER';
+        showAlert(panelAlert, 'Failed to send wake signal.', 'err');
+      }
+    });
+
+    async function triggerPower(action, btn, label) {
+      if (!sessionToken) return;
+      if (!confirm(`Confirm server ${action}?`)) return;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${action.toUpperCase()}...`;
+      try {
+        const res = await fetch(`${API_BASE}/api/${action}`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${sessionToken}` },
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert(panelAlert, data.error || `Failed to ${action}.`, 'err');
+        } else {
+          if (action === 'poweroff') closeWebSsh();
+          showAlert(panelAlert, data.message || `Server ${action} sent.`, 'ok');
+          setTimeout(loadStatus, 3000);
+        }
+      } catch (e) {
+        showAlert(panelAlert, `Failed to send ${action} command.`, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = label;
+      }
+    }
+
+    rebootBtn.addEventListener('click', () => triggerPower('reboot', rebootBtn, '<i class="fa-solid fa-rotate-right"></i> REBOOT'));
+    poweroffBtn.addEventListener('click', () => triggerPower('poweroff', poweroffBtn, '<i class="fa-solid fa-power-off"></i> POWER OFF / SHUTDOWN'));
+
+    copySshBtn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(sshCmd.textContent);
+      showAlert(panelAlert, 'SSH command copied to clipboard.', 'ok');
+    });
+
+    refreshBtn.addEventListener('click', loadStatus);
+
+    async function doLogout(notify = true) {
+      closeWebSsh();
+      const tok = sessionToken;
+      sessionToken = null;
+      sessionStorage.removeItem(TOKEN_KEY);
+      if (pollTimer) clearInterval(pollTimer);
+      panelView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      mainShell.classList.add('login-mode');
+      loginBtn.disabled = false;
+      if (notify && tok) {
+        fetch(`${API_BASE}/api/logout`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${tok}` },
+        }).catch(() => {});
+      }
+    }
+
+    logoutBtn.addEventListener('click', () => doLogout(true));
+
+    if (sessionToken) {
+      enterPanel();
+    }
+  </script>
+  <script src="/assets/build-badge.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+package com.scempyy.app;
+
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import androidx.activity.EdgeToEdge;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import com.getcapacitor.BridgeActivity;
+import java.lang.ref.WeakReference;
+
+public class MainActivity extends BridgeActivity {
+    private static WeakReference<MainActivity> instanceRef = new WeakReference<>(null);
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        instanceRef = new WeakReference<>(this);
+        EdgeToEdge.enable(this);
+        getWindow().setStatusBarColor(android.graphics.Color.parseColor("#0b0b0e"));
+        getWindow().setNavigationBarColor(android.graphics.Color.parseColor("#0b0b0e"));
+        androidx.core.view.WindowInsetsControllerCompat ic =
+                androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (ic != null) {
+            ic.setAppearanceLightStatusBars(false);
+            ic.setAppearanceLightNavigationBars(false);
+        }
+        android.view.View rootView = findViewById(android.R.id.content);
+        if (rootView != null) {
+            rootView.setBackgroundColor(android.graphics.Color.parseColor("#0b0b0e"));
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
+                androidx.core.graphics.Insets insets = windowInsets.getInsets(
+                        androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                );
+                v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                return androidx.core.view.WindowInsetsCompat.CONSUMED;
+            });
+        }
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1001);
+            }
+        }
+
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            WebView wv = this.bridge.getWebView();
+            WebSettings ws = wv.getSettings();
+            ws.setMediaPlaybackRequiresUserGesture(false);
+            ws.setDomStorageEnabled(true);
+            ws.setDatabaseEnabled(true);
+            wv.addJavascriptInterface(new NativeMediaBridge(), "ScempyyNativeMedia");
+            wv.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
+                try {
+                    android.app.DownloadManager.Request req =
+                            new android.app.DownloadManager.Request(android.net.Uri.parse(url));
+                    String fname = android.webkit.URLUtil.guessFileName(url, contentDisposition, mimetype);
+                    if (fname == null || fname.isEmpty()) fname = "scempyy-track.m4a";
+                    req.setMimeType(mimetype != null ? mimetype : "audio/mp4");
+                    req.addRequestHeader("User-Agent", userAgent);
+                    req.setTitle(fname);
+                    req.setDescription("Downloading track...");
+                    req.setNotificationVisibility(
+                            android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                    req.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, fname);
+                    android.app.DownloadManager dm =
+                            (android.app.DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                    if (dm != null) {
+                        dm.enqueue(req);
+                        android.widget.Toast.makeText(this, "Downloading " + fname, android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                } catch (Exception e) {
+                    android.widget.Toast.makeText(this, "Download failed", android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (bridge != null && bridge.getWebView() != null) {
+                    bridge.getWebView().evaluateJavascript(
+                        "(() => {" +
+                        "  if (window.__scempyyCloseModal && window.__scempyyCloseModal()) return 'closed';" +
+                        "  const openEls = document.querySelectorAll('.mob-now-modal.open, .lyrics-panel.open, .modal.open, .modal-backdrop.open');" +
+                        "  if (openEls.length) { openEls.forEach(e => e.classList.remove('open')); return 'closed'; }" +
+                        "  return 'none';" +
+                        "})()",
+                        res -> {
+                            if (res != null && res.contains("closed")) return;
+                            moveTaskToBack(true);
+                        }
+                    );
+                } else {
+                    moveTaskToBack(true);
+                }
+            }
+        });
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        // Keep WebView JS/audio running when screen turns off or app is backgrounded
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            this.bridge.getWebView().onResume();
+            this.bridge.getWebView().resumeTimers();
+        }
+    }
+
+    public static void dispatchMediaAction(String action, long posMs) {
+        MainActivity act = instanceRef.get();
+        if (act == null || act.bridge == null || act.bridge.getWebView() == null) return;
+        WebView wv = act.bridge.getWebView();
+        String safeAction = action.replaceAll("[^a-zA-Z0-9_]", "");
+        act.runOnUiThread(() -> wv.evaluateJavascript(
+                "window.__nativeMediaAction && window.__nativeMediaAction('" + safeAction + "', " + posMs + ");",
+                null
+        ));
+    }
+
+    private class NativeMediaBridge {
+        @JavascriptInterface
+        public void updateTrack(String title, String artist, String artUrl, double durationSec, boolean isPlaying, double positionSec) {
+            Intent i = new Intent(MainActivity.this, MediaPlaybackService.class);
+            i.setAction(MediaPlaybackService.ACTION_UPDATE_TRACK);
+            i.putExtra("title", title);
+            i.putExtra("artist", artist);
+            i.putExtra("artUrl", artUrl);
+            i.putExtra("durationMs", Math.round(Math.max(0, durationSec) * 1000.0));
+            i.putExtra("positionMs", Math.round(Math.max(0, positionSec) * 1000.0));
+            i.putExtra("isPlaying", isPlaying);
+            startPlaybackServiceCompat(i);
+        }
+
+        @JavascriptInterface
+        public void updatePlayback(boolean isPlaying, double positionSec, double durationSec) {
+            Intent i = new Intent(MainActivity.this, MediaPlaybackService.class);
+            i.setAction(MediaPlaybackService.ACTION_UPDATE_PLAYBACK);
+            i.putExtra("isPlaying", isPlaying);
+            i.putExtra("positionMs", Math.round(Math.max(0, positionSec) * 1000.0));
+            if (durationSec > 0) {
+                i.putExtra("durationMs", Math.round(durationSec * 1000.0));
+            }
+            startPlaybackServiceCompat(i);
+        }
+
+        @JavascriptInterface
+        public void stop() {
+            Intent i = new Intent(MainActivity.this, MediaPlaybackService.class);
+            i.setAction(MediaPlaybackService.ACTION_STOP);
+            startService(i);
+        }
+
+        @JavascriptInterface
+        public void hideKeyboard() {
+            runOnUiThread(() -> {
+                if (bridge != null && bridge.getWebView() != null) {
+                    android.view.inputmethod.InputMethodManager imm =
+                            (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                    if (imm != null) {
+                        imm.hideSoftInputFromWindow(bridge.getWebView().getWindowToken(), 0);
+                    }
+                    bridge.getWebView().clearFocus();
+                }
+            });
+        }
+    }
+
+    private void startPlaybackServiceCompat(Intent i) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(i);
+        } else {
+            startService(i);
+        }
+    }
+}

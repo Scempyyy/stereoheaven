@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">STEREOHEAVEN</string>
+    <string name="title_activity_main">STEREOHEAVEN</string>
+    <string name="package_name">com.scempyy.app</string>
+    <string name="custom_url_scheme">com.scempyy.app</string>
+</resources>

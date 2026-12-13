@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050811" />
+  <title>SCEMPYY // IN-SITE BROWSER</title>
+  <link rel="icon" type="image/jpeg" href="/assets/favicon.jpg" />
+  <link rel="stylesheet" href="/assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="/assets/fa/all.min.css" />
+  <style>
+    :root {
+      --bg: #050811;
+      --bar: rgba(11, 18, 32, 0.94);
+      --border: rgba(0, 245, 212, 0.22);
+      --cyan: #00f5d4;
+      --violet: #8b5cf6;
+      --text: #e2e8f0;
+      --muted: #7c8ea8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chrome-top {
+      background: var(--bar);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tab-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 190px;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: rgba(0, 245, 212, 0.12);
+      border-color: rgba(0, 245, 212, 0.45);
+      color: var(--cyan);
+    }
+    .tab-title { overflow: hidden; text-overflow: ellipsis; }
+    .tab-close { opacity: 0.6; font-size: 0.75rem; }
+    .tab-close:hover { opacity: 1; color: #f43f5e; }
+    .nav-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+    .icon-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .icon-btn:disabled { opacity: 0.35; cursor: default; }
+    .url-form {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(4, 7, 14, 0.9);
+      border: 1px solid rgba(0, 245, 212, 0.25);
+      border-radius: 10px;
+      padding: 4px 10px;
+    }
+    .url-form:focus-within { border-color: var(--cyan); }
+    .url-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+    }
+    .go-btn {
+      padding: 5px 12px;
+      border-radius: 7px;
+      border: none;
+      background: var(--cyan);
+      color: #031014;
+      font-family: inherit;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .viewport {
+      position: relative;
+      flex: 1;
+      background: #070b14;
+    }
+    iframe#web-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #050811;
+    }
+    .home-screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 24px;
+      background-color: #050811;
+      background-image:
+        radial-gradient(circle at 50% 30%, rgba(0, 245, 212, 0.08), transparent 55%),
+        linear-gradient(rgba(0, 245, 212, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 245, 212, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+      text-align: center;
+      z-index: 2;
+    }
+    .home-screen.hidden { display: none; }
+    .home-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+    }
+    .bookmarks {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 680px;
+    }
+    .bm-chip {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 245, 212, 0.28);
+      background: rgba(11, 18, 32, 0.8);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bm-chip:hover { border-color: var(--cyan); color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <header class="chrome-top">
+    <div class="tab-strip" id="tab-strip"></div>
+    <div class="nav-row">
+      <a class="icon-btn" href="/" title="Back to Hub"><i class="fa-solid fa-house-signal"></i></a>
+      <button class="icon-btn" id="btn-back" title="Back"><i class="fa-solid fa-arrow-left"></i></button>
+      <button class="icon-btn" id="btn-fwd" title="Forward"><i class="fa-solid fa-arrow-right"></i></button>
+      <button class="icon-btn" id="btn-reload" title="Reload"><i class="fa-solid fa-rotate-right"></i></button>
+      <button class="icon-btn" id="btn-home" title="New Tab Home"><i class="fa-solid fa-compass"></i></button>
+      <form class="url-form" id="url-form">
+        <i class="fa-solid fa-magnifying-glass" style="color:var(--cyan);font-size:0.85rem;"></i>
+        <input class="url-input" id="url-input" type="text" placeholder="Search DuckDuckGo or enter any URL (e.g. wikipedia.org)..." autocomplete="off" />
+        <button class="go-btn" type="submit">GO</button>
+      </form>
+      <button class="icon-btn" id="btn-bm" title="Bookmark current page"><i class="fa-regular fa-star"></i></button>
+      <button class="icon-btn" id="btn-hist" title="History"><i class="fa-solid fa-clock-rotate-left"></i></button>
+      <button class="icon-btn" id="btn-ext" title="Open directly in new tab"><i class="fa-solid fa-up-right-from-square"></i></button>
+    </div>
+  </header>
+
+  <main class="viewport">
+    <div id="load-bar" style="position:absolute;top:0;left:0;height:3px;width:0%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);z-index:5;transition:width 0.25s ease,opacity 0.2s;"></div>
+    <iframe id="web-frame" sandbox="allow-forms allow-scripts allow-same-origin allow-popups"></iframe>
+    <div class="home-screen" id="home-screen">
+      <div class="home-title">SCEMPYY // BROWSER</div>
+      <p style="color:var(--muted);max-width:520px;font-size:1.05rem;">Browse and search anything right inside scempyy.me via your private cloud relay.</p>
+      <div class="bookmarks">
+        <button class="bm-chip" data-url="https://html.duckduckgo.com/html/">DuckDuckGo</button>
+        <button class="bm-chip" data-url="https://en.m.wikipedia.org/">Wikipedia</button>
+        <button class="bm-chip" data-url="https://news.ycombinator.com/">Hacker News</button>
+        <button class="bm-chip" data-url="https://github.com/trending">GitHub Trending</button>
+        <button class="bm-chip" data-url="https://lite.cnn.com/">CNN Lite</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const PROXY_BASE = 'https://scempyy-cloud-backend.onrender.com/api/browser/proxy';
+    const frame = document.getElementById('web-frame');
+    const homeScreen = document.getElementById('home-screen');
+    const urlInput = document.getElementById('url-input');
+    const tabStrip = document.getElementById('tab-strip');
+    const btnBack = document.getElementById('btn-back');
+    const btnFwd = document.getElementById('btn-fwd');
+
+    let tabs = [{ id: 1, title: 'New Tab', history: [], idx: -1 }];
+    let activeId = 1;
+    let nextId = 2;
+
+    const activeTab = () => tabs.find((t) => t.id === activeId) || tabs[0];
+
+    function normalizeInput(raw) {
+      const s = raw.trim();
+      if (!s) return { url: '', q: '' };
+      if (/^https?:\/\//i.test(s)) return { url: s, q: '' };
+      if (!s.includes(' ') && s.includes('.')) return { url: 'https://' + s, q: '' };
+      return { url: `https://html.duckduckgo.com/html/?q=${encodeURIComponent(s)}`, q: s };
+    }
+
+    function renderTabs() {
+      tabStrip.innerHTML = '';
+      tabs.forEach((t) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tab-btn' + (t.id === activeId ? ' active' : '');
+        b.innerHTML = `<span class="tab-title">${t.title}</span>` + (tabs.length > 1 ? '<span class="tab-close">✕</span>' : '');
+        b.onclick = (e) => {
+          if (e.target.classList.contains('tab-close')) {
+            tabs = tabs.filter((x) => x.id !== t.id);
+            if (activeId === t.id) activeId = tabs[0].id;
+            syncView();
+          } else {
+            activeId = t.id;
+            syncView();
+          }
+        };
+        tabStrip.appendChild(b);
+      });
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'icon-btn';
+      add.style.width = '30px'; add.style.height = '30px';
+      add.innerHTML = '<i class="fa-solid fa-plus"></i>';
+      add.onclick = () => {
+        const id = nextId++;
+        tabs.push({ id, title: 'New Tab', history: [], idx: -1 });
+        activeId = id;
+        syncView();
+      };
+      tabStrip.appendChild(add);
+    }
+
+    function syncView() {
+      const t = activeTab();
+      btnBack.disabled = t.idx <= 0;
+      btnFwd.disabled = t.idx >= t.history.length - 1;
+      const lb = document.getElementById('load-bar');
+      if (t.idx < 0) {
+        homeScreen.classList.remove('hidden');
+        frame.src = 'about:blank';
+        urlInput.value = '';
+        if (lb) { lb.style.opacity = '0'; lb.style.width = '0%'; }
+      } else {
+        homeScreen.classList.add('hidden');
+        const cur = t.history[t.idx];
+        urlInput.value = cur.q || cur.url;
+        if (lb) { lb.style.opacity = '1'; lb.style.width = '68%'; }
+        frame.onload = () => {
+          if (lb) { lb.style.width = '100%'; setTimeout(() => { lb.style.opacity = '0'; lb.style.width = '0%'; }, 220); }
+        };
+        frame.src = `${PROXY_BASE}?url=${encodeURIComponent(cur.url)}&q=${encodeURIComponent(cur.q || '')}`;
+      }
+      renderTabs();
+    }
+
+    function navigate(raw, push = true) {
+      const { url, q } = normalizeInput(raw);
+      if (!url) return;
+      const t = activeTab();
+      if (push) {
+        t.history = t.history.slice(0, t.idx + 1);
+        t.history.push({ url, q });
+        t.idx = t.history.length - 1;
+      }
+      try { t.title = q || new URL(url).hostname; } catch (_) { t.title = url; }
+      try {
+        const hist = JSON.parse(localStorage.getItem('scempyy_browser_hist') || '[]').filter((h) => h.url !== url);
+        hist.unshift({ title: t.title, url, ts: Date.now() });
+        localStorage.setItem('scempyy_browser_hist', JSON.stringify(hist.slice(0, 25)));
+      } catch (_) {}
+      syncView();
+    }
+
+    function renderSavedBookmarks() {
+      const box = document.querySelector('.bookmarks');
+      if (!box) return;
+      box.querySelectorAll('.custom-bm').forEach((e) => e.remove());
+      const saved = JSON.parse(localStorage.getItem('scempyy_browser_bm') || '[]');
+      saved.forEach((b) => {
+        const chip = document.createElement('button');
+        chip.className = 'bm-chip custom-bm';
+        chip.textContent = `★ ${b.title}`;
+        chip.onclick = () => navigate(b.url);
+        box.appendChild(chip);
+      });
+    }
+    renderSavedBookmarks();
+
+    document.getElementById('btn-bm').addEventListener('click', () => {
+      const t = activeTab();
+      if (t.idx < 0) return;
+      const cur = t.history[t.idx];
+      const saved = JSON.parse(localStorage.getItem('scempyy_browser_bm') || '[]').filter((b) => b.url !== cur.url);
+      saved.unshift({ title: t.title, url: cur.url });
+      localStorage.setItem('scempyy_browser_bm', JSON.stringify(saved.slice(0, 12)));
+      renderSavedBookmarks();
+    });
+
+    document.getElementById('btn-hist').addEventListener('click', () => {
+      const t = activeTab();
+      t.idx = -1; t.title = 'History';
+      syncView();
+      const box = document.querySelector('.bookmarks');
+      if (!box) return;
+      const hist = JSON.parse(localStorage.getItem('scempyy_browser_hist') || '[]');
+      box.querySelectorAll('.hist-bm').forEach((e) => e.remove());
+      hist.slice(0, 8).forEach((h) => {
+        const chip = document.createElement('button');
+        chip.className = 'bm-chip hist-bm';
+        chip.style.borderColor = 'rgba(139,92,246,0.45)';
+        chip.textContent = `🕒 ${h.title}`;
+        chip.onclick = () => navigate(h.url);
+        box.appendChild(chip);
+      });
+    });
+
+    document.getElementById('url-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      navigate(urlInput.value);
+    });
+    document.querySelectorAll('.bm-chip').forEach((b) => {
+      b.addEventListener('click', () => navigate(b.dataset.url));
+    });
+    btnBack.addEventListener('click', () => {
+      const t = activeTab();
+      if (t.idx > 0) { t.idx -= 1; syncView(); }
+    });
+    btnFwd.addEventListener('click', () => {
+      const t = activeTab();
+      if (t.idx < t.history.length - 1) { t.idx += 1; syncView(); }
+    });
+    document.getElementById('btn-reload').addEventListener('click', () => syncView());
+    document.getElementById('btn-home').addEventListener('click', () => {
+      const t = activeTab();
+      t.idx = -1; t.title = 'New Tab';
+      syncView();
+    });
+    document.getElementById('btn-ext').addEventListener('click', () => {
+      const t = activeTab();
+      if (t.idx >= 0) window.open(t.history[t.idx].url, '_blank', 'noopener');
+    });
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'scempyy_nav' && e.data.url) {
+        navigate(e.data.url, true);
+      }
+    });
+
+    syncView();
+  </script>
+  <script src="/assets/build-badge.js" defer></script>
+</body>
+</html>

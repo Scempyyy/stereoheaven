@@ -1,0 +1,15 @@
+{
+  "appId": "com.scempyy.app",
+  "appName": "STEREOHEAVEN",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "scempyy-cloud-backend.onrender.com",
+      "*.scempyy.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

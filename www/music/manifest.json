@@ -1,0 +1,24 @@
+{
+  "name": "STEREOHEAVEN",
+  "short_name": "STEREOHEAVEN",
+  "description": "A little heaven in every sound.",
+  "start_url": "/music/",
+  "scope": "/music/",
+  "display": "standalone",
+  "background_color": "#0b0b0e",
+  "theme_color": "#b9a0ff",
+  "icons": [
+    {
+      "src": "/music/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/music/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

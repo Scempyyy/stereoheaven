@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🛡️⚡ SCEMPYY // Command &amp; Control Hub</title>
+  <meta property="og:title" content="🛡️⚡ SCEMPYY // Command &amp; Control Hub" />
+  <meta property="og:image" content="https://scempyy.me/assets/og-banner.jpg" />
+  <link rel="icon" href="/assets/favicon.jpg" type="image/jpeg" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #070b12;
+      --card: rgba(11, 18, 30, 0.92);
+      --border: rgba(0, 245, 212, 0.22);
+      --cyan: #00f5d4;
+      --amber: #f59e0b;
+      --red: #f43f5e;
+      --green: #10b981;
+      --text: #e2e8f0;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 20%, rgba(0, 245, 212, 0.08), transparent 45%),
+                  radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.08), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .shell.login-mode { max-width: 460px; }
+    .hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+    .hdr-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .back-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .back-link:hover { color: var(--cyan); border-color: var(--cyan); }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .field input {
+      width: 100%;
+      background: rgba(5, 8, 15, 0.9);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 8px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--cyan); }
+    .field input:-webkit-autofill,
+    .field input:-webkit-autofill:hover,
+    .field input:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 1000px #05080f inset;
+      -webkit-text-fill-color: var(--text);
+      caret-color: var(--text);
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--cyan); color: #041014; }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      color: var(--red);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      margin-top: 14px;
+    }
+    .alert {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      display: none;
+    }
+    .alert.err { display: block; background: rgba(244,63,94,0.12); border: 1px solid rgba(244,63,94,0.35); color: #fda4af; }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 560px) { .hub-grid { grid-template-columns: 1fr; } }
+    .node-card {
+      background: rgba(6, 10, 18, 0.85);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 18px;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .node-card.active-node:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .node-card.standby { opacity: 0.55; cursor: default; }
+    .node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .node-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .badge.on { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.4); }
+    .badge.off { background: rgba(244,63,94,0.15); color: var(--red); border: 1px solid rgba(244,63,94,0.4); }
+    .badge.soon { background: rgba(100,116,139,0.18); color: #94a3b8; border: 1px solid rgba(100,116,139,0.35); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="shell login-mode" id="main-shell">
+    <div class="hdr">
+      <div class="hdr-title"><i class="fa-solid fa-shield-halved"></i> SCEMPYY // ADMIN HUB</div>
+      <a class="back-link" href="/"><i class="fa-solid fa-arrow-left"></i> SITE</a>
+    </div>
+
+    <section id="login-view">
+      <form id="login-form" autocomplete="off">
+        <div class="field">
+          <label for="username">Operator ID</label>
+          <input id="username" name="username" type="password" required autocomplete="new-password" />
+        </div>
+        <div class="field">
+          <label for="password">Passkey</label>
+          <input id="password" name="password" type="password" required autocomplete="new-password" />
+        </div>
+        <button class="btn btn-primary" id="login-btn" type="submit">
+          <i class="fa-solid fa-lock"></i> AUTHENTICATE
+        </button>
+      </form>
+      <div id="login-alert" class="alert"></div>
+    </section>
+
+    <section id="hub-view" class="hidden">
+      <div class="hub-grid">
+        <a class="node-card active-node" href="/admin/server/">
+          <div class="node-top">
+            <span><i class="fa-solid fa-server" style="color:var(--cyan)"></i> /admin/server</span>
+            <span id="srv-badge" class="badge off">CHECKING</span>
+          </div>
+          <div class="node-desc">Wake-on-LAN, Tailscale mesh &amp; live browser Web SSH terminal.</div>
+        </a>
+
+        <a class="node-card active-node" href="/admin/laptop/">
+          <div class="node-top">
+            <span><i class="fa-solid fa-laptop" style="color:var(--cyan)"></i> /admin/laptop</span>
+            <span id="lap-badge" class="badge on">ONLINE</span>
+          </div>
+          <div class="node-desc">Acer Nitro V status, Tailscale mesh &amp; live Web SSH terminal.</div>
+        </a>
+
+        <a class="node-card active-node" href="/admin/radio/">
+          <div class="node-top">
+            <span><i class="fa-solid fa-radio" style="color:var(--cyan)"></i> /admin/radio</span>
+            <span class="badge on">LIVE</span>
+          </div>
+          <div class="node-desc">Change radio vibe (DHH, Lo-Fi, Melodic, Acoustic, Viral), singer, or song.</div>
+        </a>
+
+        <div class="node-card standby">
+          <div class="node-top">
+            <span><i class="fa-solid fa-mobile-screen"></i> /admin/phone</span>
+            <span class="badge soon">STANDBY</span>
+          </div>
+          <div class="node-desc">Android device link &amp; quick actions.</div>
+        </div>
+
+        <div class="node-card standby">
+          <div class="node-top">
+            <span><i class="fa-solid fa-robot"></i> /admin/roborabbit</span>
+            <span class="badge soon">STANDBY</span>
+          </div>
+          <div class="node-desc">Roborabbit AI assistant &amp; sentinel controls.</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin:16px 0;">
+        <div class="node-card active-node" style="cursor:default;">
+          <div class="node-top">
+            <span><i class="fa-solid fa-temperature-half" style="color:var(--cyan)"></i> LIVE TELEMETRY &amp; THERMAL</span>
+            <span id="wd-badge" class="badge on">WATCHDOG</span>
+          </div>
+          <div id="tel-body" class="node-desc" style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;line-height:1.55;">Loading telemetry...</div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <button class="badge on therm-btn" data-prof="power-saver" type="button" style="cursor:pointer;border:1px solid var(--cyan);background:transparent;">Eco</button>
+            <button class="badge on therm-btn" data-prof="balanced" type="button" style="cursor:pointer;border:1px solid var(--cyan);background:transparent;">Balanced</button>
+            <button class="badge on therm-btn" data-prof="performance" type="button" style="cursor:pointer;border:1px solid var(--cyan);background:transparent;">Turbo</button>
+          </div>
+        </div>
+
+        <div class="node-card active-node" style="cursor:default;">
+          <div class="node-top">
+            <span><i class="fa-solid fa-gears" style="color:var(--cyan)"></i> SERVICES &amp; TUNNEL</span>
+            <button id="svc-refresh-btn" class="badge on" type="button" style="cursor:pointer;border:1px solid var(--cyan);background:transparent;">REFRESH</button>
+          </div>
+          <div id="svc-body" class="node-desc" style="display:flex;flex-direction:column;gap:6px;font-family:'JetBrains Mono',monospace;font-size:0.74rem;">Loading services...</div>
+        </div>
+
+        <div class="node-card active-node" style="cursor:default;">
+          <div class="node-top">
+            <span><i class="fa-solid fa-paper-plane" style="color:var(--cyan)"></i> QUICK DROP (CLIPBOARD / FILE)</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <input id="qd-text" type="text" placeholder="Drop note / link..." style="flex:1;background:#05080f;color:#f1f5f9;border:1px solid rgba(255,255,255,0.14);border-radius:6px;padding:6px 8px;font-size:0.76rem;" />
+            <button id="qd-send-btn" class="badge on" type="button" style="cursor:pointer;border:none;">SEND</button>
+          </div>
+          <input id="qd-file" type="file" style="margin-top:6px;font-size:0.72rem;color:#94a3b8;" />
+          <div id="qd-list" class="node-desc" style="margin-top:8px;max-height:110px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:0.72rem;"></div>
+        </div>
+
+        <div class="node-card active-node" style="cursor:default;">
+          <div class="node-top">
+            <span><i class="fa-solid fa-camera" style="color:var(--cyan)"></i> REMOTE SCREENSHOT</span>
+            <button id="scr-btn" class="badge on" type="button" style="cursor:pointer;border:none;">CAPTURE</button>
+          </div>
+          <img id="scr-img" alt="" style="width:100%;border-radius:6px;margin-top:8px;display:none;border:1px solid rgba(0,245,212,0.25);" />
+        </div>
+
+        <div class="node-card active-node" style="cursor:default;">
+          <div class="node-top">
+            <span><i class="fa-solid fa-microchip" style="color:var(--cyan)"></i> PROCESSES &amp; PORTS</span>
+            <button id="proc-btn" class="badge on" type="button" style="cursor:pointer;border:1px solid var(--cyan);background:transparent;">SCAN</button>
+          </div>
+          <div id="proc-body" class="node-desc" style="max-height:130px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:0.7rem;">Loading...</div>
+        </div>
+
+        <div class="node-card active-node" style="cursor:default;">
+          <div class="node-top">
+            <span><i class="fa-solid fa-clock" style="color:var(--cyan)"></i> AUTO-WAKE &amp; BACKUP</span>
+            <button id="bak-btn" class="badge on" type="button" style="cursor:pointer;border:none;">BACKUP NOW</button>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:6px;align-items:center;font-size:0.74rem;">
+            <label>Wake:</label><input id="wake-in" type="time" value="08:00" style="background:#05080f;color:#f1f5f9;border:1px solid rgba(255,255,255,0.14);border-radius:6px;padding:3px 6px;" />
+            <button id="sched-save-btn" class="badge on" type="button" style="cursor:pointer;border:none;">ENABLE</button>
+          </div>
+          <div id="bak-status" class="node-desc" style="margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:0.7rem;">Nightly backup @ 03:00</div>
+        </div>
+
+        <div class="node-card active-node" style="cursor:default;">
+          <div class="node-top">
+            <span><i class="fa-solid fa-bell" style="color:var(--cyan)"></i> ALERTS &amp; GUESTBOOK</span>
+          </div>
+          <div id="alerts-body" class="node-desc" style="max-height:120px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:0.7rem;">No alerts.</div>
+        </div>
+
+        <div class="node-card active-node" style="cursor:default;grid-column:1/-1;">
+          <div class="node-top">
+            <span><i class="fa-solid fa-globe" style="color:#fcd34d"></i> BROWSER ACTIVITY LOGS (IP · QUERY · URL · STATUS)</span>
+            <div style="display:flex;gap:6px;">
+              <button id="blog-ref-btn" class="badge on" type="button" style="cursor:pointer;border:none;">REFRESH</button>
+              <button id="blog-clr-btn" class="badge off" type="button" style="cursor:pointer;border:none;">CLEAR</button>
+            </div>
+          </div>
+          <div id="blog-body" class="node-desc" style="max-height:190px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:0.7rem;line-height:1.45;">Loading browser logs...</div>
+        </div>
+
+        <div class="node-card active-node" style="cursor:default;grid-column:1/-1;">
+          <div class="node-top">
+            <span><i class="fa-solid fa-earth-asia" style="color:var(--cyan)"></i> VISITOR &amp; GEO ANALYTICS</span>
+            <button id="vis-ref-btn" class="badge on" type="button" style="cursor:pointer;border:none;">REFRESH</button>
+          </div>
+          <div id="vis-body" class="node-desc" style="max-height:160px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:0.7rem;line-height:1.45;">Loading visitors...</div>
+        </div>
+
+        <div class="node-card active-node" style="cursor:default;grid-column:1/-1;">
+          <div class="node-top">
+            <span><i class="fa-solid fa-bell-concierge" style="color:#fcd34d"></i> LOGIN ALERT WEBHOOK &amp; 24/7 KEEP-ALIVE</span>
+            <a class="badge on" href="https://uptimerobot.com/" target="_blank" rel="noopener" style="text-decoration:none;">UPTIMEROBOT ↗</a>
+          </div>
+          <div class="node-desc" style="font-size:0.74rem;margin-bottom:6px;">Monitor URL: <code style="color:var(--cyan);">https://scempyy-cloud-backend.onrender.com/api/health</code></div>
+          <div style="display:flex;gap:6px;">
+            <input id="wh-in" type="url" placeholder="Discord/Slack https://... webhook URL" style="flex:1;background:#05080f;color:#f1f5f9;border:1px solid rgba(255,255,255,0.14);border-radius:6px;padding:6px 8px;font-size:0.74rem;" />
+            <button id="wh-save-btn" class="badge on" type="button" style="cursor:pointer;border:none;">SAVE &amp; TEST</button>
+          </div>
+          <div id="wh-msg" class="node-desc" style="margin-top:4px;font-size:0.7rem;color:var(--cyan);"></div>
+        </div>
+      </div>
+
+      <button class="btn btn-danger" id="logout-btn" type="button">
+        <i class="fa-solid fa-right-from-bracket"></i> LOCK &amp; LOGOUT
+      </button>
+    </section>
+  </main>
+
+  <script>
+    if (location.protocol === 'http:' && location.hostname.endsWith('scempyy.me')) {
+      location.replace('https://' + location.host + location.pathname + location.search);
+    }
+    let API_BASE = 'https://scempyy-cloud-backend.onrender.com';
+    const resolveAdminApiBase = async () => API_BASE;
+    const TOKEN_KEY = 'scempyy_admin_tok';
+    let sessionToken = sessionStorage.getItem(TOKEN_KEY) || null;
+    let cooldownTimer = null;
+
+    const mainShell = document.getElementById('main-shell');
+    const loginView = document.getElementById('login-view');
+    const hubView = document.getElementById('hub-view');
+    const loginForm = document.getElementById('login-form');
+    const loginBtn = document.getElementById('login-btn');
+    const loginAlert = document.getElementById('login-alert');
+    const srvBadge = document.getElementById('srv-badge');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    function showAlert(msg) {
+      loginAlert.textContent = msg;
+      loginAlert.className = 'alert err';
+    }
+
+    function startCooldown(seconds) {
+      if (cooldownTimer) clearInterval(cooldownTimer);
+      let left = seconds;
+      loginBtn.disabled = true;
+      const tick = () => {
+        if (left <= 0) {
+          clearInterval(cooldownTimer);
+          loginBtn.disabled = false;
+          loginBtn.innerHTML = '<i class="fa-solid fa-lock"></i> AUTHENTICATE';
+          return;
+        }
+        loginBtn.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> COOLDOWN (${left}s)`;
+        left -= 1;
+      };
+      tick();
+      cooldownTimer = setInterval(tick, 1000);
+    }
+
+    async function loadHubStatus() {
+      if (!sessionToken) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/status`, {
+          headers: { Authorization: `Bearer ${sessionToken}` },
+        });
+        if (res.status === 401) {
+          doLogout(false);
+          showAlert('Session expired. Please authenticate again.');
+          return;
+        }
+        const data = await res.json();
+        const online = Boolean(data.server_online);
+        srvBadge.textContent = online ? 'ONLINE' : 'OFFLINE';
+        srvBadge.className = 'badge ' + (online ? 'on' : 'off');
+      } catch (e) {}
+    }
+
+    async function loadTelemetry() {
+      if (!sessionToken) return;
+      try {
+        const r = await fetch(`${API_BASE}/api/telemetry`, { headers: { Authorization: `Bearer ${sessionToken}` } });
+        if (!r.ok) return;
+        const t = await r.json();
+        const tempsStr = (t.temps || []).slice(0, 3).map((x) => `${x.zone}: ${x.temp_c}°C`).join(' • ') || 'N/A';
+        const batStr = t.battery_pct !== null ? `${t.battery_pct}% (${t.battery_status})` : 'AC';
+        document.getElementById('tel-body').innerHTML = `CPU: <b>${t.cpu_pct}%</b> | RAM: <b>${t.mem_used_mb}/${t.mem_total_mb}MB</b><br>Disk: <b>${t.disk_used_gb}/${t.disk_total_gb}GB</b> | Bat: <b>${batStr}</b><br>${tempsStr}`;
+        document.getElementById('wd-badge').textContent = `WD ${t.watchdog?.checks || 0}/${t.watchdog?.restarts || 0}`;
+      } catch (_) {}
+    }
+
+    async function loadServices() {
+      if (!sessionToken) return;
+      try {
+        const r = await fetch(`${API_BASE}/api/services`, { headers: { Authorization: `Bearer ${sessionToken}` } });
+        if (!r.ok) return;
+        const d = await r.json();
+        const el = document.getElementById('svc-body');
+        el.innerHTML = '';
+        (d.services || []).forEach((s) => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;';
+          row.innerHTML = `<span>${s.unit.replace('.service', '')}: <b style="color:${s.status === 'active' ? '#00f5d4' : '#f43f5e'}">${s.status}</b></span>` +
+            (s.user ? `<button class="badge on" type="button" style="cursor:pointer;border:none;">Restart</button>` : '');
+          const btn = row.querySelector('button');
+          if (btn) {
+            btn.addEventListener('click', async () => {
+              await fetch(`${API_BASE}/api/services/restart`, {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${sessionToken}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ unit: s.unit }),
+              });
+              setTimeout(loadServices, 1800);
+            });
+          }
+          el.appendChild(row);
+        });
+      } catch (_) {}
+    }
+
+    async function loadQuickDrop() {
+      if (!sessionToken) return;
+      try {
+        const r = await fetch(`${API_BASE}/api/quickdrop`, { headers: { Authorization: `Bearer ${sessionToken}` } });
+        if (!r.ok) return;
+        const d = await r.json();
+        const notesHtml = (d.notes || []).slice(0, 6).map((n) => `<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.06);">📝 ${n.text}</div>`).join('');
+        const filesHtml = (d.files || []).slice(0, 6).map((f) => `<div style="padding:3px 0;"><a href="${API_BASE}/api/quickdrop?file=${encodeURIComponent(f.name)}" target="_blank" style="color:var(--cyan);">📎 ${f.name} (${Math.round(f.size / 1024)}KB)</a></div>`).join('');
+        document.getElementById('qd-list').innerHTML = notesHtml + filesHtml || '<span style="color:#94a3b8;">No drops yet.</span>';
+      } catch (_) {}
+    }
+
+    document.querySelectorAll('.therm-btn').forEach((b) => {
+      b.addEventListener('click', async () => {
+        if (!sessionToken) return;
+        await fetch(`${API_BASE}/api/thermal/guard`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${sessionToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ profile: b.dataset.prof }),
+        });
+        loadTelemetry();
+      });
+    });
+    document.getElementById('svc-refresh-btn').addEventListener('click', loadServices);
+    document.getElementById('qd-send-btn').addEventListener('click', async () => {
+      const txt = document.getElementById('qd-text').value.trim();
+      if (!txt || !sessionToken) return;
+      await fetch(`${API_BASE}/api/quickdrop`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${sessionToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: txt, from: 'admin-hub' }),
+      });
+      document.getElementById('qd-text').value = '';
+      loadQuickDrop();
+    });
+    document.getElementById('qd-file').addEventListener('change', (ev) => {
+      const f = ev.target.files?.[0];
+      if (!f || !sessionToken) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        await fetch(`${API_BASE}/api/quickdrop`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${sessionToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: f.name, data_b64: reader.result }),
+        });
+        loadQuickDrop();
+      };
+      reader.readAsDataURL(f);
+    });
+
+    async function loadProcesses() {
+      if (!sessionToken) return;
+      try {
+        const r = await fetch(`${API_BASE}/api/processes`, { headers: { Authorization: `Bearer ${sessionToken}` } });
+        if (!r.ok) return;
+        const d = await r.json();
+        const el = document.getElementById('proc-body');
+        el.innerHTML = '';
+        if (!(d.processes || []).length) {
+          el.textContent = 'Running in 24/7 Cloud Mode (check Server Control for live node).';
+          return;
+        }
+        (d.processes || []).slice(0, 8).forEach((p) => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:2px 0;';
+          row.innerHTML = `<span>${p.name} (${p.cpu}%)</span><button class="badge off" type="button" style="cursor:pointer;border:none;">Kill</button>`;
+          row.querySelector('button').addEventListener('click', async () => {
+            await fetch(`${API_BASE}/api/processes/kill`, {
+              method: 'POST', headers: { Authorization: `Bearer ${sessionToken}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ pid: p.pid }),
+            });
+            loadProcesses();
+          });
+          el.appendChild(row);
+        });
+      } catch (_) {}
+    }
+
+    async function loadBrowserLogs() {
+      if (!sessionToken) return;
+      try {
+        const r = await fetch(`${API_BASE}/api/browser/logs`, { headers: { Authorization: `Bearer ${sessionToken}` } });
+        if (!r.ok) return;
+        const d = await r.json();
+        const rows = (d.logs || []).slice(0, 40).map((l) => {
+          const t = (l.ts || '').replace('T', ' ').replace('Z', '');
+          const act = (l.action || 'nav').toUpperCase();
+          const q = (l.query || l.url || '').replace(/</g, '&lt;');
+          const st = (l.status || '').replace(/</g, '&lt;');
+          const ua = (l.ua || '').slice(0, 45).replace(/</g, '&lt;');
+          return `<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.05);">[${t}] <b style="color:#00f5d4;">${l.ip}</b> · <b style="color:#fcd34d;">${act}</b>: ${q} <span style="color:#94a3b8;">(${st} · ${ua})</span></div>`;
+        }).join('');
+        document.getElementById('blog-body').innerHTML = rows || 'No browser activity logged yet.';
+      } catch (_) {}
+    }
+
+    async function loadVisitorAnalytics() {
+      if (!sessionToken) return;
+      try {
+        const r = await fetch(`${API_BASE}/api/analytics`, { headers: { Authorization: `Bearer ${sessionToken}` } });
+        if (!r.ok) return;
+        const d = await r.json();
+        const rows = (d.visitors || []).slice(0, 30).map((v) => {
+          const t = (v.ts || '').replace('T', ' ').replace('Z', '');
+          return `<div style="padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.05);">[${t}] <b style="color:var(--cyan);">${v.ip}</b> (${v.country || 'UNK'}) → <b>${v.path}</b></div>`;
+        }).join('');
+        document.getElementById('vis-body').innerHTML = rows || 'No visitor hits logged yet.';
+      } catch (_) {}
+    }
+
+    async function loadAlertsAndGuestbook() {
+      if (!sessionToken) return;
+      loadBrowserLogs();
+      loadVisitorAnalytics();
+      try {
+        const [ar, gr] = await Promise.all([
+          fetch(`${API_BASE}/api/alerts`, { headers: { Authorization: `Bearer ${sessionToken}` } }),
+          fetch(`${API_BASE}/api/guestbook`),
+        ]);
+        const ad = ar.ok ? await ar.json() : { alerts: [] };
+        const gd = gr.ok ? await gr.json() : { notes: [] };
+        const aHtml = (ad.alerts || []).slice(0, 4).map((a) => `<div style="color:#f43f5e;">⚠ ${a.msg}</div>`).join('');
+        const box = document.getElementById('alerts-body');
+        box.innerHTML = aHtml;
+        (gd.notes || []).slice(0, 6).forEach((n, idx) => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;';
+          row.innerHTML = `<span>💬 <b>${n.name}:</b> ${n.message}</span><button type="button" style="background:none;border:none;color:#f43f5e;cursor:pointer;font-weight:700;">✕</button>`;
+          row.querySelector('button').onclick = async () => {
+            await fetch(`${API_BASE}/api/guestbook/delete`, { method: 'POST', headers: { Authorization: `Bearer ${sessionToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ index: idx }) });
+            loadAlertsAndGuestbook();
+          };
+          box.appendChild(row);
+        });
+        if (!aHtml && !(gd.notes || []).length) box.textContent = 'No alerts or notes.';
+      } catch (_) {}
+    }
+
+    document.getElementById('vis-ref-btn').addEventListener('click', loadVisitorAnalytics);
+    document.getElementById('wh-save-btn').addEventListener('click', async () => {
+      if (!sessionToken) return;
+      const url = document.getElementById('wh-in').value.trim();
+      const r = await fetch(`${API_BASE}/api/alerts/webhook`, { method: 'POST', headers: { Authorization: `Bearer ${sessionToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+      document.getElementById('wh-msg').textContent = r.ok ? 'Webhook saved & test alert sent!' : 'Invalid webhook URL (must be https://)';
+    });
+    document.getElementById('blog-ref-btn').addEventListener('click', loadBrowserLogs);
+    document.getElementById('blog-clr-btn').addEventListener('click', async () => {
+      if (!sessionToken) return;
+      await fetch(`${API_BASE}/api/browser/logs/clear`, { method: 'POST', headers: { Authorization: `Bearer ${sessionToken}` } });
+      loadBrowserLogs();
+    });
+
+    document.getElementById('scr-btn').addEventListener('click', async () => {
+      if (!sessionToken) return;
+      const r = await fetch(`${API_BASE}/api/screenshot`, { headers: { Authorization: `Bearer ${sessionToken}` } });
+      if (!r.ok) return;
+      const blob = await r.blob();
+      const img = document.getElementById('scr-img');
+      img.src = URL.createObjectURL(blob);
+      img.style.display = 'block';
+    });
+    document.getElementById('proc-btn').addEventListener('click', loadProcesses);
+    document.getElementById('bak-btn').addEventListener('click', async () => {
+      if (!sessionToken) return;
+      const r = await fetch(`${API_BASE}/api/backup`, { method: 'POST', headers: { Authorization: `Bearer ${sessionToken}` } });
+      if (r.ok) document.getElementById('bak-status').textContent = 'Backup saved just now!';
+    });
+    document.getElementById('sched-save-btn').addEventListener('click', async () => {
+      if (!sessionToken) return;
+      const wt = document.getElementById('wake-in').value || '08:00';
+      await fetch(`${API_BASE}/api/power/schedule`, {
+        method: 'POST', headers: { Authorization: `Bearer ${sessionToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ wake_time: wt, enabled: true }),
+      });
+      document.getElementById('bak-status').textContent = `Auto-Wake enabled @ ${wt}`;
+    });
+
+    function enterHub() {
+      mainShell.classList.remove('login-mode');
+      loginView.classList.add('hidden');
+      hubView.classList.remove('hidden');
+      loadHubStatus();
+      loadTelemetry();
+      loadServices();
+      loadQuickDrop();
+      loadProcesses();
+      loadAlertsAndGuestbook();
+      setInterval(loadTelemetry, 10000);
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginAlert.className = 'alert';
+      loginBtn.disabled = true;
+      loginBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> AUTHENTICATING...';
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      try {
+        API_BASE = await resolveAdminApiBase();
+        const res = await fetch(`${API_BASE}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+        if (res.status === 429) {
+          showAlert(data.error || 'Cooldown active.');
+          startCooldown(data.retry_after || 30);
+          return;
+        }
+        if (!res.ok || !data.token) {
+          loginBtn.disabled = false;
+          loginBtn.innerHTML = '<i class="fa-solid fa-lock"></i> AUTHENTICATE';
+          showAlert(data.error || 'Authentication failed.');
+          return;
+        }
+        sessionToken = data.token;
+        sessionStorage.setItem(TOKEN_KEY, sessionToken);
+        loginForm.reset();
+        loginBtn.innerHTML = '<i class="fa-solid fa-lock"></i> AUTHENTICATE';
+        enterHub();
+      } catch (err) {
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = '<i class="fa-solid fa-lock"></i> AUTHENTICATE';
+        showAlert('Auth backend unreachable (waking cloud server, retry in 10s).');
+      }
+    });
+
+    async function doLogout(notify = true) {
+      const tok = sessionToken;
+      sessionToken = null;
+      sessionStorage.removeItem(TOKEN_KEY);
+      hubView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      mainShell.classList.add('login-mode');
+      loginBtn.disabled = false;
+      if (notify && tok) {
+        fetch(`${API_BASE}/api/logout`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${tok}` },
+        }).catch(() => {});
+      }
+    }
+
+    logoutBtn.addEventListener('click', () => doLogout(true));
+
+    if (sessionToken) {
+      enterHub();
+    }
+  </script>
+  <script src="/assets/build-badge.js" defer></script>
+</body>
+</html>

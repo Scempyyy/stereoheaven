@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0e">
+  <title>STEREOHEAVEN</title>
+  <meta name="description" content="STEREOHEAVEN — A little heaven in every sound. 320kbps cloud music, synced lyrics, Studio FX &amp; Party Aux DJ.">
+  <meta property="og:title" content="STEREOHEAVEN">
+  <meta property="og:description" content="A little heaven in every sound.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://scempyy.me/music/icon-512.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="STEREOHEAVEN">
+  <meta name="twitter:description" content="A little heaven in every sound.">
+  <meta name="twitter:image" content="https://scempyy.me/music/icon-512.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="favicon.png?v=2">
+  <link rel="apple-touch-icon" href="icon-512.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    html,body{margin:0;min-height:100%;background:#0b0b0e;color:#f4f2f7;font-family:'DM Sans',sans-serif}body{min-width:320px}button,input{font:inherit}.music-app{min-height:100vh}.music-app .main-area{min-height:100vh}.music-app button:focus-visible,.music-app a:focus-visible,.music-app input:focus-visible{outline:2px solid #91eaf3;outline-offset:3px}.music-app .page-view[hidden]{display:none}.music-app .view-title{margin-bottom:27px}.music-app .view-title h1{font:800 36px Manrope,sans-serif;letter-spacing:-.05em;margin:10px 0}.music-app .view-title p{color:#96919c;font-size:12px}.music-app .track-row{cursor:default}.music-app .cover-title{z-index:1}.music-app .cover-play{z-index:2}.music-app .track-header{display:grid}.music-app .section-block h2{font-family:Manrope,sans-serif}.music-app .mobile-nav a{text-decoration:none}.music-app .mobile-nav a.active{color:#d1baff}.music-app .player-track{cursor:pointer}.music-app .filter-chip.is-selected{background:#c0a4ff;color:#19141e;border-color:#c0a4ff}.music-app .setup-body .vibe-grid button{cursor:pointer}.music-app .library-actions{display:flex;gap:9px}.music-app .station-grid{margin-top:20px}.music-app .party-screen{padding-top:2px}.music-app .dj-console{margin-top:25px}.music-app .playlist-hero .cover-title{font-size:25px}.music-app .quick-note{font-size:10px;color:#928b9c;margin-top:12px}.music-app .account-link{cursor:pointer}
+    .studio-ctrl-grid{display:grid;gap:14px;margin-top:14px}.studio-ctrl{background:#18181e;border:1px solid #26252e;border-radius:8px;padding:12px}.studio-ctrl label{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:#e5e1ed;margin-bottom:8px}.studio-ctrl label span{color:#c1aaff}.studio-ctrl input[type=range]{width:100%;accent-color:#c1aaff}.auth-input{width:100%;background:#18181e;border:1px solid #2b2a34;border-radius:6px;padding:10px 12px;color:#f4f2f7;font-size:13px;outline:none}.auth-input:focus{border-color:#c1aaff}.pw-wrap{position:relative;display:flex;align-items:center}.pw-wrap .auth-input{padding-right:42px}.pw-eye{position:absolute;right:8px;background:none;border:0;color:#9b95a6;cursor:pointer;font-size:13px;padding:4px 6px}.auth-tabs{display:flex;gap:8px;margin:12px 0 6px}.auth-tabs button{flex:1;padding:9px;border-radius:6px;border:1px solid #2b2a34;background:#16161c;color:#9b95a6;font-size:12px;font-weight:700;cursor:pointer}.auth-tabs button.selected{background:#c1aaff;color:#17111d;border-color:#c1aaff}.strength-bar{height:4px;border-radius:4px;background:#25242d;overflow:hidden;margin-top:4px}.strength-bar i{display:block;height:100%;transition:width .2s,background .2s}
+    #spicetify-bg{position:fixed;inset:-40px;background-size:cover;background-position:center;filter:blur(90px) saturate(1.2);opacity:0.16;pointer-events:none;z-index:0;transition:background-image .8s ease}
+    #queue-dropzone{position:fixed;top:76px;right:24px;z-index:90;padding:14px 20px;border-radius:10px;background:#16151d;border:2px dashed #c1aaff;color:#c1aaff;font-size:12px;font-weight:700;display:none;align-items:center;gap:8px;box-shadow:0 12px 32px #0009}
+    #queue-dropzone.visible{display:flex}#queue-dropzone.over{background:rgba(193,170,255,0.2)}
+    .mob-mini-prog{position:absolute;left:10px;right:10px;bottom:0;height:2.5px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;pointer-events:none}.mob-mini-prog i{display:block;height:100%;background:#c1aaff;transition:width .25s linear}
+    html,body,.music-app{max-width:100%;overflow-x:hidden}
+    .music-app .track-row{position:relative;grid-template-columns:36px 28px minmax(140px,1fr) minmax(70px,.6fr) 40px 52px auto;gap:8px;padding-inline:6px;border-radius:8px;touch-action:pan-y;transition:transform .18s ease,background .15s ease}
+    .music-app .track-row.swiping{transition:none}
+    .music-app .track-row.is-playing{background:rgba(193,170,255,.1);color:#fff}
+    .music-app .track-row.is-playing .track-number,.music-app .track-row.is-playing .track-main strong{color:#c1aaff}
+    .music-app .track-actions{display:flex;align-items:center;gap:2px;justify-content:flex-end}
+    .music-app .track-actions .icon-button{width:32px;height:32px;min-width:32px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:#9b95a6}
+    .music-app .track-actions .icon-button:hover{background:rgba(193,170,255,.16);color:#f4f2f7}
+    .music-app .track-actions .desktop-hover-act{opacity:.72;transition:opacity .15s}
+    .music-app .track-row:hover .track-actions .desktop-hover-act,.music-app .track-row:focus-within .track-actions .desktop-hover-act{opacity:1}
+    .music-app .swipe-queue-badge{position:absolute;left:8px;top:50%;transform:translateY(-50%);background:#c1aaff;color:#16111d;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;pointer-events:none;opacity:0;z-index:0}
+    .music-app .track-main{position:relative;z-index:1}
+    .music-app .sheet{max-height:90dvh;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+    .party-row-inputs{display:flex;gap:8px;margin:10px 0}
+    @media(max-width:760px){
+      .music-app .content{padding-bottom:calc(148px + env(safe-area-inset-bottom))}
+      .music-app .track-row{grid-template-columns:24px minmax(0,1fr) auto auto;gap:6px;padding-inline:2px;min-height:60px}
+      .music-app .track-album,.music-app .track-time,.music-app .desktop-only-act{display:none}
+      .music-app .track-actions .icon-button{width:36px;height:36px;min-width:36px}
+      .music-app .mobile-nav{padding-bottom:env(safe-area-inset-bottom)}
+      .music-app .player{bottom:calc(66px + env(safe-area-inset-bottom))}
+      .music-app .player-track{min-width:0}
+      .music-app .player-track strong,.music-app .player-track small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48vw}
+    }
+    @media(max-width:430px){
+      .party-row-inputs{flex-direction:column}
+      .music-app .hero{min-height:220px}
+      .music-app .view-title h1{font-size:26px}
+    }
+    @media(max-width:340px){
+      .music-app .mobile-topbar{padding-inline:10px;height:52px}
+      .music-app .content{padding:16px 10px calc(144px + env(safe-area-inset-bottom))}
+      .music-app .hero{height:208px}
+      .music-app .hero-content{padding:18px 12px}
+      .music-app .hero h2{font-size:26px}
+      .music-app .mix-grid{grid-template-columns:repeat(5,118px);margin-right:-10px;padding-right:10px}
+      .music-app .recent-grid{grid-template-columns:repeat(4,104px);margin-right:-10px;padding-right:10px}
+      .music-app .player{left:5px;right:5px;padding:4px 6px}
+      .music-app .mobile-nav a{min-width:48px;font-size:8px}
+      .music-app .sheet{padding-inline:14px}
+    }
+  </style>
+</head>
+<body>
+  <div class="music-app" id="music-app" aria-live="off"></div>
+  <script src="app.js?v=4" defer></script>
+</body>
+</html>

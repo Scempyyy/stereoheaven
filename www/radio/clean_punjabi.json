@@ -1,0 +1,4045 @@
+[
+  {
+    "id": "pdj01",
+    "title": "Lover",
+    "artist": "Diljit Dosanjh",
+    "vibes": [
+      "punjabi-dj",
+      "viral"
+    ],
+    "yt": "3K66ntQkJko",
+    "duration": 190,
+    "hookStart": 40,
+    "hookEnd": 108
+  },
+  {
+    "id": "pdj02",
+    "title": "Born to Shine",
+    "artist": "Diljit Dosanjh",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "dCmp56tSSmA",
+    "duration": 218,
+    "hookStart": 16,
+    "hookEnd": 85
+  },
+  {
+    "id": "pdj03",
+    "title": "GOAT",
+    "artist": "Diljit Dosanjh",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "cl0a3i2wFcc",
+    "duration": 223,
+    "hookStart": 14,
+    "hookEnd": 83
+  },
+  {
+    "id": "pdj04",
+    "title": "Hass Hass",
+    "artist": "Diljit Dosanjh, Sia",
+    "vibes": [
+      "punjabi-dj",
+      "viral"
+    ],
+    "yt": "jADTdg-o8i0",
+    "duration": 153,
+    "hookStart": 119,
+    "hookEnd": 157
+  },
+  {
+    "id": "pdj05",
+    "title": "Kinni Kinni",
+    "artist": "Diljit Dosanjh",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "ejYe2GwBEJ0",
+    "duration": 213,
+    "hookStart": 33,
+    "hookEnd": 98
+  },
+  {
+    "id": "pdj06",
+    "title": "Naina",
+    "artist": "Diljit Dosanjh, Badshah",
+    "vibes": [
+      "punjabi-dj",
+      "viral"
+    ],
+    "yt": "H6YmdpN--1M",
+    "duration": 185,
+    "hookStart": 22,
+    "hookEnd": 60
+  },
+  {
+    "id": "pdj07",
+    "title": "5 Taara",
+    "artist": "Diljit Dosanjh",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "HMIb05Gocqo",
+    "duration": 185,
+    "hookStart": 12,
+    "hookEnd": 80
+  },
+  {
+    "id": "pdj08",
+    "title": "Patiala Peg",
+    "artist": "Diljit Dosanjh",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "VL2mdsJ1TrI",
+    "duration": 196,
+    "hookStart": 90,
+    "hookEnd": 159
+  },
+  {
+    "id": "pdj09",
+    "title": "Laembadgini",
+    "artist": "Diljit Dosanjh",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "_oMWP-ukR2U",
+    "duration": 183,
+    "hookStart": 16,
+    "hookEnd": 84
+  },
+  {
+    "id": "pdj10",
+    "title": "Softly",
+    "artist": "Karan Aujla, Ikky",
+    "vibes": [
+      "punjabi-dj",
+      "viral"
+    ],
+    "yt": "-Chif1XK2e8",
+    "duration": 154,
+    "hookStart": 12,
+    "hookEnd": 62
+  },
+  {
+    "id": "pdj11",
+    "title": "Admirin' You",
+    "artist": "Karan Aujla, Ikky",
+    "vibes": [
+      "punjabi-dj",
+      "viral"
+    ],
+    "yt": "k85UB5b6pJU",
+    "duration": 211,
+    "hookStart": 148,
+    "hookEnd": 186
+  },
+  {
+    "id": "pdj12",
+    "title": "Tauba Tauba",
+    "artist": "Karan Aujla",
+    "vibes": [
+      "punjabi-dj",
+      "viral"
+    ],
+    "yt": "LK7-_dgAVQE",
+    "duration": 222,
+    "hookStart": 12,
+    "hookEnd": 80
+  },
+  {
+    "id": "pdj13",
+    "title": "Wavy",
+    "artist": "Karan Aujla",
+    "vibes": [
+      "punjabi-dj",
+      "viral"
+    ],
+    "yt": "E1qAwMyNPAs",
+    "duration": 161,
+    "hookStart": 76,
+    "hookEnd": 135
+  },
+  {
+    "id": "pdj14",
+    "title": "On Top",
+    "artist": "Karan Aujla, Yea Proof",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "CwWj4LSb_kU",
+    "duration": 183,
+    "hookStart": 21,
+    "hookEnd": 90
+  },
+  {
+    "id": "pdj15",
+    "title": "52 Bars",
+    "artist": "Karan Aujla, Ikky",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "KFsvbVVzkYg",
+    "duration": 214,
+    "hookStart": 41,
+    "hookEnd": 110
+  },
+  {
+    "id": "pdj16",
+    "title": "Kya Baat Ay",
+    "artist": "Harrdy Sandhu",
+    "vibes": [
+      "punjabi-dj",
+      "viral"
+    ],
+    "yt": "-uta_ywYl4k",
+    "duration": 180,
+    "hookStart": 123,
+    "hookEnd": 161
+  },
+  {
+    "id": "pdj17",
+    "title": "Bijlee Bijlee",
+    "artist": "Harrdy Sandhu",
+    "vibes": [
+      "punjabi-dj",
+      "viral"
+    ],
+    "yt": "iW899hOeLw8",
+    "duration": 172,
+    "hookStart": 12,
+    "hookEnd": 53
+  },
+  {
+    "id": "pdj18",
+    "title": "Naah",
+    "artist": "Harrdy Sandhu",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "FzRIzafbqj8",
+    "duration": 190,
+    "hookStart": 114,
+    "hookEnd": 169
+  },
+  {
+    "id": "pdj19",
+    "title": "High Rated Gabru",
+    "artist": "Guru Randhawa",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "EU6vf42qkfk",
+    "duration": 217,
+    "hookStart": 52,
+    "hookEnd": 100
+  },
+  {
+    "id": "pdj20",
+    "title": "Lahore",
+    "artist": "Guru Randhawa",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "eZ4h7T1ubvA",
+    "duration": 198,
+    "hookStart": 38,
+    "hookEnd": 107
+  },
+  {
+    "id": "pdj21",
+    "title": "Suit Suit",
+    "artist": "Guru Randhawa, Arjun",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "kk1nS-hlze4",
+    "duration": 201,
+    "hookStart": 115,
+    "hookEnd": 173
+  },
+  {
+    "id": "pdj22",
+    "title": "Lehanga",
+    "artist": "Jass Manak",
+    "vibes": [
+      "punjabi-dj",
+      "viral"
+    ],
+    "yt": "sHMv8tnCUg8",
+    "duration": 210,
+    "hookStart": 26,
+    "hookEnd": 64
+  },
+  {
+    "id": "pdj23",
+    "title": "Prada",
+    "artist": "Jass Manak",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "PjTU0DmBWiU",
+    "duration": 191,
+    "hookStart": 12,
+    "hookEnd": 81
+  },
+  {
+    "id": "pdj24",
+    "title": "Qismat",
+    "artist": "Ammy Virk",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "OrQz7sieV2E",
+    "duration": 252,
+    "hookStart": 201,
+    "hookEnd": 239
+  },
+  {
+    "id": "pdj25",
+    "title": "Yeah Baby",
+    "artist": "Garry Sandhu",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "-qRIGtz7Svo",
+    "duration": 186,
+    "hookStart": 12,
+    "hookEnd": 82
+  },
+  {
+    "id": "pdj26",
+    "title": "Coka",
+    "artist": "Sukh-E Muzical Doctorz",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "PJu81CNu6ys",
+    "duration": 142,
+    "hookStart": 34,
+    "hookEnd": 82
+  },
+  {
+    "id": "pdj27",
+    "title": "With You",
+    "artist": "AP Dhillon",
+    "vibes": [
+      "punjabi-dj",
+      "viral"
+    ],
+    "yt": "fe9udc210tM",
+    "duration": 155,
+    "hookStart": 31,
+    "hookEnd": 101
+  },
+  {
+    "id": "pdj28",
+    "title": "Summer High",
+    "artist": "AP Dhillon",
+    "vibes": [
+      "punjabi-dj"
+    ],
+    "yt": "yXuc2dKA85s",
+    "duration": 177,
+    "hookStart": 19,
+    "hookEnd": 89
+  },
+  {
+    "yt": "XO1h5G6xytU",
+    "title": "Daddy Yankee and Diljit Dosanjh - POKITO (Official Music Video)",
+    "artist": "Daddy Yankee and Diljit Dosanjh",
+    "duration": 247,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj029",
+    "hookStart": 64,
+    "hookEnd": 134
+  },
+  {
+    "yt": "g-Ij0idc_dk",
+    "title": "Diljit Dosanjh: CASE (Official Video) GHOST",
+    "artist": "Diljit Dosanjh",
+    "duration": 136,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj030",
+    "hookStart": 12,
+    "hookEnd": 68
+  },
+  {
+    "yt": "CGhGAVH2GqY",
+    "title": "Diljit Dosanjh I Sanya Malhotra I Charmer | Raj Ranjodh | Avvy Sra ( Official Video )",
+    "artist": "Diljit Dosanjh",
+    "duration": 170,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj031",
+    "hookStart": 23,
+    "hookEnd": 92
+  },
+  {
+    "yt": "WVq1siHnPxI",
+    "title": "Kufar I Official Video | Diljit Dosanjh I Manushi Chhillar | Aura I Raj Ranjodh I MixSingh",
+    "artist": "Diljit Dosanjh",
+    "duration": 159,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj032",
+    "hookStart": 102,
+    "hookEnd": 140
+  },
+  {
+    "yt": "-mgGnx1p3b8",
+    "title": "Diljit Dosanjh: Lalkaara (Video) Feat. Sultaan | GHOST | Intense, Raj Ranjodh",
+    "artist": "Diljit Dosanjh",
+    "duration": 161,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj033",
+    "hookStart": 61,
+    "hookEnd": 99
+  },
+  {
+    "yt": "hNgI9E_-v24",
+    "title": "Diljit Dosanjh: Tension (Official Music Video) Advisory",
+    "artist": "Diljit Dosanjh",
+    "duration": 198,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj034",
+    "hookStart": 34,
+    "hookEnd": 103
+  },
+  {
+    "yt": "YwtvQ23_-34",
+    "title": "Diljit Dosanjh : Dealer (Official Music Video) Virk Andaaz : Da Future",
+    "artist": "Diljit Dosanjh",
+    "duration": 181,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj035",
+    "hookStart": 57,
+    "hookEnd": 127
+  },
+  {
+    "yt": "G8PU1HjZZj4",
+    "title": "LEHNGA : DILJIT DOSANJH | NEERU BAJWA | LATEST PUNJABI SONGS 2026 | NEW PUNJABI SONGS 2026",
+    "artist": "Speed Records",
+    "duration": 168,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj036",
+    "hookStart": 12,
+    "hookEnd": 50
+  },
+  {
+    "yt": "mH_LFkWxpI0",
+    "title": "Diljit Dosanjh: LOVER (Official Music Video) Intense | Raj Ranjodh | MoonChild Era",
+    "artist": "Diljit Dosanjh",
+    "duration": 187,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj037",
+    "hookStart": 39,
+    "hookEnd": 77
+  },
+  {
+    "yt": "RQaVzbxZqXY",
+    "title": "Raat Di Gedi (Official Video) | Diljit Dosanjh | Neeru Bajwa | Jatinder Shah | Superhit Punjabi Song",
+    "artist": "Speed Records",
+    "duration": 254,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj038",
+    "hookStart": 51,
+    "hookEnd": 120
+  },
+  {
+    "yt": "iJVtxex6HIk",
+    "title": "Water I Diljit Dosanjh I Happy Valentine Day",
+    "artist": "Diljit Dosanjh",
+    "duration": 194,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj039",
+    "hookStart": 21,
+    "hookEnd": 59
+  },
+  {
+    "yt": "rnyrDk4G68g",
+    "title": "Ishq Di Baajiyaan - Lyrical Video | Soorma | Diljit Dosanjh | Taapsee Pannu | Shankar Ehsaan Loy",
+    "artist": "Sony Music India",
+    "duration": 292,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj040",
+    "hookStart": 77,
+    "hookEnd": 115
+  },
+  {
+    "yt": "Sb9SsxBPBEU",
+    "title": "Diljit Dosanjh \"Lemonade\" (Visualiser) | Drive Thru",
+    "artist": "Diljit Dosanjh",
+    "duration": 166,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj041",
+    "hookStart": 12,
+    "hookEnd": 82
+  },
+  {
+    "yt": "u-V2D7pZtYA",
+    "title": "Diljit Dosanjh Khuda Gawah Live I Diluminati Tour",
+    "artist": "Diljit Dosanjh",
+    "duration": 116,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj042",
+    "hookStart": 21,
+    "hookEnd": 90
+  },
+  {
+    "yt": "MsTW5cyWKj4",
+    "title": "5 Taara (Full Song) | Diljit Dosanjh | Jatinder Shah | Superhit Punjabi Song | Speed Records",
+    "artist": "Speed Records",
+    "duration": 224,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj043",
+    "hookStart": 42,
+    "hookEnd": 110
+  },
+  {
+    "yt": "9wTEmuv6SvU",
+    "title": "Diljit Dosanjh : Ranjha (Official Music Video) ft. SIA : David Guetta",
+    "artist": "Diljit Dosanjh and 2 more",
+    "duration": 181,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj044",
+    "hookStart": 16,
+    "hookEnd": 85
+  },
+  {
+    "yt": "C6xW8bfKu7A",
+    "title": "Raat Di Gedi - Diljit Dosanjh | Ft, Neeru Bajwa | New Punjabi Songs 2026",
+    "artist": "PB 65",
+    "duration": 254,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj045",
+    "hookStart": 51,
+    "hookEnd": 112
+  },
+  {
+    "yt": "MLYHvoVXsg4",
+    "title": "Lehnga (HD Video) | Diljit Dosanjh, Neeru Bajwa | New Punjabi Song 2026",
+    "artist": "PB 65",
+    "duration": 168,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj046",
+    "hookStart": 12,
+    "hookEnd": 81
+  },
+  {
+    "yt": "-YlmnPh-6rE",
+    "title": "For A Reason (Official Video) Karan Aujla | Tania  | Ikky | Latest Punjabi Songs 2025",
+    "artist": "Punjabi Radio",
+    "duration": 188,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj047",
+    "hookStart": 39,
+    "hookEnd": 108
+  },
+  {
+    "yt": "Pd1yGW_g2T8",
+    "title": "Ashke (Music Video) Karan Aujla  | Mxrci  | Aujla Szn 1",
+    "artist": "Punjabi Radio",
+    "duration": 218,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj048",
+    "hookStart": 23,
+    "hookEnd": 92
+  },
+  {
+    "yt": "5GCfYLguTIs",
+    "title": "BOYFRIEND(MUSIC VIDEO) KARAN AUJLA| SUNANDA | IKKY | Latest Punjabi Songs 2025",
+    "artist": "Punjabi Radio",
+    "duration": 161,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj049",
+    "hookStart": 83,
+    "hookEnd": 121
+  },
+  {
+    "yt": "Brtv3u22m2I",
+    "title": "Straight Up (Official Audio) Karan Aujla  | Mxrci  | Aujla Szn 1",
+    "artist": "Punjabi Radio",
+    "duration": 215,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj050",
+    "hookStart": 117,
+    "hookEnd": 174
+  },
+  {
+    "yt": "vsWxs1tuwDk",
+    "title": "Winning Speech (Music Video) Karan Aujla | Mxrci | Latest Punjabi Songs 2024",
+    "artist": "Punjabi Radio",
+    "duration": 238,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj051",
+    "hookStart": 106,
+    "hookEnd": 174
+  },
+  {
+    "yt": "3j7bhOvW6jw",
+    "title": "LOW FADE (Music Video) KARAN AUJLA",
+    "artist": "Punjabi Radio",
+    "duration": 179,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj052",
+    "hookStart": 13,
+    "hookEnd": 82
+  },
+  {
+    "yt": "XTp5jaRU3Ws",
+    "title": "WAVY (OFFICIAL VIDEO) KARAN AUJLA | LATEST PUNJABI SONGS 2024",
+    "artist": "Punjabi Radio",
+    "duration": 161,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj053",
+    "hookStart": 76,
+    "hookEnd": 121
+  },
+  {
+    "yt": "gpkYsJighUY",
+    "title": "Aujla Szn (Official Audio) Karan Aujla  | Mxrci  | Aujla Szn 1",
+    "artist": "Punjabi Radio",
+    "duration": 218,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj054",
+    "hookStart": 121,
+    "hookEnd": 191
+  },
+  {
+    "yt": "cWMxCE2HTag",
+    "title": "SOFTLY (Official Music Video) KARAN AUJLA | IKKY | LATEST PUNJABI SONGS 2023",
+    "artist": "Punjabi Radio",
+    "duration": 171,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj055",
+    "hookStart": 12,
+    "hookEnd": 51
+  },
+  {
+    "yt": "4DfVxVeqk2o",
+    "title": "52 Bars  (Official Video) Karan Aujla | Ikky | Four You EP | First Song | Latest Punjabi Songs 2023",
+    "artist": "Punjabi Radio",
+    "duration": 222,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj056",
+    "hookStart": 50,
+    "hookEnd": 120
+  },
+  {
+    "yt": "Fbv6-50S1lc",
+    "title": "MF GABHRU! (Official Video) KARAN AUJLA | IKKY | Latest Punjabi Songs 2025",
+    "artist": "Punjabi Radio",
+    "duration": 211,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj057",
+    "hookStart": 55,
+    "hookEnd": 124
+  },
+  {
+    "yt": "K9R7KcaettM",
+    "title": "I REALLY DO (MUSIC VIDEO) KARAN AUJLA| IKKY | Aveera | Latest Punjabi Songs 2025",
+    "artist": "Punjabi Radio",
+    "duration": 194,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj058",
+    "hookStart": 40,
+    "hookEnd": 109
+  },
+  {
+    "yt": "V23eW2KEIuU",
+    "title": "DAYTONA (MUSIC VIDEO) KARAN AUJLA| IKKY |  Latest Punjabi Songs 2025",
+    "artist": "Punjabi Radio",
+    "duration": 199,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj059",
+    "hookStart": 121,
+    "hookEnd": 161
+  },
+  {
+    "yt": "P9acqIy76Uw",
+    "title": "REAL BADMAN (Official Video) Karan Aujla",
+    "artist": "Punjabi Radio",
+    "duration": 199,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj060",
+    "hookStart": 106,
+    "hookEnd": 176
+  },
+  {
+    "yt": "uChhQpHMmXE",
+    "title": "Aaye Haaye (Official Video) | Karan Aujla, Nora Fatehi, Neha Kakkar, Jay Trak | Bhushan Kumar",
+    "artist": "Punjabi Radio",
+    "duration": 199,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj061",
+    "hookStart": 123,
+    "hookEnd": 175
+  },
+  {
+    "yt": "jVVwYXV22zg",
+    "title": "At Peace (Official Video) Karan Aujla | Latest Punjabi Songs 2025",
+    "artist": "Punjabi Radio",
+    "duration": 172,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj062",
+    "hookStart": 92,
+    "hookEnd": 149
+  },
+  {
+    "yt": "_eoYsV5RwyA",
+    "title": "Karan Aujla | Ikky - HIM. (Official Audio)",
+    "artist": "Punjabi Radio",
+    "duration": 192,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj063",
+    "hookStart": 86,
+    "hookEnd": 156
+  },
+  {
+    "yt": "x9RC77Oc-0Q",
+    "title": "5-7 (Music Video) Karan Aujla | Mxrci | Alankriitaa Sahai | Rehaan Records | Punjabi Songs 2026",
+    "artist": "Punjabi Radio",
+    "duration": 194,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj064",
+    "hookStart": 62,
+    "hookEnd": 131
+  },
+  {
+    "yt": "avMKnkhr_-8",
+    "title": "Aaye Haaye - 8K Video | Karan Aujla, Nora Fatehi, Neha Kakkar, Jay Trak | Bhushan Kumar",
+    "artist": "Punjabi Radio",
+    "duration": 199,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj065",
+    "hookStart": 127,
+    "hookEnd": 165
+  },
+  {
+    "yt": "o9PY6NsB3_E",
+    "title": "Chitta Kurta (Full video) Karan Aujla feat. Gurlez Akhtar | Deep jandu | Punjabi Songs 2019",
+    "artist": "Punjabi Radio",
+    "duration": 245,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj066",
+    "hookStart": 95,
+    "hookEnd": 165
+  },
+  {
+    "yt": "mZQH8CPQ-wo",
+    "title": "With You - AP Dhillon (Official Music Video)",
+    "artist": "APDHILLON",
+    "duration": 155,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj067",
+    "hookStart": 37,
+    "hookEnd": 75
+  },
+  {
+    "yt": "slM5s55Jz0k",
+    "title": "Thodi Si Daaru (Official Music Video) | AP Dhillon | Shreya Ghoshal | Tara Sutaria",
+    "artist": "APDHILLON",
+    "duration": 180,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj068",
+    "hookStart": 86,
+    "hookEnd": 140
+  },
+  {
+    "yt": "lcw4TDMBjZA",
+    "title": "AADAT (Official Video): YO YO HONEY SINGH | AP DHILLON | VAANI KAPOOR | 51 GLORIOUS DAYS | BHUSHAN K",
+    "artist": "T-Series",
+    "duration": 223,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj069",
+    "hookStart": 153,
+    "hookEnd": 201
+  },
+  {
+    "yt": "yzIyufV6ADk",
+    "title": "MAJHAIL (OFFICIAL VIDEO) | AP DHILLON | GURINDER GILL | MANNI SANDHU | LATEST PUNJABI SONGS 2020",
+    "artist": "Collab Creations",
+    "duration": 177,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj070",
+    "hookStart": 65,
+    "hookEnd": 135
+  },
+  {
+    "yt": "vX2cDW8LUWk",
+    "title": "Excuses (Official Video) | AP Dhillon | Gurinder Gill | Intense",
+    "artist": "Intense",
+    "duration": 176,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj071",
+    "hookStart": 47,
+    "hookEnd": 117
+  },
+  {
+    "yt": "CbvjhmFVMvA",
+    "title": "Thinking Of You (Full Performance) | AP Dhillon",
+    "artist": "APDHILLON",
+    "duration": 180,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj072",
+    "hookStart": 12,
+    "hookEnd": 81
+  },
+  {
+    "yt": "VNs_cCtdbPc",
+    "title": "BROWN MUNDE - AP DHILLON | GURINDER GILL | SHINDA KAHLON (Official Music Video)",
+    "artist": "APDHILLON",
+    "duration": 268,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj073",
+    "hookStart": 21,
+    "hookEnd": 88
+  },
+  {
+    "yt": "p2EdDiiVHh4",
+    "title": "DIL NU - AP DHILLON | SHINDA KAHLON (Official Audio)",
+    "artist": "APDHILLON",
+    "duration": 234,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj074",
+    "hookStart": 13,
+    "hookEnd": 82
+  },
+  {
+    "yt": "uLYTr0ZpSKc",
+    "title": "AADAT (Lyrical Video): YO YO HONEY SINGH | AP DHILLON | VAANI KAPOOR | 51 GLORIOUS DAYS | BHUSHAN K",
+    "artist": "T-Series",
+    "duration": 239,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj075",
+    "hookStart": 150,
+    "hookEnd": 203
+  },
+  {
+    "yt": "7v0_uipNGao",
+    "title": "TOXIC - AP DHILLON | INTENSE (Official Music Video)",
+    "artist": "APDHILLON",
+    "duration": 186,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj076",
+    "hookStart": 12,
+    "hookEnd": 80
+  },
+  {
+    "yt": "2FhgKp_lfJQ",
+    "title": "Anuv Jain - AFSOS ft. AP Dhillon (Official Visualizer)",
+    "artist": "Anuv Jain",
+    "duration": 192,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj077",
+    "hookStart": 103,
+    "hookEnd": 152
+  },
+  {
+    "yt": "cqP8I5aaud8",
+    "title": "INSANE - AP DHILLON | GURINDER GILL | SHINDA KAHLON (Official Music Video)",
+    "artist": "APDHILLON",
+    "duration": 203,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj078",
+    "hookStart": 78,
+    "hookEnd": 147
+  },
+  {
+    "yt": "1dVqLG88cMU",
+    "title": "AADAT 8K Full Video: YO YO HONEY SINGH | AP DHILLON | VAANI KAPOOR | 51 GLORIOUS DAYS | BHUSHAN K",
+    "artist": "T-Series",
+    "duration": 223,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj079",
+    "hookStart": 159,
+    "hookEnd": 197
+  },
+  {
+    "yt": "3oL3O-SQ0ys",
+    "title": "AP Dhillon - Majhe Aale (Official Video) Gurinder Gill | Shinda Kahlon | AP Dhillon New Song",
+    "artist": "Shinda Kahlon",
+    "duration": 269,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj080",
+    "hookStart": 100,
+    "hookEnd": 157
+  },
+  {
+    "yt": "MmRuAiznEsU",
+    "title": "MAJHE AALE  - AP DHILLON | GURINDER GILL | SHINDA KAHLON | GMINXR (Official Audio)",
+    "artist": "APDHILLON",
+    "duration": 170,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj081",
+    "hookStart": 96,
+    "hookEnd": 142
+  },
+  {
+    "yt": "N8dexd1PqEw",
+    "title": "AP Dhillon & Shinda Kahlon - By My Side (Official Audio)",
+    "artist": "APDHILLON",
+    "duration": 176,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj082",
+    "hookStart": 102,
+    "hookEnd": 150
+  },
+  {
+    "yt": "6piRLp7BV8o",
+    "title": "Ma Belle - AP Dhillon (ft. Amari) [Official Music Video]",
+    "artist": "APDHILLON",
+    "duration": 168,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj083",
+    "hookStart": 12,
+    "hookEnd": 81
+  },
+  {
+    "yt": "HlnTe7YzDH4",
+    "title": "AP Dhillon - Gaani (New Song) Chad Gussa Hun Jaan De | AP Dhillon New Song | Gaaniyan",
+    "artist": "Shinda Kahlon",
+    "duration": 164,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj084",
+    "hookStart": 99,
+    "hookEnd": 144
+  },
+  {
+    "yt": "bqGtrvcR5ls",
+    "title": "Harrdy Sandhu - Backbone | Jaani | B Praak | Zenith Sidhu | Official Music Video",
+    "artist": "Sony Music India",
+    "duration": 209,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj085",
+    "hookStart": 110,
+    "hookEnd": 178
+  },
+  {
+    "yt": "IssysxAisfo",
+    "title": "Hardy Sandhu: HORNN BLOW Video Song | Jaani | B Praak | New Song 2016 | T-Series",
+    "artist": "T-Series",
+    "duration": 165,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj086",
+    "hookStart": 72,
+    "hookEnd": 141
+  },
+  {
+    "yt": "FVPdfPhXmR0",
+    "title": "Yaarr Ni Milyaa (Full Song ) Harrdy Sandhu | B Praak | Jaani | Arvindr Khaira | Punjabi Songs",
+    "artist": "Ishtar Punjabi",
+    "duration": 321,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj087",
+    "hookStart": 156,
+    "hookEnd": 225
+  },
+  {
+    "yt": "G0Hx6uN2AJE",
+    "title": "Harrdy Sandhu - Kya Baat Ay | Jaani | B Praak | Arvindr Khaira | Official Music Video",
+    "artist": "Sony Music India",
+    "duration": 190,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj088",
+    "hookStart": 12,
+    "hookEnd": 80
+  },
+  {
+    "yt": "x4KngXtOlNo",
+    "title": "JOKER HARDY SANDHU FULL SONG | Music: B PRAAK | Latest Punjabi Songs",
+    "artist": "T-Series Apna Punjab",
+    "duration": 338,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj089",
+    "hookStart": 84,
+    "hookEnd": 153
+  },
+  {
+    "yt": "vXuO3Yg6yKE",
+    "title": "Harrdy Sandhu - Dance Like  | Lauren Gottlieb | Jaani | B Praak  | Latest Hit Song 2019",
+    "artist": "Sony Music India",
+    "duration": 189,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj090",
+    "hookStart": 136,
+    "hookEnd": 174
+  },
+  {
+    "yt": "8qs2dZO6wcc",
+    "title": "Naah -  Harrdy Sandhu Feat. Nora Fatehi | Jaani | B Praak | Official Music Video",
+    "artist": "Sony Music India",
+    "duration": 201,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj091",
+    "hookStart": 16,
+    "hookEnd": 85
+  },
+  {
+    "yt": "SwExTM-h-Qw",
+    "title": "HORNN BLOW 8K Full Song | Harrdy Sandhu | Jaani | B Praak | Punjabi Song | T-Series",
+    "artist": "T-Series",
+    "duration": 170,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj092",
+    "hookStart": 52,
+    "hookEnd": 121
+  },
+  {
+    "yt": "fBWUSK-AedE",
+    "title": "Harrdy Sandhu - Kudiyan Lahore Diyan | Aisha Sharma | Jaani | B Praak | Arvindr Khaira | DM",
+    "artist": "DM - Desi Melodies",
+    "duration": 213,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj093",
+    "hookStart": 56,
+    "hookEnd": 124
+  },
+  {
+    "yt": "E8rpY2FwKkY",
+    "title": "\"Soch Hardy Sandhu\" Full Video Song | Romantic Punjabi Song 2013",
+    "artist": "T-Series Apna Punjab",
+    "duration": 295,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj094",
+    "hookStart": 63,
+    "hookEnd": 130
+  },
+  {
+    "yt": "WyuSi_syWK4",
+    "title": "Dance Like - Official Lyrical Video | Harrdy Sandhu | Lauren Gottlieb | B Praak | Jaani",
+    "artist": "SonyMusicIndiaVEVO",
+    "duration": 189,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj095",
+    "hookStart": 134,
+    "hookEnd": 172
+  },
+  {
+    "yt": "NwdQx2P_ytk",
+    "title": "Harrdy Sandhu - Bijlee Bijlee ft Palak Tiwari | Jaani | BPraak | Arvindr Khaira | Desi Melodies",
+    "artist": "DM - Desi Melodies",
+    "duration": 245,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj096",
+    "hookStart": 63,
+    "hookEnd": 132
+  },
+  {
+    "yt": "TpzYCCHyzGo",
+    "title": "Harrdy Sandhu - Tu Ru Ruu | Sagar | Bunny | Arvvindr S Khaira | Jaani | Yahvi Chavan",
+    "artist": "DM - Desi Melodies",
+    "duration": 222,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj097",
+    "hookStart": 34,
+    "hookEnd": 102
+  },
+  {
+    "yt": "Z6n-B3byHAk",
+    "title": "Harrdy Sandhu, Aisha Sharma - Kudiyan Lahore Diyan (8K Video) | Jaani | Arvvindr S Khaira",
+    "artist": "DM - Desi Melodies",
+    "duration": 213,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj098",
+    "hookStart": 172,
+    "hookEnd": 210
+  },
+  {
+    "yt": "YPohR_9v6HA",
+    "title": "Titliaan | Harrdy Sandhu | Sargun Mehta | Afsana Khan | Jaani | Avvy Sra | Arvindr Khaira",
+    "artist": "DM - Desi Melodies",
+    "duration": 261,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj099",
+    "hookStart": 107,
+    "hookEnd": 175
+  },
+  {
+    "yt": "vgLUW-WTTYw",
+    "title": "Dance Like - Lyric Video | Harrdy Sandhu | Lauren Gottlieb | B Praak | Jaani",
+    "artist": "I-POP Hits",
+    "duration": 189,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj100",
+    "hookStart": 45,
+    "hookEnd": 93
+  },
+  {
+    "yt": "hjWf8A0YNSE",
+    "title": "Guru Randhawa: High Rated Gabru Official Song | DirectorGifty | Bhushan Kumar | T-Series",
+    "artist": "T-Series",
+    "duration": 216,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj101",
+    "hookStart": 12,
+    "hookEnd": 80
+  },
+  {
+    "yt": "vB0V3iCSzQw",
+    "title": "GURU RANDHAWA - \"AZUL\"  MV",
+    "artist": "Guru Randhawa",
+    "duration": 152,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj102",
+    "hookStart": 16,
+    "hookEnd": 85
+  },
+  {
+    "yt": "dZ0fwJojhrs",
+    "title": "Guru Randhawa: Lahore (Official Video) Bhushan Kumar | Vee | DirectorGifty | T-Series",
+    "artist": "T-Series",
+    "duration": 234,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj103",
+    "hookStart": 34,
+    "hookEnd": 103
+  },
+  {
+    "yt": "zo-50e1SDHQ",
+    "title": "GURU RANDHAWA - KILLA - MV - BHUSHAN KUMAR",
+    "artist": "T-Series",
+    "duration": 152,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj104",
+    "hookStart": 96,
+    "hookEnd": 144
+  },
+  {
+    "yt": "knGCfzm4jWs",
+    "title": "Guru Randhawa - SIRRA ( Official Video )",
+    "artist": "Guru Randhawa",
+    "duration": 154,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj105",
+    "hookStart": 41,
+    "hookEnd": 105
+  },
+  {
+    "yt": "4RSxIX2I6Ic",
+    "title": "GURU RANDHAWA - “SHKINI“ MV",
+    "artist": "Guru Randhawa",
+    "duration": 151,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj106",
+    "hookStart": 24,
+    "hookEnd": 85
+  },
+  {
+    "yt": "y4v73m2WtBo",
+    "title": "Guru Randhawa songs playlist | For dance |",
+    "artist": "Kiara♡",
+    "duration": 415,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj107",
+    "hookStart": 12,
+    "hookEnd": 50
+  },
+  {
+    "yt": "3KXZduvOfDo",
+    "title": "Guru Randhawa: Ishq Tera (Official Video) | Nushrat Bharucha | Bhushan Kumar | T-Series",
+    "artist": "T-Series",
+    "duration": 230,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj108",
+    "hookStart": 22,
+    "hookEnd": 92
+  },
+  {
+    "yt": "oLTe_ZXIEdE",
+    "title": "GURU RANDHAWA - PAN INDIA - MV - BHUSHAN KUMAR",
+    "artist": "T-Series",
+    "duration": 142,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj109",
+    "hookStart": 42,
+    "hookEnd": 111
+  },
+  {
+    "yt": "vgr2y70Vlk0",
+    "title": "Guru Randhawa: FASHION Video Song | Latest Punjabi Song 2016 | T-Series",
+    "artist": "T-Series",
+    "duration": 160,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj110",
+    "hookStart": 52,
+    "hookEnd": 121
+  },
+  {
+    "yt": "yo7623fuTZk",
+    "title": "Patola - Guru Randhawa (official music video) | Bohemia |",
+    "artist": "Lichi Life",
+    "duration": 212,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj111",
+    "hookStart": 51,
+    "hookEnd": 99
+  },
+  {
+    "yt": "c-FKlE3_kHo",
+    "title": "Guru Randhawa - QATAL - (Official Video)",
+    "artist": "Guru Randhawa",
+    "duration": 173,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj112",
+    "hookStart": 41,
+    "hookEnd": 108
+  },
+  {
+    "yt": "w0ZILNTOHak",
+    "title": "Punjabiyan Di Dhee (Full Song) Guru Randhawa Ft Bohemia | Neeru Bajwa | Preet H | Rupan B, Bhushan K",
+    "artist": "T-Series",
+    "duration": 197,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj113",
+    "hookStart": 138,
+    "hookEnd": 176
+  },
+  {
+    "yt": "rK8_v2N35WY",
+    "title": "Guru Randhawa: Outfit Full Video Song | Preet Hundal | Latest Punjabi Song 2015",
+    "artist": "T-Series Apna Punjab",
+    "duration": 203,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj114",
+    "hookStart": 110,
+    "hookEnd": 155
+  },
+  {
+    "yt": "adYOfB6xBj4",
+    "title": "GURU RANDHAWA - VOGUE - BHUSHAN KUMAR",
+    "artist": "T-Series",
+    "duration": 146,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj115",
+    "hookStart": 93,
+    "hookEnd": 131
+  },
+  {
+    "yt": "hGsVLXnFgbA",
+    "title": "SLOWLY SLOWLY | Guru Randhawa ft. Pitbull | Bhushan Kumar | DJ Shadow, Blackout, Vee, DJ MoneyWillz",
+    "artist": "T-Series",
+    "duration": 214,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj116",
+    "hookStart": 71,
+    "hookEnd": 139
+  },
+  {
+    "yt": "8nGFWWJLHio",
+    "title": "ISHARE TERE Song | Guru Randhawa, Dhvani Bhanushali | DirectorGifty | Bhushan Kumar",
+    "artist": "T-Series",
+    "duration": 200,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj117",
+    "hookStart": 90,
+    "hookEnd": 159
+  },
+  {
+    "yt": "klzyuLXNsGE",
+    "title": "Guru Randhawa: Downtown (Official Video) | Bhushan Kumar | DirectorGifty | Vee | Delbar Arya",
+    "artist": "T-Series",
+    "duration": 228,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj118",
+    "hookStart": 90,
+    "hookEnd": 160
+  },
+  {
+    "yt": "8yln1yAN5aw",
+    "title": "Chann Sitare | Ammy Virk | Tania | Simerjit Singh | Avvy Sra | Oye Makhna",
+    "artist": "Saregama Punjabi",
+    "duration": 187,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj119",
+    "hookStart": 37,
+    "hookEnd": 107
+  },
+  {
+    "yt": "nzhKAEYRHww",
+    "title": "Wang Da Naap – Ammy Virk ft. Sonam Bajwa | Official Punjabi Romantic Song from Muklawa (2019)",
+    "artist": "Ishtar Punjabi",
+    "duration": 183,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj120",
+    "hookStart": 80,
+    "hookEnd": 149
+  },
+  {
+    "yt": "5rRjmb10Lpw",
+    "title": "Lagdi Na Akh | Nikka Zaildar | Ammy Virk | Sonam Bajwa | Latest Punjabi Song 2016 | Speed Records",
+    "artist": "Speed Records",
+    "duration": 138,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj121",
+    "hookStart": 21,
+    "hookEnd": 90
+  },
+  {
+    "yt": "9xVp8m0fJSg",
+    "title": "Qismat (Full Video) | Ammy Virk | Sargun Mehta | Jaani | B Praak | Arvindr Khaira | Punjabi Songs",
+    "artist": "Speed Records",
+    "duration": 263,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj122",
+    "hookStart": 24,
+    "hookEnd": 92
+  },
+  {
+    "yt": "XMK_TY4D55Q",
+    "title": "Ammy Virk : Jatt Da Kaleja Cheer Gi | New Punjabi Song 2020 | Happy Raikoti | Punjabi Bhangra Songs",
+    "artist": "SagaHits",
+    "duration": 159,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj123",
+    "hookStart": 16,
+    "hookEnd": 85
+  },
+  {
+    "yt": "9i1dXa13CxA",
+    "title": "Ammy Virk: Main Suneya Video Song Feat. Simran Hundal, Rohaan |SunnyV, Raj |Navjit B | Bhushan Kumar",
+    "artist": "T-Series",
+    "duration": 323,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj124",
+    "hookStart": 65,
+    "hookEnd": 113
+  },
+  {
+    "yt": "Geo4B8r90ZY",
+    "title": "Pasand Jatt Di | Qismat | Ammy Virk | Sargun Mehta | Jaani | Sukh-E Muzical Doctorz | New Song 2018",
+    "artist": "Speed Records",
+    "duration": 206,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj125",
+    "hookStart": 12,
+    "hookEnd": 80
+  },
+  {
+    "yt": "aOlQhmyog7k",
+    "title": "Khabbi Seat - Official Video | Ammy Virk Ft Sweetaj Brar | Happy Raikoti | MixSingh | Burfi Music",
+    "artist": "Ammy Virk",
+    "duration": 218,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj126",
+    "hookStart": 12,
+    "hookEnd": 81
+  },
+  {
+    "yt": "tlqqOgXXqsg",
+    "title": "Haan Kargi - Ammy Virk | New Punjabi Songs | Full Video | Latest Punjabi Song",
+    "artist": "Lokdhun Punjabi",
+    "duration": 276,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj127",
+    "hookStart": 45,
+    "hookEnd": 114
+  },
+  {
+    "yt": "U09XjCVlMp0",
+    "title": "Qismat Badalti Dekhi (Full Video) | Ammy Virk | Sargun Mehta | Jaani | B Praak | Punjabi Song 2023",
+    "artist": "PB 65",
+    "duration": 263,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj128",
+    "hookStart": 21,
+    "hookEnd": 90
+  },
+  {
+    "yt": "Y1ixFdnkITg",
+    "title": "HATH CHUMME - AMMY VIRK (Official Video) B Praak | Jaani | Arvindr Khaira | DM",
+    "artist": "DM - Desi Melodies",
+    "duration": 282,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj129",
+    "hookStart": 170,
+    "hookEnd": 240
+  },
+  {
+    "yt": "q0nEtUtFuQQ",
+    "title": "Kainthe Wala | Bambukat | Ammy Virk | Kaur B | Releasing On 29th July 2016",
+    "artist": "Rhythm Boyz",
+    "duration": 167,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj130",
+    "hookStart": 26,
+    "hookEnd": 96
+  },
+  {
+    "yt": "twX2ZFXGRMo",
+    "title": "Dabde Ni - Official Video | Ammy Virk | Mani Longia | B2gether Pros | Burfi Music",
+    "artist": "Ammy Virk",
+    "duration": 231,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj131",
+    "hookStart": 71,
+    "hookEnd": 141
+  },
+  {
+    "yt": "wHIUFb4zcrA",
+    "title": "Nachi Teri Maa Naal | Ammy Virk | Neeru Bajwa | Tania | Phaphey Kuttniyan | Latest Punjabi Song 2025",
+    "artist": "Speed Records",
+    "duration": 161,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj132",
+    "hookStart": 12,
+    "hookEnd": 80
+  },
+  {
+    "yt": "8L1ON7MCpdw",
+    "title": "Jutti (Full Song) | Ammy Virk & Mannat Noor | Sonam Bajwa | Muklawa Movie | Punjabi Songs",
+    "artist": "Ishtar Punjabi",
+    "duration": 189,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj133",
+    "hookStart": 12,
+    "hookEnd": 55
+  },
+  {
+    "yt": "gmMo3bDm9TQ",
+    "title": "Teri Jatti | Official Video | Ammy Virk feat. Tania | Mani Longia | SYNC | B2gether Pros",
+    "artist": "Ammy Virk",
+    "duration": 256,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj134",
+    "hookStart": 67,
+    "hookEnd": 136
+  },
+  {
+    "yt": "glaZwDDrTSo",
+    "title": "Haaye Ve (Official Video) Ammy Virk | Raj,SunnyVik,Navjit,Ketika | Punjabi Songs| Jjust Music",
+    "artist": "Jjust Music",
+    "duration": 267,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj135",
+    "hookStart": 29,
+    "hookEnd": 99
+  },
+  {
+    "yt": "mqntI5tK3yg",
+    "title": "GAANI ¦ Nikka Zaildar 2 ¦ Ammy Virk, Wamiqa Gabbi ¦ Latest Punjabi Song 2023 ¦ Lokdhun",
+    "artist": "Lokdhun Punjabi",
+    "duration": 173,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj136",
+    "hookStart": 72,
+    "hookEnd": 141
+  },
+  {
+    "yt": "mObnp_BTemc",
+    "title": "KAUN HOYEGA - B Praak (HD Video) Ammy Virk | Sargun Mehta | Latest Punjabi Songs 2023",
+    "artist": "PB 65",
+    "duration": 270,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj137",
+    "hookStart": 49,
+    "hookEnd": 87
+  },
+  {
+    "yt": "N2vtJl4gUBY",
+    "title": "Rooh (HD Video) | Ammy Virk | Sargun Mehta | New Punjabi Songs 2024 | Latest Punjabi Songs 2024",
+    "artist": "Folk N Funky",
+    "duration": 270,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj138",
+    "hookStart": 54,
+    "hookEnd": 92
+  },
+  {
+    "yt": "13oic0m2y2E",
+    "title": "Paagla Full Song | Qismat 2 | B PRAAK | Ammy Virk | Sargun Mehta | Jaani | Asees Kaur",
+    "artist": "Tips Punjabi",
+    "duration": 272,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj139",
+    "hookStart": 150,
+    "hookEnd": 212
+  },
+  {
+    "yt": "Ph7Udak9dx4",
+    "title": "Fakira (Official B&W Video) | Ammy Virk | Sargun Mehta | Gurnam Bhullar | Jaani | B Praak",
+    "artist": "Speed Records",
+    "duration": 252,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj140",
+    "hookStart": 110,
+    "hookEnd": 179
+  },
+  {
+    "yt": "JkYJmXYreeA",
+    "title": "VIAH : JASS MANAK (Official Video) Satti Dhillon | Hit Punjabi Song - Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 189,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj141",
+    "hookStart": 28,
+    "hookEnd": 97
+  },
+  {
+    "yt": "lmdLCz4CAeA",
+    "title": "Tera Mera Viah : Jass Manak | KV Dhillon Marriage | Davy | Hit Punjabi Wedding Songs - Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 196,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj142",
+    "hookStart": 12,
+    "hookEnd": 80
+  },
+  {
+    "yt": "Stkx7UrtiBs",
+    "title": "Girlfriend : Jass Manak (Official Video) Satti Dhillon | Snappy | Punjabi Song | Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 218,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj143",
+    "hookStart": 31,
+    "hookEnd": 100
+  },
+  {
+    "yt": "soPOk_6XNYk",
+    "title": "Rabb Wangu - Jass Manak (Full Audio Song) Punjabi Song | Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 204,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj144",
+    "hookStart": 12,
+    "hookEnd": 82
+  },
+  {
+    "yt": "7N-D4hDscEw",
+    "title": "Toronto : Jass Manak | Priya (Official Song) Gangland In Motherland | Punjabi Song | Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 177,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj145",
+    "hookStart": 119,
+    "hookEnd": 163
+  },
+  {
+    "yt": "Qkb4laVpjV8",
+    "title": "Viah (8K Full Video) : Jass Manak | Snappy | Latest Romantic Punjabi Songs - Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 186,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj146",
+    "hookStart": 25,
+    "hookEnd": 95
+  },
+  {
+    "yt": "FzfdD9y839g",
+    "title": "Naah : Jass Manak (Official Video) Satti Dhillon | Sharry Nexus | Love Song | Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 213,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj147",
+    "hookStart": 96,
+    "hookEnd": 164
+  },
+  {
+    "yt": "FwHVI2QNfdU",
+    "title": "Chehra Tera : Jass Manak (Official Song) Romantic Songs | Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 205,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj148",
+    "hookStart": 84,
+    "hookEnd": 154
+  },
+  {
+    "yt": "oAqLqLs6a90",
+    "title": "Girlfriend (8K Full Video) : Jass Manak | Snappy | Latest Romantic Punjabi Songs - Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 203,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj149",
+    "hookStart": 76,
+    "hookEnd": 145
+  },
+  {
+    "yt": "HG96KYzCnbY",
+    "title": "Suit Punjabi : Jass Manak (Official Video) Satti Dhillon | Punjabi Song | Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 218,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj150",
+    "hookStart": 75,
+    "hookEnd": 144
+  },
+  {
+    "yt": "QaJhvr-Z5Ng",
+    "title": "Gal Sun : Jass Manak (Full Song) Romantic Song | Punjabi Song | Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 185,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj151",
+    "hookStart": 85,
+    "hookEnd": 123
+  },
+  {
+    "yt": "RKioDWlajvo",
+    "title": "Lehanga : Jass Manak (Official Video) Satti Dhillon - India's Most Viewed Song - Hit Punjabi Song",
+    "artist": "Punjabi Radio",
+    "duration": 226,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj152",
+    "hookStart": 12,
+    "hookEnd": 50
+  },
+  {
+    "yt": "E3s0MqtlP-M",
+    "title": "Shopping : Jass Manak (Official Video) MixSingh | Satti Dhillon | Valentine's Day Song | Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 224,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj153",
+    "hookStart": 12,
+    "hookEnd": 60
+  },
+  {
+    "yt": "yAYu6ZAcjkw",
+    "title": "Kalli Ho Gai : Jass Manak (Official Song) Punjabi Songs | Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 166,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj154",
+    "hookStart": 60,
+    "hookEnd": 129
+  },
+  {
+    "yt": "67LFrXVIA00",
+    "title": "Without You : Jass Manak (Official Video) Satti Dhillon | Hit Punjabi New Songs | Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 217,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj155",
+    "hookStart": 111,
+    "hookEnd": 180
+  },
+  {
+    "yt": "rv9qC2mMRjo",
+    "title": "Boss : Jass Manak (Official Video) Satti Dhillon | Ri | Punjabi Songs | Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 170,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj156",
+    "hookStart": 12,
+    "hookEnd": 82
+  },
+  {
+    "yt": "hALo3Qu0oNU",
+    "title": "MAHIYA - Jass Manak (Official Audio) V Barot | Punjabi Songs | Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 191,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj157",
+    "hookStart": 123,
+    "hookEnd": 173
+  },
+  {
+    "yt": "bNtOvlT9ZCQ",
+    "title": "No Competition : Jass Manak Ft DIVINE (Full Video) Satti Dhillon  | Geet MP3",
+    "artist": "Punjabi Radio",
+    "duration": 222,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj158",
+    "hookStart": 97,
+    "hookEnd": 165
+  },
+  {
+    "yt": "hI5SUzBfDuM",
+    "title": "Diamond di jhanjhar | Official Music Video | Gurnam Bhullar | Songs 2018 | Jass Records",
+    "artist": "AK MUSIC",
+    "duration": 260,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj159",
+    "hookStart": 62,
+    "hookEnd": 110
+  },
+  {
+    "yt": "tpovqQ2EkA4",
+    "title": "Gabru Gulab Warga: Gurnam Bhullar | Maahi Sharma | Pranjal Dahiya | Diamondstar Worldwide",
+    "artist": "Diamondstar Worldwide",
+    "duration": 192,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj160",
+    "hookStart": 12,
+    "hookEnd": 60
+  },
+  {
+    "yt": "Jj7eNf9--f4",
+    "title": "Tohr Aap Boldi | Gurnam Bhullar | Isha Malviya | Ishqa'n De Lekhe | Latest Punjabi Song 2026",
+    "artist": "Speed Records and Diamondstar Worldwide",
+    "duration": 115,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj161",
+    "hookStart": 42,
+    "hookEnd": 103
+  },
+  {
+    "yt": "AVTV8R3oRNw",
+    "title": "Rakhli Pyar Nal | Official Music Video | Gurnam Bhullar | Vicky Dhaliwal | Mix Singh | Songs 2016",
+    "artist": "Jass Records",
+    "duration": 276,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj162",
+    "hookStart": 81,
+    "hookEnd": 150
+  },
+  {
+    "yt": "SKCSycHWZxo",
+    "title": "Gurnam Bhullar | Wakh Ho Jana | Main Viyah Nahi Karona Tere Naal | Sonam Bajwa | New Punjabi Songs",
+    "artist": "Times Music",
+    "duration": 217,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj163",
+    "hookStart": 33,
+    "hookEnd": 102
+  },
+  {
+    "yt": "lpOZzC-9KKI",
+    "title": "Wang Tut Gayi (OFFICIAL VIDEO) | Gurnam Bhullar | Vicky Dhaliwal | Desi Crew | Sam Malhi",
+    "artist": "Diamondstar Worldwide",
+    "duration": 205,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj164",
+    "hookStart": 17,
+    "hookEnd": 55
+  },
+  {
+    "yt": "MJPxXLuZvfo",
+    "title": "Karmawala | Surkhi Bindi | 30 Aug | Gurnam Bhullar | Sargun Mehta",
+    "artist": "Zee Music Company",
+    "duration": 203,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj165",
+    "hookStart": 45,
+    "hookEnd": 114
+  },
+  {
+    "yt": "vg3tvzD5ymY",
+    "title": "B Praak : UDD GAYA (Full Video) Jaani | Gurnam Bhullar | Tania | LEKH Movie Song",
+    "artist": "Ishtar Punjabi",
+    "duration": 250,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj166",
+    "hookStart": 122,
+    "hookEnd": 190
+  },
+  {
+    "yt": "5-sP8HToMx8",
+    "title": "Pent Straight (Official video ) Gurnam Bhullar | Baani sandhu  | Desi Crew | New Punjabi  Songs 2022",
+    "artist": "Desi Junction",
+    "duration": 237,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj167",
+    "hookStart": 71,
+    "hookEnd": 140
+  },
+  {
+    "yt": "VOnRs2TZttY",
+    "title": "Jhanjran | (Full HD) | Gurnam Bhullar | Preet Hundal | punjabi songs 2020 | Jass Records",
+    "artist": "Jass Records",
+    "duration": 240,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj168",
+    "hookStart": 14,
+    "hookEnd": 84
+  },
+  {
+    "yt": "UeScr4YI5pk",
+    "title": "Duniya | Surkhi Bindi | Gurnam Bhullar | Sargun Mehta",
+    "artist": "Zee Music Company",
+    "duration": 222,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj169",
+    "hookStart": 12,
+    "hookEnd": 80
+  },
+  {
+    "yt": "wZeHdXlJx4M",
+    "title": "Gurnam Bhullar: Ikk Number | Desi Crew | Vicky Dhaliwal | Jasmeen Akhtar | Diamondstar Worldwide",
+    "artist": "Diamondstar Worldwide",
+    "duration": 189,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj170",
+    "hookStart": 20,
+    "hookEnd": 58
+  },
+  {
+    "yt": "C3ap6S4mAco",
+    "title": "Phone Maar Di | Official Music Video | Gurnam Bhullar Ft. MixSingh | Sukh Sanghera | Songs 2018",
+    "artist": "Jass Records",
+    "duration": 250,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj171",
+    "hookStart": 27,
+    "hookEnd": 95
+  },
+  {
+    "yt": "ZiGf9lkKD98",
+    "title": "Karmawala | Surkhi Bindi | Gurnam Bhullar | Sargun Mehta | Punjabi Song",
+    "artist": "Punjabi Rhythm Station",
+    "duration": 203,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj172",
+    "hookStart": 45,
+    "hookEnd": 114
+  },
+  {
+    "yt": "khPyAQbDaPU",
+    "title": "Guddiyan Patole (Title Track) | Gurnam Bhullar | Sonam Bajwa | Superhit Punjabi Song | Speed Records",
+    "artist": "Speed Records",
+    "duration": 189,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj173",
+    "hookStart": 32,
+    "hookEnd": 100
+  },
+  {
+    "yt": "wt2u3G3tCPY",
+    "title": "GURNAM BHULLAR | KABIL (OFFICIAL VIDEO) | ft. ISHA SHARMA | CHET SINGH | DIAMONDSTAR WORLDWIDE",
+    "artist": "Diamondstar Worldwide",
+    "duration": 251,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj174",
+    "hookStart": 20,
+    "hookEnd": 88
+  },
+  {
+    "yt": "icFdaDRVHGE",
+    "title": "Do Gallan - Gurnam Bhullar (Official Music Video) Desi Crew - K Million Music - Punjabi Song",
+    "artist": "K Million Music",
+    "duration": 206,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj175",
+    "hookStart": 44,
+    "hookEnd": 113
+  },
+  {
+    "yt": "1rwq13M0zEw",
+    "title": "TAREEF (MUSIC VIDEO) Surjit Bhullar ft Sudesh Kumari | Latest punjabi songs 2026 | New punjabi songs",
+    "artist": "Motivate Music",
+    "duration": 189,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj176",
+    "hookStart": 12,
+    "hookEnd": 81
+  },
+  {
+    "yt": "TdHNII7h_9A",
+    "title": "Diamond (Full HD) - Gurnam Bhullar - New Punjabi Songs 2022 - Latest Punjabi Song 2022",
+    "artist": "Unique RC",
+    "duration": 306,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj177",
+    "hookStart": 65,
+    "hookEnd": 113
+  },
+  {
+    "yt": "5UnsUHkrEOA",
+    "title": "Phone Maar Di (FULL HD) | Gurnam Bhullar Ft. MixSingh | Sukh Sanghera | Latest Punjabi Songs 2018",
+    "artist": "Geet MP3",
+    "duration": 250,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj178",
+    "hookStart": 60,
+    "hookEnd": 108
+  },
+  {
+    "yt": "jhIMC5peekM",
+    "title": "Dil Main Nahi Laona | Maninder Buttar | Mix Singh | Laiye Je Yaarian",
+    "artist": "Rhythm Boyz",
+    "duration": 134,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj179",
+    "hookStart": 19,
+    "hookEnd": 88
+  },
+  {
+    "yt": "bZxtKxiA2qo",
+    "title": "Maninder Buttar's 'Ik Tera': Pure Romance and Musical Magic! Punjabi Song 🎶 | Tere Naal Song",
+    "artist": "Ishtar Punjabi",
+    "duration": 186,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj180",
+    "hookStart": 25,
+    "hookEnd": 95
+  },
+  {
+    "yt": "mPhboJR0Llc",
+    "title": "LAARE : Maninder Buttar | Sargun Mehta | B Praak | Jaani | Arvindr Khaira | Punjbai Romantic Song",
+    "artist": "Ishtar Punjabi",
+    "duration": 297,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj181",
+    "hookStart": 16,
+    "hookEnd": 54
+  },
+  {
+    "yt": "v6eMKfr8qEY",
+    "title": "PANI DI GAL: Maninder Buttar feat. Jasmin Bhasin | Asees Kaur | MixSingh | JUGNI",
+    "artist": "Ishtar Punjabi",
+    "duration": 319,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj182",
+    "hookStart": 81,
+    "hookEnd": 150
+  },
+  {
+    "yt": "tmAXbPGOf0Q",
+    "title": "Teri Meri Ladayi (Full Song) | Maninder Buttar Ft. Tania & Akasa | MixSingh | Arvindr Khaira |",
+    "artist": "Ishtar Punjabi",
+    "duration": 241,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj183",
+    "hookStart": 101,
+    "hookEnd": 169
+  },
+  {
+    "yt": "948HV9e4piw",
+    "title": "Viah (Full Video) | Maninder Buttar Ft. Bling Singh | Preet Hundal | Latest Punjabi Song 2016",
+    "artist": "Speed Records",
+    "duration": 220,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj184",
+    "hookStart": 150,
+    "hookEnd": 202
+  },
+  {
+    "yt": "kYcHclyGjxk",
+    "title": "KITE KALLI  | Maninder Buttar ¦¦ Preet Hundal ¦¦ Latest Punjabi Songs 2018 |",
+    "artist": "Latest Punjabi Songs",
+    "duration": 196,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj185",
+    "hookStart": 12,
+    "hookEnd": 74
+  },
+  {
+    "yt": "wsWIYhPjMAs",
+    "title": "JAMILA (Official Song) Maninder Buttar | MixSingh| Babbu | Punjabi Songs",
+    "artist": "Ishtar Punjabi",
+    "duration": 202,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj186",
+    "hookStart": 12,
+    "hookEnd": 81
+  },
+  {
+    "yt": "S-ezhTXPVGU",
+    "title": "SAKHIYAAN (Full Song) Maninder Buttar | MixSingh | Babbu | Punjabi Songs | Sakhiyan | Ishtar Punjabi",
+    "artist": "Ishtar Punjabi",
+    "duration": 199,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj187",
+    "hookStart": 125,
+    "hookEnd": 163
+  },
+  {
+    "yt": "pPaA9xLwUvM",
+    "title": "Jeena Paauni Aa ( Official Video) Maninder Buttar | MixSingh | JUGNI | Punjabi song 2021",
+    "artist": "Ishtar Punjabi",
+    "duration": 197,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj188",
+    "hookStart": 96,
+    "hookEnd": 165
+  },
+  {
+    "yt": "fr_HG-9ilOU",
+    "title": "Maninder Buttar | Yaari (Official Song) Punjabi Superhit Songs | Maninder Buttar Songs",
+    "artist": "Yaar Anmulle Records",
+    "duration": 276,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj189",
+    "hookStart": 150,
+    "hookEnd": 219
+  },
+  {
+    "yt": "2dkVZMpZ_-k",
+    "title": "Viah | Maninder Buttar | Bling Singh | Preet Hundal | New Punjabi Songs 2026 | Punjabi Songs 2026",
+    "artist": "Gehri Route",
+    "duration": 220,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj190",
+    "hookStart": 53,
+    "hookEnd": 101
+  },
+  {
+    "yt": "ijk279sUfqk",
+    "title": "LOVE ME SOMEDAY (Official Video) Maninder Buttar | MixSingh | Babbu | Jugni | Punjabi Song 2021",
+    "artist": "Ishtar Punjabi",
+    "duration": 230,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj191",
+    "hookStart": 140,
+    "hookEnd": 208
+  },
+  {
+    "yt": "7inRDRk3nqE",
+    "title": "MOMBATIYAAN (Official Video) Maninder Buttar | Samreen Kaur | MixSingh | JUGNI | Punjabi Song 2021",
+    "artist": "Ishtar Punjabi",
+    "duration": 237,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj192",
+    "hookStart": 37,
+    "hookEnd": 105
+  },
+  {
+    "yt": "vomE_xJs3jo",
+    "title": "MANINDER BUTTAR : Kol Hove (Official Video) Punjabi songs 2021 | Archie | TDOT | Romantic Songs",
+    "artist": "Ishtar Punjabi",
+    "duration": 193,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj193",
+    "hookStart": 101,
+    "hookEnd": 171
+  },
+  {
+    "yt": "NNJzHK7PGm8",
+    "title": "Sorry Song - Neha Kakkar & Maninder Buttar | Babbu | MixSingh | Punjabi Song 2019",
+    "artist": "Desi Music Factory",
+    "duration": 240,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj194",
+    "hookStart": 12,
+    "hookEnd": 82
+  },
+  {
+    "yt": "D1ynZlSisZ4",
+    "title": "Morey Saiyaan Ji : Maninder Buttar | Jasmin Bhasin | Jaani | BPraak | Adil S",
+    "artist": "Ishtar Punjabi",
+    "duration": 281,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj195",
+    "hookStart": 14,
+    "hookEnd": 81
+  },
+  {
+    "yt": "9mIMV9JbJ80",
+    "title": "TUTT CHALI YAARI (Full Song) Maninder Buttar | MixSingh | Babbu | DirectorGifty | Punjabi Songs",
+    "artist": "Ishtar Punjabi",
+    "duration": 234,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj196",
+    "hookStart": 125,
+    "hookEnd": 194
+  },
+  {
+    "yt": "zUNDQFEZt3c",
+    "title": "CHITTA KUKKAD: MANINDER BUTTAR | SIMRAN BHARADWAJ | LATEST PUNJABI SONG | BHUSHAN KUMAR",
+    "artist": "T-Series",
+    "duration": 236,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj197",
+    "hookStart": 172,
+    "hookEnd": 223
+  },
+  {
+    "yt": "dWpwlMpjI_o",
+    "title": "Tutt Gaye Aa (feat. Pranjal Dahiya)",
+    "artist": "Maninder Buttar",
+    "duration": 171,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj198",
+    "hookStart": 26,
+    "hookEnd": 95
+  },
+  {
+    "yt": "0HtFa_n9DHw",
+    "title": "MANINDER BUTTAR: TUTT GAYE AA | Ft. Pranjal Dahiya |  Punjabi Song 2026 #latestpunjabisong",
+    "artist": "White Hill Music",
+    "duration": 195,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj199",
+    "hookStart": 93,
+    "hookEnd": 162
+  },
+  {
+    "yt": "Zok1eK2VUDw",
+    "title": "Kde Kde (Official Video) Maninder Buttar Ft Radhika Bangia | Latest Punjabi Song 2021| New Song 2021",
+    "artist": "Speed Records",
+    "duration": 243,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj200",
+    "hookStart": 121,
+    "hookEnd": 190
+  },
+  {
+    "yt": "AuGmj94AhH4",
+    "title": "Ohle Ohle ( Full Video Song ) Maninder Buttar | MixSingh | JUGNI",
+    "artist": "Ishtar Punjabi",
+    "duration": 182,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj201",
+    "hookStart": 62,
+    "hookEnd": 132
+  },
+  {
+    "yt": "1eBfTNOWv8k",
+    "title": "First Love (Official Music Video) Garry Sandhu Ft Manpreet Toor | Punjabi Song 2025",
+    "artist": "Fresh Media Records",
+    "duration": 167,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj202",
+    "hookStart": 20,
+    "hookEnd": 89
+  },
+  {
+    "yt": "D8HDFn_PgE4",
+    "title": "Garry Sandhu | Banda Ban Ja | Official Video | #PunjabiSong | FRESH MEDIA RECORDS",
+    "artist": "Fresh Media Records",
+    "duration": 247,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj203",
+    "hookStart": 41,
+    "hookEnd": 109
+  },
+  {
+    "yt": "OwZQqsYxbvc",
+    "title": "Good Luck | Garry Sandhu |  👍  | Fresh Media Records",
+    "artist": "Fresh Media Records",
+    "duration": 230,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj204",
+    "hookStart": 82,
+    "hookEnd": 150
+  },
+  {
+    "yt": "NDp3e0pcUrs",
+    "title": "Feelinga | Garry Sandhu | Adhi Tape | Video Song 2021 | Fresh Media Records",
+    "artist": "Fresh Media Records",
+    "duration": 216,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj205",
+    "hookStart": 124,
+    "hookEnd": 174
+  },
+  {
+    "yt": "SEyzZw7xiPo",
+    "title": "LETS TALK (DO GALLAN ) | Full Video |  GARRY SANDHU | FRESH MEDIA RECORDS",
+    "artist": "Fresh Media Records",
+    "duration": 277,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj206",
+    "hookStart": 187,
+    "hookEnd": 256
+  },
+  {
+    "yt": "1zS0pPfccc4",
+    "title": "RABB JANE | Garry Sandhu ( Full Video Song ) | Johny Vick & Vee | #PunjabiSong",
+    "artist": "Fresh Media Records",
+    "duration": 209,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj207",
+    "hookStart": 71,
+    "hookEnd": 140
+  },
+  {
+    "yt": "An_DFdNow9o",
+    "title": "GARRY SANDHU ft ROACH KILLA| ONE TOUCH | FULL VIDEO SONG | #PunjabiSong | Fresh Media Records",
+    "artist": "Fresh Media Records",
+    "duration": 191,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj208",
+    "hookStart": 80,
+    "hookEnd": 150
+  },
+  {
+    "yt": "tGr0ms4FoRQ",
+    "title": "Kina Tenu - Garry Sandhu | Full Audio Song | Speed Records",
+    "artist": "Speed Records",
+    "duration": 281,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj209",
+    "hookStart": 105,
+    "hookEnd": 175
+  },
+  {
+    "yt": "G7RW-KVDeEo",
+    "title": "Yeah Baby Refix | GarrySandhu | Ft. Shehnaaz Gill | Full Video Song | Fresh Media Records",
+    "artist": "Fresh Media Records",
+    "duration": 192,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj210",
+    "hookStart": 12,
+    "hookEnd": 58
+  },
+  {
+    "yt": "DzaxtmNF91w",
+    "title": "Garry Sandhu Ft. Roach Killa | EXCUSES ( Full Video) Punjabi Songs |  Fresh Media Records",
+    "artist": "Fresh Media Records",
+    "duration": 233,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj211",
+    "hookStart": 83,
+    "hookEnd": 151
+  },
+  {
+    "yt": "-6dleqTJs0o",
+    "title": "Minna Minna | Garry Sandhu ft Manpreet Toor ( Punjabi Song 2023 ) Fresh Media Records",
+    "artist": "Fresh Media Records",
+    "duration": 132,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj212",
+    "hookStart": 12,
+    "hookEnd": 50
+  },
+  {
+    "yt": "xQw5UGt9tiY",
+    "title": "Garry Sandhu - Raatan [Full Video] - 2012 - 👍",
+    "artist": "Fresh Media Records",
+    "duration": 281,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj213",
+    "hookStart": 225,
+    "hookEnd": 263
+  },
+  {
+    "yt": "H7_yY3yr-jE",
+    "title": "ILLEGAL WEAPON | GARRY SANDHU /JASMINE SANDLAS | INTENSE | FRESH MEDIA RECORDS",
+    "artist": "Fresh Media Records",
+    "duration": 229,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj214",
+    "hookStart": 70,
+    "hookEnd": 137
+  },
+  {
+    "yt": "SZPgJNHQAjc",
+    "title": "Garry Sandhu | Sahan Ton Pyariya | Official Goyal Music HD",
+    "artist": "Goyal Music Official",
+    "duration": 259,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj215",
+    "hookStart": 122,
+    "hookEnd": 190
+  },
+  {
+    "yt": "nfC8hflueJY",
+    "title": "Lucky ( Official Music Video )Garry Sandhu ft. Pranjal Dahiya | Tru Makers | Punjabi Song 2024",
+    "artist": "Fresh Media Records",
+    "duration": 177,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj216",
+    "hookStart": 12,
+    "hookEnd": 81
+  },
+  {
+    "yt": "pHj5k4pu50Q",
+    "title": "Ego | Garry Sandhu | #PunjabiSong | 2014",
+    "artist": "Fresh Media Records",
+    "duration": 210,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj217",
+    "hookStart": 167,
+    "hookEnd": 205
+  },
+  {
+    "yt": "PB6JPHrH2h4",
+    "title": "Haal (Still Here) | Garry Sandhu | Official Video Song 2023 | Fresh Media Records",
+    "artist": "Fresh Media Records",
+    "duration": 148,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj218",
+    "hookStart": 68,
+    "hookEnd": 137
+  },
+  {
+    "yt": "2eliQ_KR8yA",
+    "title": "KHAAB | AKHIL | PARMISH VERMA |  PUNJABI SONG 2025 | CROWN RECORDS | LATEST PUNJABI 2025 |",
+    "artist": "Crown Records",
+    "duration": 219,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj219",
+    "hookStart": 150,
+    "hookEnd": 196
+  },
+  {
+    "yt": "gJq27gqpMbo",
+    "title": "AKHIL - Zindagi (HD Video) | Desi Routz | Latest PunjabI Songs 2023 | New Punjabi Songs 2023",
+    "artist": "Being Punjabi",
+    "duration": 272,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj220",
+    "hookStart": 90,
+    "hookEnd": 158
+  },
+  {
+    "yt": "dBI2qcEmMjY",
+    "title": "Teri Kami (Full Song) | Akhil | Latest Punjabi Songs 2024 | New Punjabi Songs 2024",
+    "artist": "Folk N Funky",
+    "duration": 301,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj221",
+    "hookStart": 119,
+    "hookEnd": 187
+  },
+  {
+    "yt": "FNxD8nRCCms",
+    "title": "Gani (Official Video) | Akhil Feat Manni Sandhu | Superhit Punjabi Love Song | Speed Records",
+    "artist": "Speed Records",
+    "duration": 277,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj222",
+    "hookStart": 100,
+    "hookEnd": 170
+  },
+  {
+    "yt": "NRmnOhclofQ",
+    "title": "Deewana - Akhil | Pav Dharia | Desi Routz | Anshul Garg | Punjabi  Song 2020",
+    "artist": "Desi Music Factory",
+    "duration": 274,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj223",
+    "hookStart": 47,
+    "hookEnd": 115
+  },
+  {
+    "yt": "Lz51wnb_cSU",
+    "title": "Supne (Kade Aave Kade Jaave) : Akhil | Tanvi Nagi | Punjabi Song",
+    "artist": "Gem Tunes",
+    "duration": 230,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj224",
+    "hookStart": 34,
+    "hookEnd": 104
+  },
+  {
+    "yt": "RSOvHyYPiFU",
+    "title": "ZINDAGI - AKHIL (Full Video) | Latest Punjabi Song 2023 | New Punjabi Songs 2023",
+    "artist": "Being Punjabi",
+    "duration": 272,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj225",
+    "hookStart": 93,
+    "hookEnd": 161
+  },
+  {
+    "yt": "o371jicRv7E",
+    "title": "Akhil New Song :  Russeya na kar ( Full Song ) | Punjabi Songs | New Punjabi Songs 2022",
+    "artist": "PB 65",
+    "duration": 301,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj226",
+    "hookStart": 46,
+    "hookEnd": 115
+  },
+  {
+    "yt": "sEY1UjuUAg8",
+    "title": "GANI - AKHIL (HD Video) | Manni Sandhu | Ft. Manpreet Kaur | Latest Punjabi Song 2024",
+    "artist": "Folk N Funky",
+    "duration": 278,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj227",
+    "hookStart": 114,
+    "hookEnd": 183
+  },
+  {
+    "yt": "Ixz2svqFWyc",
+    "title": "Gabru (Official Video) Akhil Feat Adah Sharma | Preet Hundal | Arvindr Khaira | Latest Punjabi Songs",
+    "artist": "PB 65",
+    "duration": 208,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj228",
+    "hookStart": 51,
+    "hookEnd": 119
+  },
+  {
+    "yt": "6t-CiPLWhTc",
+    "title": "AKH LAGDI - Akhil (Full Video) | Desi Routz | Latest PunjabI Songs 2023 | New Punjabi Songs 2023",
+    "artist": "Bhangra Vibes",
+    "duration": 277,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj229",
+    "hookStart": 111,
+    "hookEnd": 180
+  },
+  {
+    "yt": "JgZtg1LDWw4",
+    "title": "PAAGLA – Akhil | Avneet Kaur | Anshul Garg | Navjit Buttar | Raj Fatehpur | Sunny Vik",
+    "artist": "Desi Music Factory",
+    "duration": 341,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj230",
+    "hookStart": 299,
+    "hookEnd": 337
+  },
+  {
+    "yt": "FHo74BQQgrI",
+    "title": "Mere Supne Ch Gede Laave : Akhil | Tanvi Nagi | Punjabi Song",
+    "artist": "Gem Digital",
+    "duration": 230,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj231",
+    "hookStart": 55,
+    "hookEnd": 103
+  },
+  {
+    "yt": "SdO4L0IVsGs",
+    "title": "BACHALO (Official Video) Akhil | Nirmaan | Enzo | Punjabi Song",
+    "artist": "Ishtar Punjabi",
+    "duration": 239,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj232",
+    "hookStart": 124,
+    "hookEnd": 192
+  },
+  {
+    "yt": "XUj49grB_qo",
+    "title": "AKHIL | RANG GORA (Official Video) | BOB | Latest Punjabi Song 2018 | Speed Records",
+    "artist": "Speed Records",
+    "duration": 185,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj233",
+    "hookStart": 120,
+    "hookEnd": 169
+  },
+  {
+    "yt": "ElJ0-pnU6FY",
+    "title": "Ruseya Na Kar - Akhil (Full Video) Happy Raikoti | Latest PunjabI Song 2023 | New PunjabI Song 2023",
+    "artist": "Being Punjabi",
+    "duration": 301,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj234",
+    "hookStart": 140,
+    "hookEnd": 193
+  },
+  {
+    "yt": "05s6rnFoZzg",
+    "title": "New Punjabi Song 2022 : Chehra Masoom (Full Video) | Akhil Ft. Manni Sandhu | Latest Punjabi Song",
+    "artist": "PB 65",
+    "duration": 278,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj235",
+    "hookStart": 62,
+    "hookEnd": 131
+  },
+  {
+    "yt": "ABtCkLqP5jM",
+    "title": "Life - Akhil (Full Video) | Adah Sharma | New Punjabi Songs 2023 | Latest Punjabi Songs 2023",
+    "artist": "Folk N Funky",
+    "duration": 208,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj236",
+    "hookStart": 51,
+    "hookEnd": 119
+  },
+  {
+    "yt": "1lot4yJVa3g",
+    "title": "Karde Haan (Official Video) | AKHIL | Manni Sandhu | Akhil Song | Love Song  | Punjabi Romantic Song",
+    "artist": "Crown Records",
+    "duration": 220,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj237",
+    "hookStart": 91,
+    "hookEnd": 161
+  },
+  {
+    "yt": "S115R8T0zRE",
+    "title": "Mera A Ve Tu | Official Video | Prabh Gill | New Punjabi Songs 2026",
+    "artist": "Prabh Gill Music",
+    "duration": 210,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj238",
+    "hookStart": 32,
+    "hookEnd": 101
+  },
+  {
+    "yt": "GHUJjbOwe0k",
+    "title": "Pyaar Tere Da Assar | Full Audio Song | Prabh Gill | Jatinder Shah | Maninder Kailey | Speed Records",
+    "artist": "Speed Records",
+    "duration": 337,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj239",
+    "hookStart": 246,
+    "hookEnd": 308
+  },
+  {
+    "yt": "pLkW-BGqloU",
+    "title": "Prabh Gill - Mere Kol || Latest Punjabi Song 2015",
+    "artist": "Sony Music India",
+    "duration": 298,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj240",
+    "hookStart": 28,
+    "hookEnd": 76
+  },
+  {
+    "yt": "Jtzn9OQ20Vk",
+    "title": "Tareyaan De Des (Official Video) | Prabh Gill | Maninder Kailey | Desi Routz | Sukh Sanghera",
+    "artist": "Speed Records",
+    "duration": 251,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj241",
+    "hookStart": 107,
+    "hookEnd": 176
+  },
+  {
+    "yt": "AJTJTNP3WME",
+    "title": "Bacha - Prabh Gill (HD Video) | Disha Pandey | Latest Punjabi Songs 2023 | New Punjabi Songs 2023",
+    "artist": "Being Punjabi",
+    "duration": 305,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj242",
+    "hookStart": 50,
+    "hookEnd": 88
+  },
+  {
+    "yt": "0eukkJEcMNo",
+    "title": "Billi Akh (Official Video) | Prabh Gill | New Punjabi Song | Latest Punjabi Song | Speed Records",
+    "artist": "Speed Records",
+    "duration": 169,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj243",
+    "hookStart": 38,
+    "hookEnd": 107
+  },
+  {
+    "yt": "bW8zS8t5Ixg",
+    "title": "Desire | Prabh Gill | Raashi Sood | Latest Punjabi Songs | Saah Kose Kose Thode Khamoshe | Trending",
+    "artist": "Prabh Gill Music",
+    "duration": 223,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj244",
+    "hookStart": 81,
+    "hookEnd": 149
+  },
+  {
+    "yt": "cpQRNvFcwGY",
+    "title": "Pehli Vaar (Lyrical) | Prabh Gill | Latest Punjabi Songs 2020 | Speed Records",
+    "artist": "Speed Records",
+    "duration": 208,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj245",
+    "hookStart": 42,
+    "hookEnd": 110
+  },
+  {
+    "yt": "-MQBefJ8U4U",
+    "title": "Pyaar Tere Da Asar (8K Video) Amrinder Gill | Prabh Gill | New Punjabi Songs 2026",
+    "artist": "Speed Records",
+    "duration": 148,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj246",
+    "hookStart": 25,
+    "hookEnd": 95
+  },
+  {
+    "yt": "MU8EFIsVsSA",
+    "title": "One Wish | Ik Reejh | Prabh Gill | Desi Routz | Latest Punjabi Songs 2017 | Speed Records",
+    "artist": "Speed Records",
+    "duration": 264,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj247",
+    "hookStart": 66,
+    "hookEnd": 135
+  },
+  {
+    "yt": "q-Q6J7y0EcE",
+    "title": "Pyar (HD Video) | Prabh Gill | Jaani | B Praak | New Punjabi Songs 2025 | Latest Punjabi Songs 2025",
+    "artist": "PB 65",
+    "duration": 305,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj248",
+    "hookStart": 50,
+    "hookEnd": 98
+  },
+  {
+    "yt": "yD8mi4sw9Es",
+    "title": "Jo Dil Vich Thaan Ae Teri, Koi Hor Ni Lai Sakda | Prabh Gill New Punjabi Song 2020",
+    "artist": "Punjabi Hits",
+    "duration": 182,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj249",
+    "hookStart": 30,
+    "hookEnd": 99
+  },
+  {
+    "yt": "F491KFJ7aAw",
+    "title": "Dil Vich Thaan Song | Prabh Gill | Punjabi Song | Heartbreak Song",
+    "artist": "YRF",
+    "duration": 186,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj250",
+    "hookStart": 31,
+    "hookEnd": 100
+  },
+  {
+    "yt": "Yh1_JLw9CMg",
+    "title": "Mera Jee (Official Video) | Prabh Gill | Yaar Anmulle Returns | 27th March | New Punjabi Song 2020",
+    "artist": "Speed Records",
+    "duration": 237,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj251",
+    "hookStart": 120,
+    "hookEnd": 190
+  },
+  {
+    "yt": "0XCX8XQIuzQ",
+    "title": "Jionda Reh (Official Video) | Prabh Gill Ft. Sruishty Mann | Latest Punjabi Songs 2022",
+    "artist": "Prabh Gill Music",
+    "duration": 188,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj252",
+    "hookStart": 51,
+    "hookEnd": 89
+  },
+  {
+    "yt": "obSd9zqRrcE",
+    "title": "PRABH GILL : Naal Naal (Full Video) Gungun Bakshi | Fresh Punjabi Songs 2023 | Punjabi Romantic",
+    "artist": "White Hill Music",
+    "duration": 176,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj253",
+    "hookStart": 12,
+    "hookEnd": 81
+  },
+  {
+    "yt": "VXLbGXw91VE",
+    "title": "Bacha | Prabh Gill (Lyrical Video) | Disha Pandey | Latest Punjabi Song 2026 | New Punjabi Song 2026",
+    "artist": "Gehri Route",
+    "duration": 305,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj254",
+    "hookStart": 50,
+    "hookEnd": 88
+  },
+  {
+    "yt": "L2tICR1SwjE",
+    "title": "Teriyaan Deedaan (Official Video) | Parmish Verma | Prabh Gill | Latest Punjabi Songs 2023",
+    "artist": "Being Punjabi",
+    "duration": 195,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj255",
+    "hookStart": 12,
+    "hookEnd": 60
+  },
+  {
+    "yt": "V9tw4yMJ600",
+    "title": "Mainu Mangdi: Prabh Gill | Official Video Song | Desi Routz | Maninder Kailey | Latest Punjabi Songs",
+    "artist": "T-Series Apna Punjab",
+    "duration": 343,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj256",
+    "hookStart": 61,
+    "hookEnd": 131
+  },
+  {
+    "yt": "Tw2ezcnKacg",
+    "title": "Baitha Reh | Prabh Gill (official video) Latest Punjabi Song 2024 | New Punjabi Song 2024",
+    "artist": "Prabh Gill Music",
+    "duration": 235,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj257",
+    "hookStart": 105,
+    "hookEnd": 174
+  },
+  {
+    "yt": "3AwJ5TWkhO4",
+    "title": "Yaari Da Vasta Reloaded",
+    "artist": "Sharry Mann",
+    "duration": 288,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj258",
+    "hookStart": 58,
+    "hookEnd": 127
+  },
+  {
+    "yt": "LIG3Yl5pZ1Y",
+    "title": "Bhul Jayi Na (Full Song) | Sharry Maan | Latest Punjabi Song 2017 | Speed Records",
+    "artist": "Speed Records",
+    "duration": 240,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj259",
+    "hookStart": 62,
+    "hookEnd": 130
+  },
+  {
+    "yt": "Oi-UiPqAm1c",
+    "title": "Collage Wali GT Road ( Full Audio Song ) | Sharry Maan | Latest Punjabi Song 2016 | Speed Records",
+    "artist": "Speed Records",
+    "duration": 293,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj260",
+    "hookStart": 206,
+    "hookEnd": 275
+  },
+  {
+    "yt": "Kd57YHWqrsI",
+    "title": "Hostel Sharry Mann Video Song | Parmish Verma | Mista Baaz | New Punjabi Song 2017 | Punjabi Song",
+    "artist": "T-Series Apna Punjab",
+    "duration": 335,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj261",
+    "hookStart": 15,
+    "hookEnd": 84
+  },
+  {
+    "yt": "8QmNFo_jWSo",
+    "title": "Gumaan (Video) Sharry Maan  | DILWALE The Album | | Latest Punjabi Songs 2021",
+    "artist": "The Maple Music",
+    "duration": 343,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj262",
+    "hookStart": 174,
+    "hookEnd": 241
+  },
+  {
+    "yt": "B0f4xyZSfvU",
+    "title": "Kalla Chann | Sharry Mann | Full Official Video | RAYONE DHILLON | Blockbuster Song 2016",
+    "artist": "Yaar Anmulle Records",
+    "duration": 356,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj263",
+    "hookStart": 245,
+    "hookEnd": 314
+  },
+  {
+    "yt": "frBz1vyagpY",
+    "title": "Yaar Anmulle (Full Video) | Sharry Mann | Babbu | Latest Punjabi Songs 2026",
+    "artist": "Being Punjabi",
+    "duration": 261,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj264",
+    "hookStart": 21,
+    "hookEnd": 59
+  },
+  {
+    "yt": "0qimBipiCV8",
+    "title": "Dilwale (Official Video) Sharry Maan  | DILWALE The Album | Latest Punjabi Songs",
+    "artist": "The Maple Music",
+    "duration": 291,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj265",
+    "hookStart": 12,
+    "hookEnd": 82
+  },
+  {
+    "yt": "tR6XkXy-gjY",
+    "title": "Yankne (Official Video) | Sharry Maan | New Punjabi Song 2012 | Punjabi Songs | Speed Records",
+    "artist": "Speed Records",
+    "duration": 208,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj266",
+    "hookStart": 12,
+    "hookEnd": 81
+  },
+  {
+    "yt": "hheLRMkUdZ4",
+    "title": "Putt Mehlan De ( Official Video ) | Sharry Maan | STILL - Album | Latest Punjabi Songs 2023",
+    "artist": "The Maple Music",
+    "duration": 386,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj267",
+    "hookStart": 170,
+    "hookEnd": 239
+  },
+  {
+    "yt": "cFIZZ3zKRmE",
+    "title": "Pind",
+    "artist": "Sharry Mann",
+    "duration": 189,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj268",
+    "hookStart": 68,
+    "hookEnd": 138
+  },
+  {
+    "yt": "qLtQhWEAaZk",
+    "title": "Meri Zindagi (Official Video) | New Punjabi Song 2024 | Sharry Mann Ft: Mandy Takhar | Indian Hits",
+    "artist": "Indian Hits",
+    "duration": 198,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj269",
+    "hookStart": 48,
+    "hookEnd": 96
+  },
+  {
+    "yt": "4KOqzXHXsWI",
+    "title": "Disk Ch Kali (Full Official Video) | Sharry Mann | Latest Punjabi Song 2018 | Speed Records",
+    "artist": "Speed Records",
+    "duration": 219,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj270",
+    "hookStart": 29,
+    "hookEnd": 67
+  },
+  {
+    "yt": "Qd1Hmlzlefw",
+    "title": "Gediyaan | Sharry Maan feat. MistaBaaz | Deep Fateh | Jamie | Latest Punjabi Songs | Aarti Sharma",
+    "artist": "Times Music",
+    "duration": 244,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj271",
+    "hookStart": 164,
+    "hookEnd": 220
+  },
+  {
+    "yt": "tYME9OPEgko",
+    "title": "Chandigarh Waliye (Official Video) | Sharry Mann | Aate Di Chiri | Latest Punjabi Songs 2013",
+    "artist": "Speed Records",
+    "duration": 203,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj272",
+    "hookStart": 12,
+    "hookEnd": 82
+  },
+  {
+    "yt": "eQSiU3tLFsY",
+    "title": "Saade Aala (Full Song) | Sharry Mann | Mista Baaz | Punjabi Song | Ishtar Punjabi",
+    "artist": "Ishtar Punjabi",
+    "duration": 313,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj273",
+    "hookStart": 152,
+    "hookEnd": 219
+  },
+  {
+    "yt": "lKB2AoDopM4",
+    "title": "Sohne Mukhde Da (Official Video) | Sharry Mann | Aate Di Chiri  | Latest Punjabi Songs 2012",
+    "artist": "Speed Records",
+    "duration": 269,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj274",
+    "hookStart": 161,
+    "hookEnd": 229
+  },
+  {
+    "yt": "qGFmT1iIm2A",
+    "title": "P.U Diyan Yaarian (Full Song) Sharry Maan | Giftrulers | Jassi Lohka | Latest Punjabi Songs 2019",
+    "artist": "T-Series Apna Punjab",
+    "duration": 279,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj275",
+    "hookStart": 148,
+    "hookEnd": 218
+  },
+  {
+    "yt": "f2LI9TqnLAA",
+    "title": "Aatte Di Chiri (Full Audio Song) | Sharry Mann | Full Audio Song | Speed Records",
+    "artist": "Speed Records",
+    "duration": 395,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj276",
+    "hookStart": 249,
+    "hookEnd": 316
+  },
+  {
+    "yt": "Auw1qxPl1Qc",
+    "title": "Mulhajedaariyan (Official Video) | Gippy Grewal | Latest Punjabi Songs 2012 | Speed Records",
+    "artist": "Speed Records",
+    "duration": 267,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj277",
+    "hookStart": 136,
+    "hookEnd": 206
+  },
+  {
+    "yt": "0DXKq628kTU",
+    "title": "Gippy Grewal - Hathiyar feat Roach Killa Official Music Video",
+    "artist": "ChakdeyCom",
+    "duration": 230,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj278",
+    "hookStart": 55,
+    "hookEnd": 103
+  },
+  {
+    "yt": "Ti2pfgm6uos",
+    "title": "\"Phulkari Gippy Grewal\" (Full Song) | De De Gehra",
+    "artist": "T-Series Apna Punjab",
+    "duration": 188,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj279",
+    "hookStart": 45,
+    "hookEnd": 83
+  },
+  {
+    "yt": "UfctoaL1vrs",
+    "title": "HIK (LYRICAL VIDEO) - Gippy Grewal",
+    "artist": "Gippy Grewal",
+    "duration": 171,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj280",
+    "hookStart": 12,
+    "hookEnd": 74
+  },
+  {
+    "yt": "d65SF0Adh8o",
+    "title": "Daang  ( Full Audio Song ) | Gippy Grewal | Punjabi Audio Songs | Speed Punjabi",
+    "artist": "Speed Punjabi",
+    "duration": 285,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj281",
+    "hookStart": 109,
+    "hookEnd": 177
+  },
+  {
+    "yt": "1B0iZJtjHgo",
+    "title": "GIPPY GREWAL - FLOWER [Full Video] - HD 720p [www.DesiCutz.com]_(720p).mp4",
+    "artist": "MrGogigill",
+    "duration": 182,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj282",
+    "hookStart": 44,
+    "hookEnd": 92
+  },
+  {
+    "yt": "a1Nmb7OEpQA",
+    "title": "Desi Gaana || Surveen Chawla || Gippy Grewal || Latest Full Video",
+    "artist": "Lokdhun Punjabi",
+    "duration": 136,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj283",
+    "hookStart": 28,
+    "hookEnd": 76
+  },
+  {
+    "yt": "xT9VGEKTO2g",
+    "title": "Hik (Official Audio) Gippy Grewal | Kulshan Sandhu | Kabal Saroopwali | Latest Punjabi Song 2024",
+    "artist": "Gippy Grewal",
+    "duration": 174,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj284",
+    "hookStart": 12,
+    "hookEnd": 82
+  },
+  {
+    "yt": "7OaP_kufH0k",
+    "title": "90 - 90 Nabbe Nabbe - Gippy Grewal & Jasmine Sandlas | Sargun Mehta | Roopi Gill | New Song 2024",
+    "artist": "Speed Records",
+    "duration": 202,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj285",
+    "hookStart": 12,
+    "hookEnd": 81
+  },
+  {
+    "yt": "BMCmwN8v6ws",
+    "title": "91 Ya 92 (Official Video) | Gippy Grewal | Best Of Luck | New Punjabi Song 2013 | Speed Records",
+    "artist": "Speed Records",
+    "duration": 111,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj286",
+    "hookStart": 39,
+    "hookEnd": 99
+  },
+  {
+    "yt": "v6zvhVNWe-o",
+    "title": "Massi | Full Official Video | Singh v/s Kaur | Gippy Grewal | Surveen Chawla | Releasing 15 Feb 2013",
+    "artist": "Gippy Grewal",
+    "duration": 122,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj287",
+    "hookStart": 12,
+    "hookEnd": 73
+  },
+  {
+    "yt": "qnV9vgVKAa4",
+    "title": "Jhanjhar Song Video - Jihne Mera Dil Luteya | Gippy Grewal, Diljit Dosanjh & Neeru Bajwa",
+    "artist": "Tips Punjabi",
+    "duration": 164,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj288",
+    "hookStart": 108,
+    "hookEnd": 148
+  },
+  {
+    "yt": "oIgMjYZ6f_0",
+    "title": "Pind Nanke | 2012 MIRZA The Untold Story | Gippy Grewal | Yo Yo Honey Singh",
+    "artist": "Speed Records",
+    "duration": 274,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj289",
+    "hookStart": 113,
+    "hookEnd": 151
+  },
+  {
+    "yt": "OGGHKpV01cs",
+    "title": "OSCAR - Video Song | Kaptaan | Gippy Grewal feat. Badshah | Jaani, B Praak",
+    "artist": "Tips Official",
+    "duration": 217,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj290",
+    "hookStart": 146,
+    "hookEnd": 184
+  },
+  {
+    "yt": "k5Ls8pm7-Ho",
+    "title": "RAATAN KAALIYAAN | Gippy Grewal | Sargun Mehta | Simran Choudhary | Jatinder Shah | Happy Raikoti",
+    "artist": "Moviebox Record Label",
+    "duration": 162,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj291",
+    "hookStart": 52,
+    "hookEnd": 122
+  },
+  {
+    "yt": "-C6F0w3pcB0",
+    "title": "Kach Da Samaan | Lucky Di Unlucky Story | Full Official Music Video | Releasing 26th April 2013",
+    "artist": "Gippy Grewal",
+    "duration": 135,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj292",
+    "hookStart": 78,
+    "hookEnd": 126
+  },
+  {
+    "yt": "4_zW5rjY2IE",
+    "title": "Photo - Gippy Grewal | Official Video || Punjabi Song 2020",
+    "artist": "Panj-aab Records",
+    "duration": 175,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj293",
+    "hookStart": 62,
+    "hookEnd": 121
+  },
+  {
+    "yt": "IEEmJRcpEZs",
+    "title": "Marjawa - Gippy Grewal - Carry on Jatta",
+    "artist": "GIPPY GREWAL",
+    "duration": 226,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj294",
+    "hookStart": 54,
+    "hookEnd": 102
+  },
+  {
+    "yt": "haqjWXJOHH0",
+    "title": "Patt Lainge (Official Video)- Desi Rockstar 2 - Gippy Grewa Ft Neha Kakkar | Dr.Zeus | Speed Records",
+    "artist": "Speed Records",
+    "duration": 239,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj295",
+    "hookStart": 33,
+    "hookEnd": 103
+  },
+  {
+    "yt": "z61dsUw8rnM",
+    "title": "Fark (Full Video) | Gippy Grewal | Limited Edition | Desi Crew | Punjabi Songs | Humble Music",
+    "artist": "Humble Music",
+    "duration": 225,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj296",
+    "hookStart": 37,
+    "hookEnd": 106
+  },
+  {
+    "yt": "S0OMR1T6D40",
+    "title": "Chandi Di Dabbi (Mainu Sohneya) | Jatt James Bond | Gippy Grewal | Zareen Khan | New Punjabi Song",
+    "artist": "Speed Records",
+    "duration": 164,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj297",
+    "hookStart": 78,
+    "hookEnd": 147
+  },
+  {
+    "yt": "SiRI0tX8S_M",
+    "title": "Dholna (8K Video) B Praak | Qismat | Ammy Virk | Sargun Mehta | Jaani | New Punjabi Songs 2026",
+    "artist": "Speed Records",
+    "duration": 156,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj298",
+    "hookStart": 37,
+    "hookEnd": 85
+  },
+  {
+    "yt": "COGifdOP198",
+    "title": "B Praak : Bijliaan (Full Video) Jayy Randhawa - AvvySra - Latest Punjabi Songs 2025-New Punjabi Song",
+    "artist": "Flow Fire",
+    "duration": 199,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj299",
+    "hookStart": 42,
+    "hookEnd": 112
+  },
+  {
+    "yt": "x5nd2acYjXg",
+    "title": "Parindey | B Praak | Gippy Grewal, Sargun Mehta & Roopi Gill | Avvy Sra | Jatt Nuu Chudail Takri",
+    "artist": "Speed Records",
+    "duration": 208,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj300",
+    "hookStart": 92,
+    "hookEnd": 161
+  },
+  {
+    "yt": "ca-hzALjrcY",
+    "title": "Dil Diyan Gallan (Official Video)| B Praak| Gippy Grewal| Sargun Mehta| Jatinder Shah| Happy Raikoti",
+    "artist": "Moviebox Record Label",
+    "duration": 210,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj301",
+    "hookStart": 72,
+    "hookEnd": 141
+  },
+  {
+    "yt": "3iZMZETYTXE",
+    "title": "Sab Kuchh - Murshad - MOH | B Praak | Jaani | Gitaj B, Sargun Mehta | Jagdeep Sidhu | Tips Punjabi",
+    "artist": "Tips Punjabi",
+    "duration": 256,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj302",
+    "hookStart": 74,
+    "hookEnd": 144
+  },
+  {
+    "yt": "HYzwCiIsrHs",
+    "title": "Mohabbat : B Praak | Gurnam Bhullar | Isha Malviya | Ishqa'n De Lekhe | Latest Punjabi Song 2026",
+    "artist": "Speed Records and 2 more",
+    "duration": 203,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj303",
+    "hookStart": 21,
+    "hookEnd": 90
+  },
+  {
+    "yt": "X3KplECKDWo",
+    "title": "Paagla - Lyrical | Qismat 2 | B PRAAK | Ammy Virk | Sargun Mehta | Jaani | Asees Kaur",
+    "artist": "Tips Punjabi",
+    "duration": 272,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj304",
+    "hookStart": 150,
+    "hookEnd": 218
+  },
+  {
+    "yt": "ChHl6BUFSps",
+    "title": "Parindey (HD Video) | B Praak | Gippy Grewal, Sargun Mehta & Roopi Gill | New Punjabi Songs 2025",
+    "artist": "Folk N Funky",
+    "duration": 208,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj305",
+    "hookStart": 55,
+    "hookEnd": 123
+  },
+  {
+    "yt": "jus4xtwp790",
+    "title": "B Praak - Mal Mal (Lyric Video) | Jaani | Arvindr Khaira | Zohrajabeen",
+    "artist": "DM - Desi Melodies",
+    "duration": 269,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj306",
+    "hookStart": 146,
+    "hookEnd": 213
+  },
+  {
+    "yt": "C6f4JDGtfG0",
+    "title": "Ki Keya? | Ishqnama | Jai Randhhawa, Shehnaaz Gill | B Praak | Jaani | Arvvindr S Khaira | 24th July",
+    "artist": "Tips Punjabi and 3 more",
+    "duration": 199,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj307",
+    "hookStart": 52,
+    "hookEnd": 122
+  },
+  {
+    "yt": "eF0Qos8NnSA",
+    "title": "Salooq - Lyrical | MOH | B Praak | Jaani | Gitaj Bindrakhia, Sargun Mehta | Jagdeep Sidhu | Sad Song",
+    "artist": "Tips Punjabi",
+    "duration": 212,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj308",
+    "hookStart": 51,
+    "hookEnd": 121
+  },
+  {
+    "yt": "44TFvmgXPAA",
+    "title": "Mirzya | Ishqnama | Jai Randhhawa, Shehnaaz Gill | B Praak | Afsana Khan | Jaani",
+    "artist": "Tips Punjabi and Tips Official",
+    "duration": 248,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj309",
+    "hookStart": 39,
+    "hookEnd": 107
+  },
+  {
+    "yt": "YrUqw7uspKg",
+    "title": "Mann Bharrya (Full Song) | B Praak | Jaani | Himanshi Khurana | Arvindr Khaira | Punjabi Songs",
+    "artist": "Speed Records",
+    "duration": 276,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj310",
+    "hookStart": 142,
+    "hookEnd": 211
+  },
+  {
+    "yt": "QHJstKwI0Ic",
+    "title": "Mera Yaar (Full Video) LEKH | Gurnam Bhullar | Tania | B Praak | Jaani | Jagdeep Sidhu",
+    "artist": "Ishtar Punjabi",
+    "duration": 260,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj311",
+    "hookStart": 156,
+    "hookEnd": 214
+  },
+  {
+    "yt": "X4IalVuroMU",
+    "title": "Mazaa | B Praak | Jaani | Gurmeet Choudhary | Hansika Motwani | B Praak and Jaani Songs",
+    "artist": "Saregama Music",
+    "duration": 264,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj312",
+    "hookStart": 215,
+    "hookEnd": 254
+  },
+  {
+    "yt": "lVfVrqu1G0U",
+    "title": "B Praak | MAZAA |Jaani | Arvindr K | New Hindi Songs | Gurmeet | Hansika | Official Music Video",
+    "artist": "Saregama Music",
+    "duration": 281,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj313",
+    "hookStart": 141,
+    "hookEnd": 211
+  },
+  {
+    "yt": "j7xbShKdkw4",
+    "title": "Ki Keya - Lyrical | Ishqnama | Jai Randhhawa, Shehnaaz Gill | B Praak | Jaani | Arvvindr S Khaira",
+    "artist": "Tips Punjabi",
+    "duration": 194,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj314",
+    "hookStart": 52,
+    "hookEnd": 90
+  },
+  {
+    "yt": "q3_gY7Q1eYk",
+    "title": "Shaq (HD Video) | B Praak | Himanshi Khurana | Jaani | Arvindr Khaira | New Punjabi Songs 2025",
+    "artist": "PB 65",
+    "duration": 276,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj315",
+    "hookStart": 142,
+    "hookEnd": 190
+  },
+  {
+    "yt": "uq169Z4RLKM",
+    "title": "DEKHI JA - Parmish Verma - Harman Brar Ft. Kiran Bajwa | Victory Lap (Official Music Video)",
+    "artist": "Punjabi Radio",
+    "duration": 182,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj316",
+    "hookStart": 102,
+    "hookEnd": 152
+  },
+  {
+    "yt": "pLGRaZpNO5Y",
+    "title": "BRABUS (Official Video) Parmish Verma - Harman Brar Ft. Kiran Bajwa | VICTORY LAP",
+    "artist": "Punjabi Radio",
+    "duration": 260,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj317",
+    "hookStart": 57,
+    "hookEnd": 125
+  },
+  {
+    "yt": "K7zPAPQcp0o",
+    "title": "BEHJA - Parmish Verma Ft. MC Square | VICTORY LAP",
+    "artist": "Punjabi Radio",
+    "duration": 156,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj318",
+    "hookStart": 82,
+    "hookEnd": 142
+  },
+  {
+    "yt": "VmqIcbJo47o",
+    "title": "OFF LIMITS (OFFICIAL VIDEO) - PARMISH VERMA - BHUSHAN KUMAR",
+    "artist": "Punjabi Radio",
+    "duration": 121,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj319",
+    "hookStart": 23,
+    "hookEnd": 90
+  },
+  {
+    "yt": "zIvKigQ9cVY",
+    "title": "Rubicon Drill : Laddi Chahal (Official Video) | Parmish Verma | Gurlez Akhtar | EP - Forever",
+    "artist": "Punjabi Radio",
+    "duration": 190,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj320",
+    "hookStart": 12,
+    "hookEnd": 80
+  },
+  {
+    "yt": "5dYirJj0I9M",
+    "title": "Car Culture (Official Video) : PARMISH VERMA X Laddi Chahal X Gurlez Akhtar ft. Mahira Sharma",
+    "artist": "Punjabi Radio",
+    "duration": 210,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj321",
+    "hookStart": 12,
+    "hookEnd": 82
+  },
+  {
+    "yt": "muds1gFUTN8",
+    "title": "Aam Jahe Munde | Parmish Verma feat Pardhaan | Desi Crew | Laddi Chahal",
+    "artist": "Punjabi Radio",
+    "duration": 255,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj322",
+    "hookStart": 91,
+    "hookEnd": 161
+  },
+  {
+    "yt": "oekSvnsMa1A",
+    "title": "Parmish Verma | Ja Ve Ja (Official Video) | New Songs 2019 | Speed Records",
+    "artist": "Punjabi Radio",
+    "duration": 243,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj323",
+    "hookStart": 38,
+    "hookEnd": 98
+  },
+  {
+    "yt": "gaBA4-sBGyE",
+    "title": "FLEX AND FOLLOW UP (OFFICIAL VIDEO) | EP CORSA - PARMISH VERMA",
+    "artist": "Punjabi Radio",
+    "duration": 143,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj324",
+    "hookStart": 35,
+    "hookEnd": 104
+  },
+  {
+    "yt": "vnSp_E33Fuw",
+    "title": "PARMISH VERMA | SAB FADE JANGE (OFFICIAL VIDEO) | Desi Crew | Latest Punjabi Songs 2018",
+    "artist": "Punjabi Radio",
+    "duration": 264,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj325",
+    "hookStart": 21,
+    "hookEnd": 90
+  },
+  {
+    "yt": "ort_c6NHhjU",
+    "title": "Le Chakk Main Aa Gya - Parmish Verma (Official Video) Desi Crew | Juke Dock",
+    "artist": "Punjabi Radio",
+    "duration": 281,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj326",
+    "hookStart": 26,
+    "hookEnd": 96
+  },
+  {
+    "yt": "U65TWIP3mpQ",
+    "title": "Gaal Ni Kadni (Official Video) | Parmish Verma | Desi Crew | Superhit Punjabi Song | Speed Records",
+    "artist": "Punjabi Radio",
+    "duration": 254,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj327",
+    "hookStart": 129,
+    "hookEnd": 190
+  },
+  {
+    "yt": "aBNEUgcJCtQ",
+    "title": "DRIVE THRU - Parmish Verma ft Wazir Patar | Victory Lap (Official Music Video)",
+    "artist": "Punjabi Radio",
+    "duration": 168,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj328",
+    "hookStart": 83,
+    "hookEnd": 144
+  },
+  {
+    "yt": "3_jrHiKTMPU",
+    "title": "Shadgi | Parmish Verma | Laddi Chahal | MixSingh | @GringoEntertainmentsofficial",
+    "artist": "Punjabi Radio",
+    "duration": 218,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj329",
+    "hookStart": 90,
+    "hookEnd": 159
+  },
+  {
+    "yt": "XGmZz2uuA1g",
+    "title": "Parmish Verma - Ohi Munde (Aam Jehe Munde 2) | Official Video",
+    "artist": "Punjabi Radio",
+    "duration": 158,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj330",
+    "hookStart": 22,
+    "hookEnd": 92
+  },
+  {
+    "yt": "l2I6YClmhMA",
+    "title": "SUPERSTAR (Official Video): PARMISH VERMA Ft. Paradox",
+    "artist": "Punjabi Radio",
+    "duration": 228,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj331",
+    "hookStart": 56,
+    "hookEnd": 125
+  },
+  {
+    "yt": "DMl1YJyqEdo",
+    "title": "Shada (Full Video) | Parmish Verma | Desi Crew | Latest Punjabi Songs 2018",
+    "artist": "Punjabi Radio",
+    "duration": 254,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj332",
+    "hookStart": 175,
+    "hookEnd": 216
+  },
+  {
+    "yt": "rl7fS4IC4p4",
+    "title": "No Reason (Official Video) : Parmish Verma & GD 47",
+    "artist": "Punjabi Radio",
+    "duration": 237,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj333",
+    "hookStart": 137,
+    "hookEnd": 175
+  },
+  {
+    "yt": "ImWY7tbL7E0",
+    "title": "Parmish Verma : Time Is Money (Official Video)",
+    "artist": "Punjabi Radio",
+    "duration": 162,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj334",
+    "hookStart": 44,
+    "hookEnd": 113
+  },
+  {
+    "yt": "ud3KS0hbcVY",
+    "title": "Parmish Verma | Jab Hum Padheya Karte The (Official Video) | Desi Crew | Latest Punjabi Songs 2020",
+    "artist": "Punjabi Radio",
+    "duration": 230,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj335",
+    "hookStart": 132,
+    "hookEnd": 177
+  },
+  {
+    "yt": "s69TD86kH5E",
+    "title": "Khulle Kharche | Parmish Verma | Raftaar | Prince Narula | Yuvika Chaudhary | Punjabi Song",
+    "artist": "Punjabi Radio",
+    "duration": 214,
+    "vibes": [
+      "punjabi-radio"
+    ],
+    "id": "pdj336",
+    "hookStart": 123,
+    "hookEnd": 172
+  }
+]

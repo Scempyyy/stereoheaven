@@ -901,9 +901,9 @@
     state.postQueueLoading = true;
     if (state.overlay === 'Queue') render();
     try {
-      const isNoisyLabel = /studios|records|t-series|vlogs|official|channel|entertainment/i.test(cleanArtist) || !cleanArtist || cleanArtist === 'YouTube';
+      const isNoisyLabel = /studios|records|t-series|vlogs|official|channel|entertainment/i.test(cleanArtist) || !cleanArtist || cleanArtist === 'YouTube' || cleanArtist.toLowerCase() === 'unknown';
       const mixHint = (state.route === 'playlist' && state.mix?.title && !/imported|cloud/i.test(state.mix.title)) ? state.mix.title : '';
-      const q1 = !isNoisyLabel ? cleanArtist : (cleanTitle || mixHint || 'Desi Hip Hop');
+      const q1 = !isNoisyLabel ? cleanArtist : (mixHint || `${cleanTitle} song` || 'Desi Hip Hop');
       const [r1, r2] = await Promise.all([
         fetch(`${API_BASE}/api/music/search?q=${encodeURIComponent(q1)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null),
         (!isNoisyLabel && cleanTitle)
@@ -922,6 +922,7 @@
       });
       const seen = new Set([anchor.yt, state.current?.yt, ...state.queue.map(q => q.yt)].filter(Boolean));
       const seenNames = new Set([(anchor.title || '').toLowerCase(), (state.current?.title || '').toLowerCase()]);
+      const cleanTitleLow = cleanTitle.toLowerCase();
       const clean = [];
       const spamRe = /\(official\s*video\)|full\s*video|latest\s*punjabi\s*songs|@\w+/i;
       for (const tr of list) {
@@ -929,6 +930,7 @@
         if (spamRe.test(tr.title) && clean.length >= 2) continue;
         const tn = tr.title.toLowerCase();
         if (seenNames.has(tn)) continue;
+        if (cleanTitleLow.length >= 4 && tn.includes(cleanTitleLow)) continue;
         if (tr.yt && seen.has(tr.yt)) continue;
         if (tr.yt) seen.add(tr.yt);
         seenNames.add(tn);
@@ -979,7 +981,7 @@
     const pool = getPool();
     const idx = pool.findIndex(x => (x.yt && x.yt === state.current?.yt) || x.title === state.current?.title);
     const atPlaylistEnd = pool.length <= 1 || (state.repeatMode === 0 && idx === pool.length - 1);
-    if (dir > 0 && (state.shuffleMode === 2 || atPlaylistEnd || (state.autoVibe && (state.route === 'search' || state.route === 'home')))) {
+    if (dir > 0 && (state.shuffleMode === 2 || atPlaylistEnd || state.route === 'search' || (state.autoVibe && state.route === 'home'))) {
       let taste = getAutoMixCandidates();
       if (!taste.length) {
         await fetchPostQueueRecs(true);
@@ -1407,8 +1409,14 @@
     }
     if (f === 'All' || f === 'Playlists') {
       if (isOwner) {
-        PRIVATE_PLS.forEach(p => {
-          rows.push(`<button class="lib-row" data-unlock-pl="${p}"><div class="lib-art">${icon('library', 22)}</div><div class="lib-meta"><strong>${esc(p)}</strong><small><span class="lib-pin">📌</span> Private Playlist • rootscempyy</small></div></button>`);
+        const unlockedMap = getUnlockedMap();
+        let plThumbs = {};
+        try { plThumbs = JSON.parse(localStorage.getItem('scempyy_pl_thumbs') || '{}'); } catch {}
+        PRIVATE_PLS.forEach((p, pi) => {
+          const cached = unlockedMap[p] || plThumbs[p] || [];
+          const fallbackPool = (p === 'dhhontop' ? baseTracks : punjabiTracks);
+          const artList = cached.length ? cached : fallbackPool.slice(pi * 4, pi * 4 + 4);
+          rows.push(`<button class="lib-row" data-unlock-pl="${p}"><div class="lib-art">${artFor(artList)}</div><div class="lib-meta"><strong>${esc(p)}</strong><small><span class="lib-pin">📌</span> Private Playlist • rootscempyy</small></div></button>`);
         });
       }
       orderedPls.forEach(n => {
@@ -2815,6 +2823,7 @@
           state.overlay = '';
           state.mix = { title: name, subtitle: 'Protected Playlist', image: thumbOf((d.tracks || [])[0]), tag: 'UNLOCKED' };
           state.mixTracks = d.tracks || [];
+          try { const pt = JSON.parse(localStorage.getItem('scempyy_pl_thumbs') || '{}'); pt[name] = (d.tracks || []).slice(0, 4); localStorage.setItem('scempyy_pl_thumbs', JSON.stringify(pt)); } catch {}
           openRoute('playlist');
           toast(`Unlocked ${name}`);
         } else {

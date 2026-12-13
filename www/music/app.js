@@ -2300,7 +2300,13 @@
       state.authMode = target.dataset.authMode; state.acctErr = ''; state.acctMsg = ''; render(); return;
     }
     if (target.hasAttribute('data-toggle-pw')) {
-      state.showPw = !state.showPw; render(); return;
+      state.showPw = !state.showPw;
+      ['auth-p', 'cp-cur', 'cp-new', 'fp-new-pw'].forEach(id => {
+        const inp = document.getElementById(id);
+        if (inp) inp.type = state.showPw ? 'text' : 'password';
+      });
+      app.querySelectorAll('[data-toggle-pw]').forEach(b => { b.textContent = state.showPw ? 'Hide' : 'Show'; });
+      return;
     }
     if (target.hasAttribute('data-continue-guest')) {
       localStorage.setItem('scempyy_auth_seen', '1');

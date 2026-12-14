@@ -293,6 +293,14 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public void setSleepEndOfTrack(boolean enabled) {
+            Intent i = new Intent(MainActivity.this, MediaPlaybackService.class);
+            i.setAction(MediaPlaybackService.ACTION_SET_SLEEP_EOT);
+            i.putExtra("enabled", enabled);
+            startService(i);
+        }
+
+        @JavascriptInterface
         public void saveAuth(String token, String username, String email) {
             getSharedPreferences("ScempyyAuthPrefs", MODE_PRIVATE).edit()
                     .putString("token", token != null ? token : "")

@@ -211,6 +211,7 @@
         localStorage.setItem('scempyy_user_token', state.userToken);
       }
     } catch {}
+    try { if (typeof syncNativeQueue === 'function') syncNativeQueue(); } catch {}
   };
 
   const _ymNow = () => new Date().toISOString().slice(0, 7);
@@ -576,12 +577,31 @@
       try { window.ScempyyNativeMedia.updatePlayback(Boolean(state.playing), Number(state.curTime || 0), Number(state.durTime || 0)); } catch {}
     }
   };
+  let shuffledPoolOrder = [];
+  let shuffledPoolSig = '';
+  const getNextFromPool = () => {
+    const pool = getPool();
+    if (!pool.length) return [];
+    if (state.shuffleMode) {
+      const pSig = `${state.mix?.title || ''}|${pool.length}|${pool[0]?.title || ''}|${state.shuffleMode}`;
+      if (pSig !== shuffledPoolSig || !shuffledPoolOrder.length) {
+        shuffledPoolOrder = pool.slice();
+        for (let i = shuffledPoolOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffledPoolOrder[i], shuffledPoolOrder[j]] = [shuffledPoolOrder[j], shuffledPoolOrder[i]];
+        }
+        shuffledPoolSig = pSig;
+      }
+      return shuffledPoolOrder.filter(x => x && !isSameTrack(x, state.current) && !state.queue.some(q => isSameTrack(q, x)));
+    }
+    const idx = pool.findIndex(x => isSameTrack(x, state.current));
+    return (idx >= 0 ? pool.slice(idx + 1) : pool).filter(x => x && !isSameTrack(x, state.current) && !state.queue.some(q => isSameTrack(q, x)));
+  };
+  let lastNativeQueueSig = '';
   const syncNativeQueue = () => {
     if (!window.ScempyyNativeMedia?.setNativeQueue) return;
     try {
-      const pool = getPool();
-      const idx = pool.findIndex(x => (x.yt && x.yt === state.current?.yt) || x.title === state.current?.title);
-      const nextPool = (idx >= 0 ? [...pool.slice(idx + 1), ...pool.slice(0, idx)] : pool).filter(x => x && x.title !== state.current?.title);
+      const nextPool = getNextFromPool();
       const combined = [state.current, ...state.queue, ...nextPool, ...getAutoMixCandidates()].filter(Boolean);
       const seen = new Set();
       const uniq = [];
@@ -592,6 +612,9 @@
         uniq.push(tr);
         if (uniq.length >= 25) break;
       }
+      const sig = uniq.map(tr => tr.yt || `${tr.title}|${tr.artist}`).join('|');
+      if (sig === lastNativeQueueSig) return;
+      lastNativeQueueSig = sig;
       window.__scempyyNativeQueueList = uniq;
       const payload = uniq.map(tr => ({
         title: tr.title || 'Track',
@@ -612,11 +635,21 @@
     else if (act === 'sync_native_track') {
       const tr = (window.__scempyyNativeQueueList || [])[Number(posMs || 0)];
       if (tr) {
+        state.queue = state.queue.filter(q => !isSameTrack(q, tr));
         state.current = { ...tr, image: thumbOf(tr) };
         state.curTime = 0; state.durTime = Number(tr.dur || 0); state.playing = true; state.userWantedPlay = true;
+        state.history = state.history.filter(h => !isSameTrack(h, tr));
+        state.history.push(state.current);
         fetchLyrics(state.current);
+        saveLocal();
         render();
       }
+    } else if (act === 'sleep_stop') {
+      state.sleepEndOfTrack = false;
+      state.playing = false;
+      state.userWantedPlay = false;
+      updatePlayerLive();
+      toast('Sleep Timer: Stopped after track');
     } else if (act === 'ended') { nativeStreamActive = false; onTrackEnded(); }
     else if (act === 'native_error') {
       nativeStreamActive = false;
@@ -1135,14 +1168,16 @@
     const pool = getPool();
     const idx = pool.findIndex(x => isSameTrack(x, state.current));
     if (state.shuffleMode === 1 && pool.length > 1) {
-      let candidates = pool.filter(x => !isSameTrack(x, state.current) && !shuffledSeen.has(trackKey(x)));
+      let candidates = getNextFromPool().filter(x => !shuffledSeen.has(trackKey(x)));
       if (!candidates.length) {
         shuffledSeen.clear();
         if (state.current) shuffledSeen.add(trackKey(state.current));
-        candidates = pool.filter(x => !isSameTrack(x, state.current));
+        shuffledPoolSig = '';
+        candidates = getNextFromPool();
       }
       if (candidates.length) {
-        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        const pick = candidates[0];
+        shuffledPoolOrder = shuffledPoolOrder.filter(x => !isSameTrack(x, pick));
         playTrackObj(pick, true, 1);
         return;
       }
@@ -1171,8 +1206,10 @@
     if (state.sleepEndOfTrack) {
       state.sleepEndOfTrack = false;
       state.playing = false;
+      state.userWantedPlay = false;
       stopYt();
       activeDeck.pause();
+      try { window.ScempyyNativeMedia?.pauseNative?.(); } catch {}
       updatePlayerLive();
       toast('Sleep Timer: Stopped after track');
       return;
@@ -1816,9 +1853,7 @@
       const anchor = getQueueAnchor();
       const pq = getAutoMixCandidates();
       window.__scempyyPostQueue = pq;
-      const pool = getPool();
-      const curIdx = pool.findIndex(x => isSameTrack(x, state.current));
-      const nextFromPool = (curIdx >= 0 ? pool.slice(curIdx + 1) : pool).filter(x => !isSameTrack(x, state.current)).slice(0, 8);
+      const nextFromPool = getNextFromPool().slice(0, 8);
       window.__scempyyNextPool = nextFromPool;
       const fromName = state.mix?.title || (state.route === 'library' ? 'Liked Songs' : 'Current Mix');
       const nextFromHtml = nextFromPool.length ? `<div style="margin-top:16px;border-top:1px solid #26252e;padding-top:14px;"><div class="section-kicker" style="margin-bottom:8px;">NEXT FROM · ${esc(fromName.toUpperCase())}</div><div class="studio-list">${nextFromPool.map((t, i) => `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#16161c;border:1px solid #24232c;border-radius:8px;"><img src="${esc(thumbOf(t))}" alt="" style="width:36px;height:36px;border-radius:4px;object-fit:cover;flex-shrink:0;"><button data-nextpool-play="${i}" style="flex:1;text-align:left;background:none;border:0;color:inherit;cursor:pointer;padding:0;min-width:0;"><strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(t.title)}</strong><small style="color:#96919c;">${esc(t.artist)}</small></button></div>`).join('')}</div></div>` : '';
@@ -2263,16 +2298,21 @@
     }
     if (target.hasAttribute('data-sleep-eot')) {
       clearTimeout(state.sleepTimerId); state.sleepEndAt = 0; state.sleepEndOfTrack = true;
+      try { window.ScempyyNativeMedia?.setSleepEndOfTrack?.(true); } catch {}
       state.overlay = ''; render(); toast('Sleep Timer: Stops after current track'); return;
     }
     if (target.dataset.sleepMin !== undefined) {
       const mins = Number(target.dataset.sleepMin);
       clearTimeout(state.sleepTimerId); state.sleepEndOfTrack = false;
+      try { window.ScempyyNativeMedia?.setSleepEndOfTrack?.(false); } catch {}
       if (!mins) { state.sleepEndAt = 0; toast('Sleep Timer OFF'); }
       else {
         state.sleepEndAt = Date.now() + mins * 60000;
         state.sleepTimerId = setTimeout(() => {
-          state.sleepEndAt = 0; state.playing = false; stopYt(); activeDeck.pause(); updatePlayerLive();
+          state.sleepEndAt = 0; state.playing = false; state.userWantedPlay = false;
+          stopYt(); activeDeck.pause();
+          try { window.ScempyyNativeMedia?.pauseNative?.(); } catch {}
+          updatePlayerLive();
           toast('Sleep Timer ended');
         }, mins * 60000);
         toast(`Sleep Timer: ${mins} minutes`);
@@ -2334,6 +2374,7 @@
     if (target.hasAttribute('data-play-toggle')) { togglePlay(); return; }
     if (target.hasAttribute('data-shuffle')) {
       state.shuffleMode = (state.shuffleMode + 1) % 3;
+      shuffledPoolSig = '';
       saveLocal(); render();
       toast(['Shuffle OFF', 'Shuffle: Playlist', 'Shuffle: Taste Mix'][state.shuffleMode]);
       return;

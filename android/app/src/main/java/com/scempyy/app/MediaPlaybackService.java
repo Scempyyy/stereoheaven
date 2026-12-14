@@ -56,6 +56,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
     public static final String ACTION_CMD_PLAY_PAUSE = "com.scempyy.app.ACTION_CMD_PLAY_PAUSE";
     public static final String ACTION_CMD_NEXT = "com.scempyy.app.ACTION_CMD_NEXT";
     public static final String ACTION_CMD_PREV = "com.scempyy.app.ACTION_CMD_PREV";
+    public static final String ACTION_SET_SLEEP_EOT = "com.scempyy.app.ACTION_SET_SLEEP_EOT";
     public static final String ACTION_STOP = "com.scempyy.app.ACTION_STOP";
 
     private MediaSessionCompat mediaSession;
@@ -71,6 +72,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
     private android.media.MediaPlayer nativePlayer;
     private boolean nativePrepared = false;
     private volatile boolean nativeShouldPlay = true;
+    private volatile boolean sleepEndOfTrack = false;
     private float nativeVolume = 0.9f;
     private float nativeSpeed = 1.0f;
     private long pendingSeekMs = 0L;
@@ -396,6 +398,9 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
                 nativeQueueIndex = Math.max(0, Math.min(idx, Math.max(0, nativeQueue.size() - 1)));
                 break;
             }
+            case ACTION_SET_SLEEP_EOT:
+                sleepEndOfTrack = intent.getBooleanExtra("enabled", false);
+                break;
             case ACTION_CMD_PLAY_PAUSE:
                 if (nativePlayer != null) { if (currentIsPlaying) nativePause(); else nativePlay(); }
                 else MainActivity.dispatchMediaAction(currentIsPlaying ? "pause" : "play", 0);
@@ -477,6 +482,15 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
                 if (player != nativePlayer) return;
                 currentIsPlaying = false;
                 focusHandler.removeCallbacks(nativeTickRunnable);
+                if (sleepEndOfTrack) {
+                    sleepEndOfTrack = false;
+                    nativeShouldPlay = false;
+                    currentPositionMs = 0L;
+                    updatePlaybackState();
+                    showNotification();
+                    MainActivity.dispatchMediaAction("sleep_stop", 0);
+                    return;
+                }
                 updatePlaybackState();
                 if (!nativeQueue.isEmpty()) {
                     nativeSkip(1);

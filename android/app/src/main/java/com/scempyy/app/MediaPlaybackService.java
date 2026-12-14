@@ -52,6 +52,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
     public static final String ACTION_SEEK_NATIVE = "com.scempyy.app.ACTION_SEEK_NATIVE";
     public static final String ACTION_SET_VOL_NATIVE = "com.scempyy.app.ACTION_SET_VOL_NATIVE";
     public static final String ACTION_SET_SPEED_NATIVE = "com.scempyy.app.ACTION_SET_SPEED_NATIVE";
+    public static final String ACTION_SET_QUEUE = "com.scempyy.app.ACTION_SET_QUEUE";
     public static final String ACTION_CMD_PLAY_PAUSE = "com.scempyy.app.ACTION_CMD_PLAY_PAUSE";
     public static final String ACTION_CMD_NEXT = "com.scempyy.app.ACTION_CMD_NEXT";
     public static final String ACTION_CMD_PREV = "com.scempyy.app.ACTION_CMD_PREV";
@@ -64,6 +65,8 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
     private PowerManager.WakeLock wakeLock;
     private WifiManager.WifiLock wifiLock;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final List<org.json.JSONObject> nativeQueue = new ArrayList<>();
+    private int nativeQueueIndex = 0;
 
     private android.media.MediaPlayer nativePlayer;
     private boolean nativePrepared = false;
@@ -201,34 +204,39 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
         mediaSession.setCallback(new MediaSessionCompat.Callback() {
             @Override
             public void onPlay() {
-                MainActivity.dispatchMediaAction("play", 0);
+                if (nativePlayer != null) nativePlay();
+                else MainActivity.dispatchMediaAction("play", 0);
             }
 
             @Override
             public void onPause() {
-                MainActivity.dispatchMediaAction("pause", 0);
+                if (nativePlayer != null) nativePause();
+                else MainActivity.dispatchMediaAction("pause", 0);
             }
 
             @Override
             public void onSkipToNext() {
-                MainActivity.dispatchMediaAction("next", 0);
+                if (!nativeQueue.isEmpty()) nativeSkip(1);
+                else MainActivity.dispatchMediaAction("next", 0);
             }
 
             @Override
             public void onSkipToPrevious() {
-                MainActivity.dispatchMediaAction("prev", 0);
+                if (!nativeQueue.isEmpty()) nativeSkip(-1);
+                else MainActivity.dispatchMediaAction("prev", 0);
             }
 
             @Override
             public void onSeekTo(long pos) {
-                MainActivity.dispatchMediaAction("seek", pos);
+                if (nativePlayer != null) nativeSeek(pos);
+                else MainActivity.dispatchMediaAction("seek", pos);
             }
 
             @Override
             public void onPlayFromMediaId(String mediaId, Bundle extras) {
-                if ("aa_next".equals(mediaId)) MainActivity.dispatchMediaAction("next", 0);
-                else if ("aa_prev".equals(mediaId)) MainActivity.dispatchMediaAction("prev", 0);
-                else MainActivity.dispatchMediaAction("play", 0);
+                if ("aa_next".equals(mediaId)) { if (!nativeQueue.isEmpty()) nativeSkip(1); else MainActivity.dispatchMediaAction("next", 0); }
+                else if ("aa_prev".equals(mediaId)) { if (!nativeQueue.isEmpty()) nativeSkip(-1); else MainActivity.dispatchMediaAction("prev", 0); }
+                else { if (nativePlayer != null) nativePlay(); else MainActivity.dispatchMediaAction("play", 0); }
             }
 
             @Override
@@ -366,14 +374,33 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
                     } catch (Exception ignored) {}
                 }
                 break;
+            case ACTION_SET_QUEUE: {
+                String qJson = intent.getStringExtra("queueJson");
+                int idx = intent.getIntExtra("currentIndex", 0);
+                nativeQueue.clear();
+                if (qJson != null && !qJson.isEmpty()) {
+                    try {
+                        org.json.JSONArray arr = new org.json.JSONArray(qJson);
+                        for (int k = 0; k < arr.length(); k++) {
+                            org.json.JSONObject obj = arr.optJSONObject(k);
+                            if (obj != null) nativeQueue.add(obj);
+                        }
+                    } catch (Exception ignored) {}
+                }
+                nativeQueueIndex = Math.max(0, Math.min(idx, Math.max(0, nativeQueue.size() - 1)));
+                break;
+            }
             case ACTION_CMD_PLAY_PAUSE:
-                MainActivity.dispatchMediaAction(currentIsPlaying ? "pause" : "play", 0);
+                if (nativePlayer != null) { if (currentIsPlaying) nativePause(); else nativePlay(); }
+                else MainActivity.dispatchMediaAction(currentIsPlaying ? "pause" : "play", 0);
                 break;
             case ACTION_CMD_NEXT:
-                MainActivity.dispatchMediaAction("next", 0);
+                if (!nativeQueue.isEmpty()) nativeSkip(1);
+                else MainActivity.dispatchMediaAction("next", 0);
                 break;
             case ACTION_CMD_PREV:
-                MainActivity.dispatchMediaAction("prev", 0);
+                if (!nativeQueue.isEmpty()) nativeSkip(-1);
+                else MainActivity.dispatchMediaAction("prev", 0);
                 break;
             case ACTION_STOP:
                 releaseNativePlayer();
@@ -445,7 +472,11 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
                 currentIsPlaying = false;
                 focusHandler.removeCallbacks(nativeTickRunnable);
                 updatePlaybackState();
-                MainActivity.dispatchMediaAction("ended", 0);
+                if (!nativeQueue.isEmpty()) {
+                    nativeSkip(1);
+                } else {
+                    MainActivity.dispatchMediaAction("ended", 0);
+                }
             });
             mp.setOnErrorListener((player, what, extra) -> {
                 if (player == nativePlayer) {
@@ -459,6 +490,130 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
             mp.prepareAsync();
         } catch (Exception e) {
             MainActivity.dispatchMediaAction("native_error", 0);
+        }
+    }
+
+    private void nativePlay() {
+        nativeShouldPlay = true;
+        if (nativePlayer != null && nativePrepared) {
+            try {
+                requestAudioFocus();
+                nativePlayer.start();
+                currentIsPlaying = true;
+                focusHandler.removeCallbacks(nativeTickRunnable);
+                focusHandler.postDelayed(nativeTickRunnable, 200);
+            } catch (Exception ignored) {}
+        }
+        handleLocksAndFocus();
+        updatePlaybackState();
+        showNotification();
+        MainActivity.dispatchMediaTick(currentPositionMs, currentDurationMs, currentIsPlaying);
+        MainActivity.dispatchMediaAction("play_sync", 0);
+    }
+
+    private void nativePause() {
+        nativeShouldPlay = false;
+        if (nativePlayer != null && nativePrepared) {
+            try {
+                if (nativePlayer.isPlaying()) nativePlayer.pause();
+                currentPositionMs = Math.max(0L, nativePlayer.getCurrentPosition());
+            } catch (Exception ignored) {}
+        }
+        currentIsPlaying = false;
+        focusHandler.removeCallbacks(nativeTickRunnable);
+        handleLocksAndFocus();
+        updatePlaybackState();
+        showNotification();
+        MainActivity.dispatchMediaTick(currentPositionMs, currentDurationMs, false);
+        MainActivity.dispatchMediaAction("pause_sync", 0);
+    }
+
+    private void nativeSeek(long posMs) {
+        long seekMs = Math.max(0L, posMs);
+        pendingSeekMs = seekMs;
+        currentPositionMs = seekMs;
+        if (nativePlayer != null && nativePrepared) {
+            try { nativePlayer.seekTo((int) seekMs); } catch (Exception ignored) {}
+        }
+        updatePlaybackState();
+        MainActivity.dispatchMediaTick(currentPositionMs, currentDurationMs, currentIsPlaying);
+    }
+
+    private void nativeSkip(int dir) {
+        if (nativeQueue.isEmpty()) {
+            MainActivity.dispatchMediaAction(dir > 0 ? "next" : "prev", 0);
+            return;
+        }
+        nativeQueueIndex = (nativeQueueIndex + dir + nativeQueue.size()) % nativeQueue.size();
+        org.json.JSONObject tr = nativeQueue.get(nativeQueueIndex);
+        currentTitle = safeStr(tr.optString("title"), "STEREOHEAVEN");
+        currentArtist = safeStr(tr.optString("artist"), "STEREOHEAVEN");
+        String artUrl = safeStr(tr.optString("artUrl"), "");
+        currentDurationMs = Math.max(0L, Math.round(tr.optDouble("dur", 0.0) * 1000.0));
+        pendingSeekMs = 0L;
+        currentPositionMs = 0L;
+        nativeShouldPlay = true;
+        currentIsPlaying = true;
+        handleLocksAndFocus();
+        updateMediaSessionMetadata();
+        updatePlaybackState();
+        showNotification();
+        if (!artUrl.isEmpty() && !artUrl.equals(currentArtUrl)) {
+            currentArtUrl = artUrl;
+            currentArtBitmap = null;
+            fetchArtworkAsync(artUrl);
+        }
+        MainActivity.dispatchMediaAction("sync_native_track", nativeQueueIndex);
+        final int targetIdx = nativeQueueIndex;
+        executor.execute(() -> {
+            String streamUrl = resolveStreamUrlNative(tr);
+            focusHandler.post(() -> {
+                if (nativeQueueIndex == targetIdx && nativeShouldPlay && streamUrl != null && !streamUrl.isEmpty()) {
+                    startNativeStream(streamUrl);
+                }
+            });
+        });
+    }
+
+    private String resolveStreamUrlNative(org.json.JSONObject tr) {
+        String direct = tr.optString("streamUrl", "");
+        if (!direct.isEmpty() && direct.startsWith("https://")) return direct;
+        String title = tr.optString("title", "");
+        String artist = tr.optString("artist", "");
+        String yt = tr.optString("yt", "");
+        try {
+            String q = java.net.URLEncoder.encode((title + " " + artist).trim(), "UTF-8");
+            URL u = new URL("https://jiosaavn-api-privatecvc2.vercel.app/search/songs?query=" + q + "&limit=3");
+            HttpURLConnection c = (HttpURLConnection) u.openConnection();
+            c.setRequestProperty("User-Agent", "Mozilla/5.0");
+            c.setConnectTimeout(5000);
+            c.setReadTimeout(5000);
+            if (c.getResponseCode() == 200) {
+                java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream()));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+                br.close();
+                org.json.JSONObject d = new org.json.JSONObject(sb.toString());
+                org.json.JSONArray res = d.optJSONObject("data") != null ? d.optJSONObject("data").optJSONArray("results") : null;
+                if (res != null && res.length() > 0) {
+                    org.json.JSONArray dls = res.getJSONObject(0).optJSONArray("downloadUrl");
+                    if (dls != null && dls.length() > 0) {
+                        org.json.JSONObject last = dls.getJSONObject(dls.length() - 1);
+                        String link = last.optString("link", last.optString("url", ""));
+                        if (link.startsWith("https://")) return link;
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        String realYt = (!yt.startsWith("sp:") && !yt.startsWith("js:")) ? yt : "";
+        try {
+            return "https://scempyy-cloud-backend.onrender.com/api/music/stream?yt="
+                    + java.net.URLEncoder.encode(realYt, "UTF-8")
+                    + "&title=" + java.net.URLEncoder.encode(title, "UTF-8")
+                    + "&artist=" + java.net.URLEncoder.encode(artist, "UTF-8");
+        } catch (Exception e) {
+            return "";
         }
     }
 

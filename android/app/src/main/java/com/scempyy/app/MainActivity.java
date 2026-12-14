@@ -193,6 +193,15 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public void setNativeQueue(String queueJson, int currentIndex) {
+            Intent i = new Intent(MainActivity.this, MediaPlaybackService.class);
+            i.setAction(MediaPlaybackService.ACTION_SET_QUEUE);
+            i.putExtra("queueJson", queueJson);
+            i.putExtra("currentIndex", currentIndex);
+            startPlaybackServiceCompat(i);
+        }
+
+        @JavascriptInterface
         public void pauseNative() {
             Intent i = new Intent(MainActivity.this, MediaPlaybackService.class);
             i.setAction(MediaPlaybackService.ACTION_PAUSE_NATIVE);

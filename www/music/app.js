@@ -557,10 +557,48 @@
       try { window.ScempyyNativeMedia.updatePlayback(Boolean(state.playing), Number(state.curTime || 0), Number(state.durTime || 0)); } catch {}
     }
   };
+  const syncNativeQueue = () => {
+    if (!window.ScempyyNativeMedia?.setNativeQueue) return;
+    try {
+      const pool = getPool();
+      const idx = pool.findIndex(x => (x.yt && x.yt === state.current?.yt) || x.title === state.current?.title);
+      const nextPool = (idx >= 0 ? [...pool.slice(idx + 1), ...pool.slice(0, idx)] : pool).filter(x => x && x.title !== state.current?.title);
+      const combined = [state.current, ...state.queue, ...nextPool, ...getAutoMixCandidates()].filter(Boolean);
+      const seen = new Set();
+      const uniq = [];
+      for (const tr of combined) {
+        const k = (tr.yt || `${tr.title}|${tr.artist}`).toLowerCase();
+        if (seen.has(k)) continue;
+        seen.add(k);
+        uniq.push(tr);
+        if (uniq.length >= 25) break;
+      }
+      window.__scempyyNativeQueueList = uniq;
+      const payload = uniq.map(tr => ({
+        title: tr.title || 'Track',
+        artist: tr.artist || 'STEREOHEAVEN',
+        artUrl: thumbOf(tr),
+        yt: tr.yt || '',
+        dur: Number(tr.dur || tr.duration || 0),
+        streamUrl: tr.stream_url || ''
+      }));
+      window.ScempyyNativeMedia.setNativeQueue(JSON.stringify(payload), 0);
+    } catch {}
+  };
   window.__nativeMediaAction = (act, posMs) => {
     if (act === 'play') togglePlay(true);
     else if (act === 'pause') togglePlay(false);
-    else if (act === 'ended') { nativeStreamActive = false; onTrackEnded(); }
+    else if (act === 'play_sync') { state.playing = true; state.userWantedPlay = true; updatePlayerLive(); }
+    else if (act === 'pause_sync') { state.playing = false; state.userWantedPlay = false; updatePlayerLive(); }
+    else if (act === 'sync_native_track') {
+      const tr = (window.__scempyyNativeQueueList || [])[Number(posMs || 0)];
+      if (tr) {
+        state.current = { ...tr, image: thumbOf(tr) };
+        state.curTime = 0; state.durTime = Number(tr.dur || 0); state.playing = true; state.userWantedPlay = true;
+        loadLyrics(state.current);
+        render();
+      }
+    } else if (act === 'ended') { nativeStreamActive = false; onTrackEnded(); }
     else if (act === 'native_error') {
       nativeStreamActive = false;
       if (state.current) playTrackObj(state.current, false, true);
@@ -754,6 +792,7 @@
         Number(state.durTime || t.dur || 0), resumeSec,
         Number(state.speed || 1), state.muted ? 0 : (state.volume / 100)
       );
+      syncNativeQueue();
       window.__scempyyFails = 0;
       updatePlayerLive();
       return;
@@ -1444,7 +1483,7 @@
     const isFollowed = isArtist && state.followedArtists.some(a => a.toLowerCase() === (state.mix.title || '').toLowerCase());
     const isPinned = state.pinnedPls.includes(state.mix.title);
     const q = (state.plSearch || '').trim().toLowerCase();
-    let list = state.mixTracks.slice(0, 120);
+    let list = state.mixTracks.slice(0, 500);
     if (q) list = list.filter(t => `${t.title} ${t.artist}`.toLowerCase().includes(q));
     if (state.plSort === 'title') list = list.slice().sort((a, b) => (a.title || '').localeCompare(b.title || ''));
     else if (state.plSort === 'artist') list = list.slice().sort((a, b) => (a.artist || '').localeCompare(b.artist || ''));

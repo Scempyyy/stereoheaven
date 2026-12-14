@@ -972,55 +972,71 @@
   };
 
   const getQueueAnchor = () => (state.queueSeedTrack || state.current);
+  let pqRefreshCount = 0;
   const fetchPostQueueRecs = async (force = false) => {
     const anchor = getQueueAnchor();
     if (!anchor || (!anchor.artist && !anchor.title)) return;
-    const rawArtist = String(anchor.artist || '').split(',')[0].trim();
-    const cleanArtist = rawArtist.replace(/@\S+|\(.*?\)|\[.*?\]/g, '').trim();
+    const artists = String(anchor.artist || '').split(',').map(s => s.replace(/@\S+|\(.*?\)|\[.*?\]/g, '').trim()).filter(Boolean);
+    const cleanArtist = artists[0] || '';
+    const secondArtist = artists[1] || '';
     const cleanTitle = String(anchor.title || '').replace(/\(.*?\)|\[.*?\]|official.*|full\s*video.*|@\S+|\|.*/gi, '').trim();
     const key = `${anchor.yt || anchor.title}|${cleanArtist}`.toLowerCase();
     if (!force && state.postQueueKey === key && state.postQueueRecs.length >= 3) return;
+    const prevShown = force ? new Set((state.postQueueRecs || []).flatMap(x => [x.yt, (x.title || '').toLowerCase()]).filter(Boolean)) : new Set();
+    if (force) pqRefreshCount++;
     state.postQueueKey = key;
     state.postQueueLoading = true;
     if (state.overlay === 'Queue') render();
     try {
       const isNoisyLabel = /studios|records|t-series|vlogs|official|channel|entertainment/i.test(cleanArtist) || !cleanArtist || cleanArtist === 'YouTube' || cleanArtist.toLowerCase() === 'unknown';
       const mixHint = (state.route === 'playlist' && state.mix?.title && !/imported|cloud/i.test(state.mix.title)) ? state.mix.title : '';
-      const q1 = !isNoisyLabel ? cleanArtist : (mixHint || `${cleanTitle} song` || 'Desi Hip Hop');
+      const queries = !isNoisyLabel
+        ? [cleanArtist, `${cleanArtist} hits`, secondArtist || `${cleanTitle} song`, `${cleanArtist} chill`]
+        : [mixHint || `${cleanTitle} song`, `${cleanTitle} similar`, 'Desi Hip Hop'];
+      const q1 = force ? queries[pqRefreshCount % queries.length] : queries[0];
+      const q2 = force ? queries[(pqRefreshCount + 1) % queries.length] : '';
       const [r1, r2] = await Promise.all([
         fetch(`${API_BASE}/api/music/search?q=${encodeURIComponent(q1)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null),
-        (!isNoisyLabel && cleanTitle)
-          ? fetch(`${API_BASE}/api/music/artist?name=${encodeURIComponent(cleanArtist)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null)
-          : (mixHint ? fetch(`${API_BASE}/api/music/search?q=${encodeURIComponent(mixHint)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null))
+        q2
+          ? fetch(`${API_BASE}/api/music/search?q=${encodeURIComponent(q2)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null)
+          : ((!isNoisyLabel && cleanTitle)
+            ? fetch(`${API_BASE}/api/music/artist?name=${encodeURIComponent(cleanArtist)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null)
+            : (mixHint ? fetch(`${API_BASE}/api/music/search?q=${encodeURIComponent(mixHint)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null)))
       ]);
       const list = [
         ...((r1 && (r1.results || r1.tracks)) || []),
         ...((r2 && (r2.tracks || r2.results)) || [])
       ];
+      if (force) list.sort(() => Math.random() - 0.5);
       // Prioritize Spotify/JioSaavn clean tracks over raw YouTube video titles
       list.sort((a, b) => {
         const sA = a.source === 'Spotify' ? 0 : (a.source === 'JioSaavn' ? 1 : 2);
         const sB = b.source === 'Spotify' ? 0 : (b.source === 'JioSaavn' ? 1 : 2);
         return sA - sB;
       });
+      const baseName = s => String(s || '').toLowerCase().replace(/\(.*?\)|\[.*?\]|eclipsa.*|audio|remix|slowed|reverb/gi, '').replace(/[^a-z0-9]+/g, ' ').trim();
       const seen = new Set([anchor.yt, state.current?.yt, ...state.queue.map(q => q.yt)].filter(Boolean));
-      const seenNames = new Set([(anchor.title || '').toLowerCase(), (state.current?.title || '').toLowerCase()]);
+      const seenNames = new Set([baseName(anchor.title), baseName(state.current?.title)]);
       const cleanTitleLow = cleanTitle.toLowerCase();
       const clean = [];
+      const fallback = [];
       const spamRe = /\(official\s*video\)|full\s*video|latest\s*punjabi\s*songs|@\w+/i;
       for (const tr of list) {
         if (!tr || !tr.title) continue;
         if (spamRe.test(tr.title) && clean.length >= 2) continue;
         const tn = tr.title.toLowerCase();
-        if (seenNames.has(tn)) continue;
+        const bn = baseName(tr.title);
+        if (seenNames.has(tn) || (bn && seenNames.has(bn))) continue;
         if (cleanTitleLow.length >= 4 && tn.includes(cleanTitleLow)) continue;
         if (tr.yt && seen.has(tr.yt)) continue;
         if (tr.yt) seen.add(tr.yt);
         seenNames.add(tn);
-        clean.push(tr);
+        if (bn) seenNames.add(bn);
+        if (force && (prevShown.has(tr.yt) || prevShown.has(tn))) fallback.push(tr);
+        else clean.push(tr);
         if (clean.length >= 10) break;
       }
-      if (state.postQueueKey === key) state.postQueueRecs = clean;
+      if (state.postQueueKey === key) state.postQueueRecs = clean.length >= 3 ? clean : [...clean, ...fallback].slice(0, 10);
     } catch {}
     state.postQueueLoading = false;
     if (state.overlay === 'Queue') render();

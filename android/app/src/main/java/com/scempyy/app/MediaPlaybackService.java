@@ -604,8 +604,12 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
         executor.execute(() -> {
             String streamUrl = resolveStreamUrlNative(tr);
             focusHandler.post(() -> {
-                if (nativeQueueIndex == targetIdx && nativeShouldPlay && streamUrl != null && !streamUrl.isEmpty()) {
-                    startNativeStream(streamUrl);
+                if (nativeQueueIndex == targetIdx && nativeShouldPlay) {
+                    if (streamUrl != null && !streamUrl.isEmpty()) {
+                        startNativeStream(streamUrl);
+                    } else {
+                        MainActivity.dispatchMediaAction("native_error", 0);
+                    }
                 }
             });
         });

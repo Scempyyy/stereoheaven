@@ -870,6 +870,8 @@
         Number(state.durTime || t.dur || 0), resumeSec,
         Number(state.speed || 1), state.muted ? 0 : (state.volume / 100)
       );
+      try { window.ScempyyNativeMedia?.setRepeatMode?.(state.repeatMode || 0); } catch {}
+      try { window.ScempyyNativeMedia?.setSleepEndOfTrack?.(Boolean(state.sleepEndOfTrack)); } catch {}
       syncNativeQueue();
       window.__scempyyFails = 0;
       updatePlayerLive();
@@ -2071,7 +2073,13 @@
     }
     if (target.dataset.pqAdd !== undefined) {
       const t = (window.__scempyyPostQueue || [])[Number(target.dataset.pqAdd)];
-      if (t) { state.queue.push(t); saveLocal(); syncAccountPush(); fetchPostQueueRecs(true); toast(`Queued: ${t.title}`); render(); }
+      if (t) {
+        state.queue.push(t);
+        state.postQueueRecs = (state.postQueueRecs || []).filter(x => !isSameTrack(x, t));
+        saveLocal(); syncAccountPush();
+        if (state.postQueueRecs.length < 3) fetchPostQueueRecs(true);
+        toast(`Queued: ${t.title}`); render();
+      }
       return;
     }
     if (target.dataset.pqPlay !== undefined) {

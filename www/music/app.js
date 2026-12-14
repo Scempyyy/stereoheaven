@@ -1537,7 +1537,17 @@
     window.__scempyyLists['jump'] = jump;
     const ho = state.handoffData && state.handoffData.track ? `<div class="handoff-banner" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin-bottom:16px;border-radius:14px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.35);"><div><small style="color:var(--accent,#c4b5fd);font-weight:700;letter-spacing:.06em;text-transform:uppercase;">CONTINUE FROM ${esc(state.handoffData.device || 'OTHER DEVICE')}</small><div style="font-weight:700;margin-top:2px;">${esc(state.handoffData.track.title)} · ${esc(state.handoffData.track.artist)}</div></div><button class="primary-button" data-handoff-resume style="flex-shrink:0;">${icon('play', 14)} Resume (${fmtTime(state.handoffData.pos || 0)})</button></div>` : '';
     const profBanner = state.userToken && (!state.userDob || !state.userGender) ? `<div class="handoff-banner" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin-bottom:16px;border-radius:14px;background:rgba(139,92,246,.16);border:1px solid rgba(196,181,253,.42);"><div><small style="color:#d8b4fe;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">COMPLETE YOUR PROFILE</small><div style="font-weight:700;margin-top:2px;">Add your Date of Birth, Gender &amp; Vibe to unlock personalized mixes</div></div><button class="primary-button" data-overlay="ProfileSetup" style="flex-shrink:0;">Complete Now</button></div>` : '';
-    return `<div class="welcome-row"><div><div class="eyebrow"><span class="status-dot"></span> YOUR MUSIC, YOUR SPACE</div><h1>Good to see you <span class="wave">✳</span></h1><p>A little heaven in every sound.</p></div><span class="date-label">${state.userName ? esc(state.userName.toUpperCase()) : 'MADE FOR YOUR MOMENT'}</span></div>${profBanner}${ho}${chips(['All', 'Music', 'Radio', 'Your library'], 'All')}<section class="hero"><img src="${images.concert}" alt="Crowd enjoying live music"><div class="hero-overlay"></div><div class="hero-content"><div class="hero-kicker">${icon('spark', 15)} THE SOUND OF YOUR DAY</div><h2>Find your<br><em>frequency.</em></h2><p>320kbps audio, live radios, synced lyrics &amp; multi-device party sync.</p><div class="hero-actions"><button class="primary-button" data-start-listening>${icon('play', 15)} Start listening</button><button class="hero-text-button" data-route="discover">Explore music ${icon('arrow', 16)}</button></div></div><div class="frequency-signature" aria-hidden="true">${[12, 20, 31, 17, 26, 38, 22, 13, 29, 18, 34, 11, 24, 15, 30, 19, 10, 26, 14, 22, 34, 16, 27, 12].map(h => `<i style="height:${h}px"></i>`).join('')}<span>SC / 001</span></div><span class="hero-side-label">CURATED FOR YOU / 001</span></section><section class="section-block">${sectionHeading('A LITTLE SOMETHING FOR YOU', 'Made for your vibe ✳')}${mixCards()}</section><div class="lower-grid"><section class="section-block"><div class="section-heading"><div><div class="section-kicker">BACK IN ROTATION</div><h2>Jump back in</h2></div><button class="see-all" data-overlay="History">Recently played ${icon('arrow', 16)}</button></div><div class="recent-grid">${jump.map((track, index) => `<button class="recent-item" data-play-list="jump" data-play-idx="${index}"><img src="${esc(thumbOf(track))}" alt=""><span><strong>${esc(track.title)}</strong><small>${esc(track.artist)}</small></span>${icon('play', 15)}</button>`).join('')}</div></section><section class="section-block radio-preview"><div class="section-heading"><div><div class="section-kicker">TUNE IN, ZONE OUT</div><h2>On the radio</h2></div><button class="see-all" data-route="radio">See all ${icon('arrow', 16)}</button></div><button class="radio-feature" data-route="radio"><div class="radio-art">${icon('radio', 26)}</div><span><strong>Radio for every mood</strong><small>${punjabiTracks.length || 336} Punjabi, DHH, Lo-Fi &amp; Maa stations</small></span>${icon('arrow', 18)}</button></section></div>`;
+    const qpCards = [`<button class="quick-pick-card" data-open-liked><div class="qp-icon" style="background:linear-gradient(135deg,#4f46e5,#a78bfa);color:#fff;">${icon('heart', 20)}</div><span>Liked Songs</span></button>`];
+    Object.keys(customPlaylists).slice(0, 3).forEach(pn => {
+      const list = customPlaylists[pn] || [];
+      const img = state.playlistCovers?.[pn] || thumbOf(list[0]);
+      qpCards.push(`<button class="quick-pick-card" data-custom-pl="${esc(pn)}"><img src="${esc(img)}" alt=""><span>${esc(pn)}</span></button>`);
+    });
+    mixes.slice(0, Math.max(0, 4 - qpCards.length)).forEach(m => {
+      qpCards.push(`<button class="quick-pick-card" data-mix="${mixes.indexOf(m)}"><img src="${esc(m.image)}" alt=""><span>${esc(m.title)}</span></button>`);
+    });
+    const quickPicksHtml = `<div class="quick-picks-grid">${qpCards.slice(0, 4).join('')}</div>`;
+    return `<div class="welcome-row"><div><div class="eyebrow"><span class="status-dot"></span> YOUR MUSIC, YOUR SPACE</div><h1>Good to see you <span class="wave">✳</span></h1><p>A little heaven in every sound.</p></div><span class="date-label">${state.userName ? esc(state.userName.toUpperCase()) : 'MADE FOR YOUR MOMENT'}</span></div>${profBanner}${ho}${chips(['All', 'Music', 'Radio', 'Your library'], 'All')}${quickPicksHtml}<section class="hero"><img src="${images.concert}" alt="Crowd enjoying live music"><div class="hero-overlay"></div><div class="hero-content"><div class="hero-kicker">${icon('spark', 15)} THE SOUND OF YOUR DAY</div><h2>Find your<br><em>frequency.</em></h2><p>320kbps audio, live radios, synced lyrics &amp; multi-device party sync.</p><div class="hero-actions"><button class="primary-button" data-start-listening>${icon('play', 15)} Start listening</button><button class="hero-text-button" data-route="discover">Explore music ${icon('arrow', 16)}</button></div></div><div class="frequency-signature" aria-hidden="true">${[12, 20, 31, 17, 26, 38, 22, 13, 29, 18, 34, 11, 24, 15, 30, 19, 10, 26, 14, 22, 34, 16, 27, 12].map(h => `<i style="height:${h}px"></i>`).join('')}<span>SC / 001</span></div><span class="hero-side-label">CURATED FOR YOU / 001</span></section><section class="section-block">${sectionHeading('A LITTLE SOMETHING FOR YOU', 'Made for your vibe ✳')}${mixCards()}</section><div class="lower-grid"><section class="section-block"><div class="section-heading"><div><div class="section-kicker">BACK IN ROTATION</div><h2>Jump back in</h2></div><button class="see-all" data-overlay="History">Recently played ${icon('arrow', 16)}</button></div><div class="recent-grid">${jump.map((track, index) => `<button class="recent-item" data-play-list="jump" data-play-idx="${index}"><img src="${esc(thumbOf(track))}" alt=""><span><strong>${esc(track.title)}</strong><small>${esc(track.artist)}</small></span>${icon('play', 15)}</button>`).join('')}</div></section><section class="section-block radio-preview"><div class="section-heading"><div><div class="section-kicker">TUNE IN, ZONE OUT</div><h2>On the radio</h2></div><button class="see-all" data-route="radio">See all ${icon('arrow', 16)}</button></div><button class="radio-feature" data-route="radio"><div class="radio-art">${icon('radio', 26)}</div><span><strong>Radio for every mood</strong><small>${punjabiTracks.length || 336} Punjabi, DHH, Lo-Fi &amp; Maa stations</small></span>${icon('arrow', 18)}</button></section></div>`;
   };
 
   const title = (kicker, heading, description) => `<div class="page-title view-title"><div class="eyebrow"><span class="status-dot"></span>${kicker}</div><h1>${heading}</h1><p>${description}</p></div>`;
@@ -1788,7 +1798,7 @@
       const artUrl = thumbOf(state.current);
       const cropStyle = /hqdefault\.jpg/.test(artUrl) ? 'transform:scale(1.34);' : '';
       const lyr = getActiveLyric();
-      const srcName = state.mix?.title ? state.mix.title : (state.route === 'search' ? 'Search' : 'STEREOHEAVEN');
+      const srcName = state.mix?.title ? state.mix.title : (state.playSourceLabel || (state.route === 'search' ? 'Search' : 'STEREOHEAVEN'));
       return `<div class="modal-backdrop open" data-backdrop><section class="sheet now-playing" role="dialog" aria-modal="true" aria-label="Now Playing"><div class="sheet-head"><div><div class="section-kicker">PLAYING FROM · ${esc(srcName.toUpperCase())}</div></div><div style="display:flex;gap:6px;align-items:center;"><button class="icon-button circle" data-more-current aria-label="More track options">${icon('more', 19)}</button>${close}</div></div><div class="np-art-wrap"><img class="now-art" src="${esc(artUrl)}" alt="" style="${cropStyle}"></div><button type="button" id="np-live-lyric" data-overlay="Lyrics" style="margin:14px 0 0;padding:8px 12px;border-radius:12px;border:1px solid #352c47;background:rgba(139,92,246,0.12);color:#e4d9ff;font-size:13px;font-weight:600;text-align:left;cursor:pointer;min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:10px;"><span id="np-word-chip" style="font-size:15px;font-weight:800;color:#fff;background:rgba(167,139,250,0.22);padding:3px 9px;border-radius:8px;flex-shrink:0;text-shadow:0 0 10px rgba(185,160,255,0.7);">${esc(lyr.word || '♪')}</span><span id="np-lyric-txt" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:#c7b8e6;font-size:12px;">${esc(lyr.text || (state.lyrics.length ? state.lyrics[0].text : 'Tap for synced lyrics'))}</span><span style="font-size:10px;color:#a79ab9;flex-shrink:0;">LYRICS ↗</span></button><div class="now-title"><div><h2>${esc(state.current.title)}</h2><button type="button" class="np-artist-btn" data-artist-open="${esc(state.current.artist)}" style="background:none;border:0;color:#aaa;padding:0;margin:5px 0;text-align:left;cursor:pointer;">${esc(state.current.artist)}</button></div><button class="icon-button ${isLiked(state.current) ? 'is-liked' : ''}" data-like-current aria-label="Like track">${icon('heart', 25)}</button></div><div class="progress now-progress"><span id="m-cur">${fmtTime(state.curTime)}</span><input id="m-seek" type="range" min="0" max="1000" value="${Math.round(pct * 10)}" aria-label="Track progress"><span id="m-dur">${fmtTime(state.durTime)}</span></div><div class="now-controls"><button class="icon-button ${state.shuffleMode ? 'ctrl-active' : ''}" data-shuffle aria-label="Shuffle">${icon('shuffle')}${state.shuffleMode === 2 ? '<sup>T</sup>' : ''}</button><button class="icon-button" data-previous aria-label="Previous">${icon('previous')}</button><button class="play-button" data-play-toggle aria-label="Play or pause">${icon(state.playing ? 'pause' : 'play', 24)}</button><button class="icon-button" data-next aria-label="Next">${icon('next')}</button><button class="icon-button ${state.repeatMode ? 'ctrl-active' : ''}" data-repeat aria-label="Repeat">${icon('repeat')}${state.repeatMode === 2 ? '<sup>1</sup>' : ''}</button></div><div class="sheet-links"><button data-overlay="Lyrics">♫<span>Lyrics</span></button><button data-overlay="Queue">${icon('queue')}<span>Queue</span></button><button data-overlay="SleepTimer">⏱<span>Sleep</span></button><button data-overlay="Studio Tools">${icon('studio')}<span>Studio</span></button><button data-share-current>↗<span>Share</span></button></div><p class="quick-note">${esc(state.sourceStatus || '320kbps Audio Engine')}</p></section></div>`;
     }
     if (state.overlay === 'Queue') {
@@ -2048,6 +2058,9 @@
           shuffledSeen.clear();
           state.postQueueRecs = [];
           state.postQueueKey = '';
+          state.playSourceLabel = listId === 'search' ? (state.search ? `"${state.search}" in Search` : 'Search') : (listId === 'jump' ? 'Home' : 'STEREOHEAVEN');
+        } else {
+          state.playSourceLabel = state.mix?.title || 'Playlist';
         }
         state.queueSeedTrack = t;
         if (state.overlay === 'History') state.overlay = '';
@@ -3091,14 +3104,30 @@
 
   let miniSwipeX = null;
   let pageSwipeStart = null;
+  let npSwipeStart = null;
   const swipeTabs = ['home', 'search', 'library', 'party'];
   app.addEventListener('touchstart', e => {
     if (e.touches.length !== 1) return;
     if (e.target.closest?.('.player')) { miniSwipeX = e.touches[0].clientX; return; }
+    const npSheet = e.target.closest?.('.sheet.now-playing');
+    if (state.overlay === 'Now Playing' && npSheet && npSheet.scrollTop <= 2 && !e.target.closest?.('input[type="range"]')) {
+      npSwipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+      return;
+    }
     if (state.overlay || e.target.closest?.('.mix-grid, .recent-grid, .chips, .stats-insights, .studio-tabs, .track-row, input, textarea, select')) return;
     pageSwipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
   }, { passive: true });
   app.addEventListener('touchend', e => {
+    if (npSwipeStart && e.changedTouches.length) {
+      const dy = e.changedTouches[0].clientY - npSwipeStart.y;
+      const dx = e.changedTouches[0].clientX - npSwipeStart.x;
+      const dt = Date.now() - npSwipeStart.t;
+      npSwipeStart = null;
+      if (dt < 600 && dy > 90 && dy > Math.abs(dx) * 1.5 && state.overlay === 'Now Playing') {
+        state.overlay = ''; render();
+      }
+      return;
+    }
     if (miniSwipeX != null && e.changedTouches.length) {
       const dx = e.changedTouches[0].clientX - miniSwipeX;
       miniSwipeX = null;

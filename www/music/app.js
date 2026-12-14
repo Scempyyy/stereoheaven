@@ -1954,7 +1954,7 @@
   let lastRenderedOverlay = '';
   const render = () => {
     const bgUrl = state.vfxMode !== 'OFF' ? `background-image:url('${esc(thumbOf(state.current))}')` : '';
-    const animCls = state.pageAnim ? ' page-anim' : '';
+    const animCls = state.pageAnim === 'back' ? ' page-anim-back' : (state.pageAnim ? ' page-anim' : '');
     state.pageAnim = false;
     const ovAnim = Boolean(state.overlay && state.overlay !== lastRenderedOverlay);
     lastRenderedOverlay = state.overlay || '';
@@ -3090,15 +3090,45 @@
   });
 
   let miniSwipeX = null;
+  let pageSwipeStart = null;
+  const swipeTabs = ['home', 'search', 'library', 'party'];
   app.addEventListener('touchstart', e => {
-    if (e.touches.length === 1 && e.target.closest?.('.player')) miniSwipeX = e.touches[0].clientX;
+    if (e.touches.length !== 1) return;
+    if (e.target.closest?.('.player')) { miniSwipeX = e.touches[0].clientX; return; }
+    if (state.overlay || e.target.closest?.('.mix-grid, .recent-grid, .chips, .stats-insights, .studio-tabs, .track-row, input, textarea, select')) return;
+    pageSwipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
   }, { passive: true });
   app.addEventListener('touchend', e => {
-    if (miniSwipeX == null || !e.changedTouches.length) return;
-    const dx = e.changedTouches[0].clientX - miniSwipeX;
-    miniSwipeX = null;
-    if (Math.abs(dx) >= 65 && !e.target.closest?.('input[type="range"]')) {
-      if (dx < 0) advance(1); else advance(-1);
+    if (miniSwipeX != null && e.changedTouches.length) {
+      const dx = e.changedTouches[0].clientX - miniSwipeX;
+      miniSwipeX = null;
+      if (Math.abs(dx) >= 65 && !e.target.closest?.('input[type="range"]')) {
+        if (dx < 0) advance(1); else advance(-1);
+      }
+      return;
+    }
+    if (!pageSwipeStart || !e.changedTouches.length || state.overlay) { pageSwipeStart = null; return; }
+    const dx = e.changedTouches[0].clientX - pageSwipeStart.x;
+    const dy = e.changedTouches[0].clientY - pageSwipeStart.y;
+    const dt = Date.now() - pageSwipeStart.t;
+    pageSwipeStart = null;
+    if (dt > 550 || Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    const curIdx = swipeTabs.indexOf(state.route);
+    if (curIdx === -1) {
+      if (dx > 0) window.__scempyyGoBack?.();
+      else { state.pageAnim = true; openRoute('home'); }
+      return;
+    }
+    if (dx < 0 && curIdx < swipeTabs.length - 1) {
+      openRoute(swipeTabs[curIdx + 1]);
+    } else if (dx > 0 && curIdx > 0) {
+      routeHistory.push(state.route);
+      if (routeHistory.length > 30) routeHistory.shift();
+      state.route = swipeTabs[curIdx - 1];
+      state.pageAnim = 'back';
+      location.hash = `/${state.route}`;
+      render();
+      window.scrollTo(0, 0);
     }
   }, { passive: true });
 

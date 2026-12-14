@@ -1488,7 +1488,13 @@
     if (state.plSort === 'title') list = list.slice().sort((a, b) => (a.title || '').localeCompare(b.title || ''));
     else if (state.plSort === 'artist') list = list.slice().sort((a, b) => (a.artist || '').localeCompare(b.artist || ''));
     else if (state.plSort === 'dur') list = list.slice().sort((a, b) => (a.dur || 0) - (b.dur || 0));
-    return `${title(state.mix.tag || 'PLAYLIST', state.mix.title, state.mix.subtitle || '')}<div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;"><button class="primary-button" data-play-list="mix" data-play-idx="0">${icon('play', 15)} Play All</button><button class="secondary-button" data-shuffle-play-mix>Shuffle Play</button>${isArtist ? `<button class="secondary-button" data-follow-artist="${esc(state.mix.title)}">${isFollowed ? 'Following ✓' : '+ Follow'}</button>` : ''}<button class="secondary-button" data-blend-pl="${esc(state.mix.title)}">Blend / Share</button>${isCloud ? `<button class="secondary-button" data-pin-pl="${esc(state.mix.title)}">${isPinned ? '📌 Unpin' : '📌 Pin'}</button><button class="secondary-button" data-ren-pl="${esc(state.mix.title)}">Rename</button><button class="secondary-button" data-del-pl="${esc(state.mix.title)}" style="color:#ff86a8;">Delete</button>` : ''}</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;"><input id="pl-filter-inp" class="auth-input" style="max-width:260px;" value="${esc(state.plSearch)}" placeholder="Filter songs in playlist..."><div class="chips" style="margin:0;">${[['default', 'Default'], ['title', 'Title'], ['artist', 'Artist'], ['dur', 'Duration']].map(([k, lbl]) => `<button class="filter-chip ${state.plSort === k ? 'is-selected' : ''}" data-pl-sort="${k}">${lbl}</button>`).join('')}</div></div>${trackRows(list, 'mix')}`;
+    const totalSec = state.mixTracks.reduce((acc, t) => acc + Number(t.dur || t.duration || 0), 0);
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const durText = totalSec > 0 ? (hrs > 0 ? `${hrs} hr ${mins} min` : `${Math.max(1, mins)} min`) : '';
+    const subParts = [state.mix.subtitle, `${state.mixTracks.length} songs`, durText].filter(Boolean);
+    const subLine = subParts.join(' · ');
+    return `${title(state.mix.tag || 'PLAYLIST', state.mix.title, subLine)}<div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;"><button class="primary-button" data-play-list="mix" data-play-idx="0">${icon('play', 15)} Play All</button><button class="secondary-button" data-shuffle-play-mix>Shuffle Play</button>${isArtist ? `<button class="secondary-button" data-follow-artist="${esc(state.mix.title)}">${isFollowed ? 'Following ✓' : '+ Follow'}</button>` : ''}<button class="secondary-button" data-blend-pl="${esc(state.mix.title)}">Blend / Share</button>${isCloud ? `<button class="secondary-button" data-pin-pl="${esc(state.mix.title)}">${isPinned ? '📌 Unpin' : '📌 Pin'}</button><button class="secondary-button" data-ren-pl="${esc(state.mix.title)}">Rename</button><button class="secondary-button" data-del-pl="${esc(state.mix.title)}" style="color:#ff86a8;">Delete</button>` : ''}</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;"><input id="pl-filter-inp" class="auth-input" style="max-width:260px;" value="${esc(state.plSearch)}" placeholder="Filter songs in playlist..."><div class="chips" style="margin:0;">${[['default', 'Default'], ['title', 'Title'], ['artist', 'Artist'], ['dur', 'Duration']].map(([k, lbl]) => `<button class="filter-chip ${state.plSort === k ? 'is-selected' : ''}" data-pl-sort="${k}">${lbl}</button>`).join('')}</div></div>${trackRows(list, 'mix')}`;
   };
 
   const partyPage = () => `<div class="party-screen"><div class="party-heading"><div><div class="eyebrow"><span class="status-dot"></span> STEREOHEAVEN PARTY AUX</div><h1>Party Aux DJ</h1><p>Host or join a live multi-device party room with queue voting &amp; sync.</p></div><span class="party-live"><span></span> LIVE SYNC</span></div><div style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0;"><a class="primary-button" href="/music/party/index.html" style="text-decoration:none;">Open Full Party Aux DJ ↗</a><button class="secondary-button" data-overlay="Party Room">Quick Room Sync</button><button class="secondary-button" data-overlay="Studio Tools">Studio FX &amp; EQ</button></div><div class="dj-console mobile-dj"><div class="deck-grid">${[state.current, state.queue[0] || baseTracks[1] || state.current, baseTracks[2] || state.current, baseTracks[3] || state.current].map((track, index) => `<div class="deck"><div class="section-kicker">DECK ${String.fromCharCode(65 + index)} · ${index === 0 ? 'NOW PLAYING' : 'UP NEXT'}</div><img src="${esc(thumbOf(track))}" alt=""><strong>${esc(track.title)}</strong><small>${esc(track.artist)}</small><button class="deck-play" data-play-direct="${index}">${icon('play', 18)}</button></div>`).join('')}</div><div class="dj-buttons"><button data-play-toggle>${state.playing ? 'Pause' : 'Play'}</button><button data-next>Skip (Crossfade)</button><button data-overlay="Studio Tools">Effects &amp; EQ</button><button data-overlay="Queue">Queue (${state.queue.length})</button></div></div></div>`;
@@ -1582,6 +1588,11 @@
 
   const overlay = () => {
     const close = `<button class="icon-button circle" data-close-overlay aria-label="Close">${icon('close', 20)}</button>`;
+    if (state.overlay === 'ImportReport' && state.importReport) {
+      const rep = state.importReport;
+      const sk = rep.skipped || [];
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Import Summary"><div class="sheet-head"><div><div class="section-kicker">PLAYLIST IMPORT</div><h2>${esc(rep.name)}</h2></div>${close}</div><p class="sheet-description" style="margin-bottom:12px;">Imported <strong>${rep.imported}</strong>${rep.total > rep.imported ? ` of <strong>${rep.total}</strong>` : ''} tracks in original order.</p>${rep.warning ? `<p style="padding:10px 12px;border-radius:10px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);color:#fde68a;font-size:12px;margin-bottom:12px;">${esc(rep.warning)}</p>` : ''}${sk.length ? `<div class="section-kicker" style="margin-bottom:8px;">SKIPPED SONGS (${sk.length})</div><div class="studio-list" style="max-height:42vh;overflow-y:auto;">${sk.map(s => `<button type="button"><span><strong>${esc(s.title)}</strong><small style="color:#ff86a8;">${esc(s.reason)}</small></span></button>`).join('')}</div>` : ''}<button type="button" class="primary-button" data-close-overlay style="width:100%;margin-top:14px;">Got it</button></section></div>`;
+    }
     if (state.overlay === 'UnlockPlaylist') {
       const up = state.unlockPl || { name: '', showPw: false, busy: false, error: '' };
       const isRoot = state.userToken && (state.userName || '').toLowerCase() === 'rootscempyy';
@@ -2507,9 +2518,11 @@
           while (Object.prototype.hasOwnProperty.call(customPlaylists, pname)) { pname = `${base} (${n++})`; }
           customPlaylists[pname] = d.tracks;
           saveLocal(); syncAccountPush();
-          state.mix = { title: pname, subtitle: `${d.tracks.length} imported tracks`, image: thumbOf(d.tracks[0]), tag: 'CLOUD' };
+          state.mix = { title: pname, subtitle: 'Imported Playlist', image: thumbOf(d.tracks[0]), tag: 'CLOUD' };
           state.mixTracks = d.tracks;
-          state.overlay = '';
+          const hasSk = (Array.isArray(d.skipped) && d.skipped.length > 0) || Boolean(d.warning);
+          state.importReport = { name: pname, imported: d.tracks.length, total: d.total_count || d.tracks.length, skipped: d.skipped || [], warning: d.warning || '' };
+          state.overlay = hasSk ? 'ImportReport' : '';
           openRoute('playlist');
           toast(`Imported "${pname}" (${d.tracks.length} tracks)`);
         } else toast(d.error || 'Import failed');

@@ -157,6 +157,7 @@
     lyricsWordMode: localStorage.getItem('scempyy_lyrics_word') === '1',
     queueSeedTrack: null,
     artistImages: loadJSON('scempyy_artist_imgs', {}),
+    playlistCovers: loadJSON('scempyy_pl_covers', {}),
     statsSubView: '',
     pageAnim: false
   };
@@ -1420,7 +1421,8 @@
     const isOwner = state.userToken && (state.userName || '').toLowerCase() === 'rootscempyy';
     const ownerLbl = esc(state.userName || 'You');
     const f = state.libFilter || 'All';
-    const artFor = list => {
+    const artFor = (list, plName = '') => {
+      if (plName && state.playlistCovers?.[plName]) return `<img src="${esc(state.playlistCovers[plName])}" alt="">`;
       if (list.length >= 4) return `<div class="lib-collage">${list.slice(0, 4).map(t => `<img src="${esc(thumbOf(t))}" alt="">`).join('')}</div>`;
       if (list.length >= 2) return `<div class="lib-collage-2">${list.slice(0, 2).map(t => `<img src="${esc(thumbOf(t))}" alt="">`).join('')}</div>`;
       if (list.length === 1) return `<img src="${esc(thumbOf(list[0]))}" alt="">`;
@@ -1458,12 +1460,12 @@
           const cached = unlockedMap[p] || plThumbs[p] || [];
           const fallbackPool = (p === 'dhhontop' ? baseTracks : punjabiTracks);
           const artList = cached.length ? cached : fallbackPool.slice(pi * 4, pi * 4 + 4);
-          rows.push(`<button class="lib-row" data-unlock-pl="${p}"><div class="lib-art">${artFor(artList)}</div><div class="lib-meta"><strong>${esc(p)}</strong><small><span class="lib-pin">📌</span> Private Playlist • rootscempyy</small></div></button>`);
+          rows.push(`<button class="lib-row" data-unlock-pl="${p}"><div class="lib-art">${artFor(artList, p)}</div><div class="lib-meta"><strong>${esc(p)}</strong><small><span class="lib-pin">📌</span> Private Playlist • rootscempyy</small></div></button>`);
         });
       }
       orderedPls.forEach(n => {
         const list = customPlaylists[n] || [];
-        rows.push(`<button class="lib-row" data-custom-pl="${esc(n)}"><div class="lib-art">${artFor(list)}</div><div class="lib-meta"><strong>${esc(n)}</strong><small>${pinned.includes(n) ? '<span class="lib-pin">📌</span> ' : ''}Playlist • ${ownerLbl} (${list.length})</small></div></button>`);
+        rows.push(`<button class="lib-row" data-custom-pl="${esc(n)}"><div class="lib-art">${artFor(list, n)}</div><div class="lib-meta"><strong>${esc(n)}</strong><small>${pinned.includes(n) ? '<span class="lib-pin">📌</span> ' : ''}Playlist • ${ownerLbl} (${list.length})</small></div></button>`);
       });
     }
     if (f === 'All' || f === 'Artists') {
@@ -1492,12 +1494,15 @@
     else if (state.plSort === 'artist') list = list.slice().sort((a, b) => (a.artist || '').localeCompare(b.artist || ''));
     else if (state.plSort === 'dur') list = list.slice().sort((a, b) => (a.dur || 0) - (b.dur || 0));
     const totalSec = state.mixTracks.reduce((acc, t) => acc + Number(t.dur || t.duration || 0), 0);
+    const totalHrs = (totalSec / 3600).toFixed(1);
     const hrs = Math.floor(totalSec / 3600);
     const mins = Math.floor((totalSec % 3600) / 60);
-    const durText = totalSec > 0 ? (hrs > 0 ? `${hrs} hr ${mins} min` : `${Math.max(1, mins)} min`) : '';
+    const durText = totalSec > 0 ? `${totalHrs} hrs (${hrs > 0 ? `${hrs} hr ${mins} min` : `${Math.max(1, mins)} min`})` : '';
     const subParts = [state.mix.subtitle, `${state.mixTracks.length} songs`, durText].filter(Boolean);
     const subLine = subParts.join(' · ');
-    return `${title(state.mix.tag || 'PLAYLIST', state.mix.title, subLine)}<div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;"><button class="primary-button" data-play-list="mix" data-play-idx="0">${icon('play', 15)} Play All</button><button class="secondary-button" data-shuffle-play-mix>Shuffle Play</button>${isArtist ? `<button class="secondary-button" data-follow-artist="${esc(state.mix.title)}">${isFollowed ? 'Following ✓' : '+ Follow'}</button>` : ''}<button class="secondary-button" data-blend-pl="${esc(state.mix.title)}">Blend / Share</button>${isCloud ? `<button class="secondary-button" data-pin-pl="${esc(state.mix.title)}">${isPinned ? '📌 Unpin' : '📌 Pin'}</button><button class="secondary-button" data-ren-pl="${esc(state.mix.title)}">Rename</button><button class="secondary-button" data-del-pl="${esc(state.mix.title)}" style="color:#ff86a8;">Delete</button>` : ''}</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;"><input id="pl-filter-inp" class="auth-input" style="max-width:260px;" value="${esc(state.plSearch)}" placeholder="Filter songs in playlist..."><div class="chips" style="margin:0;">${[['default', 'Default'], ['title', 'Title'], ['artist', 'Artist'], ['dur', 'Duration']].map(([k, lbl]) => `<button class="filter-chip ${state.plSort === k ? 'is-selected' : ''}" data-pl-sort="${k}">${lbl}</button>`).join('')}</div></div>${trackRows(list, 'mix')}`;
+    const customCov = state.playlistCovers?.[state.mix.title];
+    const covBanner = customCov ? `<img src="${esc(customCov)}" alt="" style="width:72px;height:72px;border-radius:10px;object-fit:cover;margin-bottom:10px;">` : '';
+    return `${covBanner}${title(state.mix.tag || 'PLAYLIST', state.mix.title, subLine)}<div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;"><button class="primary-button" data-play-list="mix" data-play-idx="0">${icon('play', 15)} Play All</button><button class="secondary-button" data-shuffle-play-mix>Shuffle Play</button>${isArtist ? `<button class="secondary-button" data-follow-artist="${esc(state.mix.title)}">${isFollowed ? 'Following ✓' : '+ Follow'}</button>` : ''}<button class="secondary-button" data-blend-pl="${esc(state.mix.title)}">Blend / Share</button>${isCloud ? `<label class="secondary-button" style="cursor:pointer;">Change Cover <input type="file" id="pl-cover-inp" accept="image/*" hidden></label><button class="secondary-button" data-pin-pl="${esc(state.mix.title)}">${isPinned ? '📌 Unpin' : '📌 Pin'}</button><button class="secondary-button" data-ren-pl="${esc(state.mix.title)}">Rename</button><button class="secondary-button" data-del-pl="${esc(state.mix.title)}" style="color:#ff86a8;">Delete</button>` : ''}</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;"><input id="pl-filter-inp" class="auth-input" style="max-width:260px;" value="${esc(state.plSearch)}" placeholder="Filter songs in playlist..."><div class="chips" style="margin:0;">${[['default', 'Default'], ['title', 'Title'], ['artist', 'Artist'], ['dur', 'Duration']].map(([k, lbl]) => `<button class="filter-chip ${state.plSort === k ? 'is-selected' : ''}" data-pl-sort="${k}">${lbl}</button>`).join('')}</div></div>${trackRows(list, 'mix')}`;
   };
 
   const partyPage = () => `<div class="party-screen"><div class="party-heading"><div><div class="eyebrow"><span class="status-dot"></span> STEREOHEAVEN PARTY AUX</div><h1>Party Aux DJ</h1><p>Host or join a live multi-device party room with queue voting &amp; sync.</p></div><span class="party-live"><span></span> LIVE SYNC</span></div><div style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0;"><a class="primary-button" href="/music/party/index.html" style="text-decoration:none;">Open Full Party Aux DJ ↗</a><button class="secondary-button" data-overlay="Party Room">Quick Room Sync</button><button class="secondary-button" data-overlay="Studio Tools">Studio FX &amp; EQ</button></div><div class="dj-console mobile-dj"><div class="deck-grid">${[state.current, state.queue[0] || baseTracks[1] || state.current, baseTracks[2] || state.current, baseTracks[3] || state.current].map((track, index) => `<div class="deck"><div class="section-kicker">DECK ${String.fromCharCode(65 + index)} · ${index === 0 ? 'NOW PLAYING' : 'UP NEXT'}</div><img src="${esc(thumbOf(track))}" alt=""><strong>${esc(track.title)}</strong><small>${esc(track.artist)}</small><button class="deck-play" data-play-direct="${index}">${icon('play', 18)}</button></div>`).join('')}</div><div class="dj-buttons"><button data-play-toggle>${state.playing ? 'Pause' : 'Play'}</button><button data-next>Skip (Crossfade)</button><button data-overlay="Studio Tools">Effects &amp; EQ</button><button data-overlay="Queue">Queue (${state.queue.length})</button></div></div></div>`;
@@ -3030,6 +3035,30 @@
           syncAccountPush();
           render();
           toast('Profile picture updated!');
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    }
+    if (e.target && e.target.id === 'pl-cover-inp' && e.target.files?.[0] && state.mix?.title) {
+      const file = e.target.files[0];
+      const plTitle = state.mix.title;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = 320; c.height = 320;
+          const ctx = c.getContext('2d');
+          const s = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 320, 320);
+          const dataUrl = c.toDataURL('image/jpeg', 0.82);
+          state.playlistCovers = state.playlistCovers || {};
+          state.playlistCovers[plTitle] = dataUrl;
+          try { localStorage.setItem('scempyy_pl_covers', JSON.stringify(state.playlistCovers)); } catch {}
+          state.mix.image = dataUrl;
+          render();
+          toast('Playlist cover updated!');
         };
         img.src = String(reader.result || '');
       };

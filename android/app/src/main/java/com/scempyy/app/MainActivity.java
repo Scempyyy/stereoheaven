@@ -293,6 +293,34 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public void saveAuth(String token, String username, String email) {
+            getSharedPreferences("ScempyyAuthPrefs", MODE_PRIVATE).edit()
+                    .putString("token", token != null ? token : "")
+                    .putString("username", username != null ? username : "")
+                    .putString("email", email != null ? email : "")
+                    .apply();
+        }
+
+        @JavascriptInterface
+        public String getAuth() {
+            android.content.SharedPreferences sp = getSharedPreferences("ScempyyAuthPrefs", MODE_PRIVATE);
+            try {
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("token", sp.getString("token", ""));
+                o.put("username", sp.getString("username", ""));
+                o.put("email", sp.getString("email", ""));
+                return o.toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public void clearAuth() {
+            getSharedPreferences("ScempyyAuthPrefs", MODE_PRIVATE).edit().clear().apply();
+        }
+
+        @JavascriptInterface
         public void hideKeyboard() {
             runOnUiThread(() -> {
                 if (bridge != null && bridge.getWebView() != null) {

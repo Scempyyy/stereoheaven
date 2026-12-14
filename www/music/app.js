@@ -161,6 +161,24 @@
     statsSubView: '',
     pageAnim: false
   };
+  if (!state.userToken) {
+    try {
+      const rawAuth = window.ScempyyNativeMedia?.getAuth?.();
+      if (rawAuth) {
+        const na = JSON.parse(rawAuth);
+        if (na && na.token) {
+          state.userToken = na.token;
+          state.userName = na.username || state.userName || '';
+          state.userEmail = na.email || state.userEmail || '';
+          localStorage.setItem('scempyy_user_tok', state.userToken);
+          localStorage.setItem('scempyy_user_token', state.userToken);
+          if (state.userName) localStorage.setItem('scempyy_user_name', state.userName);
+          if (state.userEmail) localStorage.setItem('scempyy_user_email', state.userEmail);
+          localStorage.setItem('scempyy_auth_seen', '1');
+        }
+      }
+    } catch {}
+  }
   if (!state.userToken && !localStorage.getItem('scempyy_auth_seen')) state.overlay = 'Account';
 
   const isLiked = t => t && state.liked.some(x => (t.yt && x.yt === t.yt) || (x.title === t.title && x.artist === t.artist));
@@ -1263,11 +1281,13 @@
         if (state.userToken && (!state.userDob || !state.userGender) && !state.overlay) {
           state.overlay = 'ProfileSetup';
         }
+        try { window.ScempyyNativeMedia?.saveAuth?.(state.userToken, state.userName, state.userEmail || ''); } catch {}
         render();
       } else if (r.status === 401) {
         state.userToken = ''; state.userName = ''; state.userEmail = '';
         localStorage.removeItem('scempyy_user_tok'); localStorage.removeItem('scempyy_user_token');
         localStorage.removeItem('scempyy_user_name'); localStorage.removeItem('scempyy_user_email');
+        try { window.ScempyyNativeMedia?.clearAuth?.(); } catch {}
       }
     } catch {}
   };
@@ -2598,6 +2618,7 @@
           localStorage.setItem('scempyy_user_token', state.userToken);
           localStorage.setItem('scempyy_user_name', state.userName);
           localStorage.setItem('scempyy_auth_seen', '1');
+          try { window.ScempyyNativeMedia?.saveAuth?.(state.userToken, state.userName, state.userEmail || ''); } catch {}
           await syncAccountPull(guestLiked, guestPls);
           fetchSessions();
           state.overlay = target.dataset.auth === 'register' ? 'TastePicker' : '';
@@ -2710,6 +2731,7 @@
       state.liked = []; state.queue = []; customPlaylists = {}; state.pinnedPls = []; state.history = [];
       saveLocal();
       ['scempyy_user_tok', 'scempyy_user_token', 'scempyy_user_name', 'scempyy_user_email', 'scempyy_user_avatar', 'scempyy_user_dob', 'scempyy_user_gender', 'scempyy_user_lang', 'scempyy_taste_prefs', 'scempyy_taste_done'].forEach(k => localStorage.removeItem(k));
+      try { window.ScempyyNativeMedia?.clearAuth?.(); } catch {}
       try { sessionStorage.removeItem('scempyy_unlocked_pls'); } catch {}
       render(); toast('Logged out'); return;
     }
@@ -3118,6 +3140,7 @@
     localStorage.setItem('scempyy_user_token', oaTok);
     localStorage.setItem('scempyy_user_name', oaUser);
     localStorage.setItem('scempyy_auth_seen', '1');
+    try { window.ScempyyNativeMedia?.saveAuth?.(oaTok, oaUser, state.userEmail || ''); } catch {}
     await syncAccountPull();
     state.overlay = (!localStorage.getItem('scempyy_taste_done') && !state.liked.length) ? 'TastePicker' : '';
     render();

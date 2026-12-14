@@ -595,7 +595,7 @@
       if (tr) {
         state.current = { ...tr, image: thumbOf(tr) };
         state.curTime = 0; state.durTime = Number(tr.dur || 0); state.playing = true; state.userWantedPlay = true;
-        loadLyrics(state.current);
+        fetchLyrics(state.current);
         render();
       }
     } else if (act === 'ended') { nativeStreamActive = false; onTrackEnded(); }
@@ -1087,10 +1087,13 @@
           } else if (text) lines.push({ time: null, text });
         });
         if (lines.some(l => l.time != null)) lines.sort((a, b) => (a.time ?? 1e9) - (b.time ?? 1e9));
+        if (state.lyricsTrackKey !== key) return;
         state.lyrics = lines;
       }
     } catch {}
+    if (state.lyricsTrackKey !== key) return;
     state.lyricsLoading = false;
+    updateProgressDom();
     if (state.overlay === 'Lyrics') render();
   };
 

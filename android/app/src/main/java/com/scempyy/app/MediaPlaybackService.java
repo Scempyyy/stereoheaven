@@ -41,7 +41,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MediaPlaybackService extends MediaBrowserServiceCompat {
-    public static final String CHANNEL_ID = "scempyy_music_playback";
+    public static final String CHANNEL_ID = "scempyy_music_playback_v2";
     public static final int NOTIF_ID = 4201;
 
     public static final String ACTION_UPDATE_TRACK = "com.scempyy.app.ACTION_UPDATE_TRACK";
@@ -697,6 +697,9 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
                 .putString(MediaMetadataCompat.METADATA_KEY_TITLE, currentTitle)
                 .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, currentArtist)
                 .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "STEREOHEAVEN")
+                .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, currentTitle)
+                .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, currentArtist)
+                .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_DESCRIPTION, "STEREOHEAVEN")
                 .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, currentDurationMs);
         if (currentArtBitmap != null) {
             meta.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, currentArtBitmap);
@@ -715,7 +718,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
         float speed = currentIsPlaying ? 1.0f : 0.0f;
         PlaybackStateCompat playbackState = new PlaybackStateCompat.Builder()
                 .setActions(actions)
-                .setState(state, currentPositionMs, speed)
+                .setState(state, currentPositionMs, speed, android.os.SystemClock.elapsedRealtime())
                 .addCustomAction("custom_like", "Like Song", R.drawable.ic_media_like)
                 .addCustomAction("custom_radio", "Song Radio", R.drawable.ic_media_radio)
                 .build();
@@ -741,10 +744,13 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
                 .setContentText(currentArtist)
                 .setSubText("STEREOHEAVEN")
                 .setContentIntent(contentIntent)
+                .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setOngoing(currentIsPlaying)
+                .setOnlyAlertOnce(true)
+                .setColorized(true)
                 .setShowWhen(false)
-                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .addAction(android.R.drawable.ic_media_previous, "Previous", prevIntent)
                 .addAction(playPauseIcon, playPauseLabel, playPauseIntent)
                 .addAction(android.R.drawable.ic_media_next, "Next", nextIntent)
@@ -775,11 +781,13 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && notificationManager != null) {
             NotificationChannel ch = new NotificationChannel(
                     CHANNEL_ID,
-                    "STEREOHEAVEN Playback",
-                    NotificationManager.IMPORTANCE_LOW
+                    "STEREOHEAVEN Live Player",
+                    NotificationManager.IMPORTANCE_DEFAULT
             );
-            ch.setDescription("Lock screen and notification bar music controls");
+            ch.setDescription("Lock screen, Dynamic Island, and notification media controls");
             ch.setShowBadge(false);
+            ch.setSound(null, null);
+            ch.enableVibration(false);
             ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             notificationManager.createNotificationChannel(ch);
         }

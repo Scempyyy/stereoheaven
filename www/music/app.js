@@ -967,9 +967,8 @@
   };
 
   const getPool = () => {
-    if (state.route === 'playlist' && state.mixTracks.length) return state.mixTracks;
-    if (state.route === 'library' && state.liked.length) return state.liked;
-    return baseTracks.length ? baseTracks : punjabiTracks;
+    if (state.mix && state.mixTracks.length) return state.mixTracks;
+    return [];
   };
 
   const getQueueAnchor = () => (state.queueSeedTrack || state.current);
@@ -1950,7 +1949,11 @@
     }
     if (target.dataset.pqPlay !== undefined) {
       const t = (window.__scempyyPostQueue || [])[Number(target.dataset.pqPlay)];
-      if (t) { state.queueSeedTrack = t; state.overlay = ''; playTrackObj(t, true); }
+      if (t) {
+        state.mix = null; state.mixTracks = []; shuffledSeen.clear();
+        state.queueSeedTrack = t; state.postQueueRecs = []; state.postQueueKey = '';
+        state.overlay = ''; playTrackObj(t, true);
+      }
       return;
     }
     if (target.hasAttribute('data-pq-refresh')) {
@@ -1958,11 +1961,28 @@
       return;
     }
     if (target.hasAttribute('data-close-overlay')) { state.overlay = ''; render(); return; }
-    if (target.hasAttribute('data-start-listening')) { const t = punjabiTracks[0] || baseTracks[0] || state.current; state.queueSeedTrack = t; playTrackObj(t, true); return; }
+    if (target.hasAttribute('data-start-listening')) {
+      const t = punjabiTracks[0] || baseTracks[0] || state.current;
+      state.mix = null; state.mixTracks = []; shuffledSeen.clear();
+      state.queueSeedTrack = t; state.postQueueRecs = []; state.postQueueKey = '';
+      playTrackObj(t, true); return;
+    }
     if (target.dataset.playList !== undefined) {
-      const list = (window.__scempyyLists || {})[target.dataset.playList] || [];
+      const listId = target.dataset.playList;
+      const list = (window.__scempyyLists || {})[listId] || [];
       const t = list[Number(target.dataset.playIdx)];
-      if (t) { state.queueSeedTrack = t; if (state.overlay === 'History') state.overlay = ''; playTrackObj(t, true); }
+      if (t) {
+        if (listId !== 'mix') {
+          state.mix = null;
+          state.mixTracks = [];
+          shuffledSeen.clear();
+          state.postQueueRecs = [];
+          state.postQueueKey = '';
+        }
+        state.queueSeedTrack = t;
+        if (state.overlay === 'History') state.overlay = '';
+        playTrackObj(t, true);
+      }
       return;
     }
     if (target.dataset.playDirect !== undefined) {

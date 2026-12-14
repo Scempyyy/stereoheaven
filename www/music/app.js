@@ -1746,6 +1746,7 @@
   };
 
   const player = () => {
+    if (!state.current) return '';
     const pct = state.durTime > 0 ? Math.min(100, (state.curTime / state.durTime) * 100) : 0;
     const shufTitle = ['Shuffle: OFF', 'Shuffle: Playlist', 'Shuffle: Taste Mix'][state.shuffleMode];
     const repTitle = ['Repeat: OFF', 'Repeat: All', 'Repeat: One'][state.repeatMode];
@@ -1845,6 +1846,7 @@
       return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Add to Playlist"><div class="sheet-head"><div><div class="section-kicker">${esc(state.pendingAddTrack.title)}</div><h2>Add to Playlist</h2></div>${close}</div>${plNames.length ? `<div class="studio-list">${plNames.map(n => { const cnt = (customPlaylists[n] || []).length; return `<button data-add-to-pl="${esc(n)}"><span><strong>${esc(n)}</strong><small>${cnt ? `${cnt} songs` : 'Curated Playlist'}</small></span>${icon('plus', 18)}</button>`; }).join('')}</div>` : '<p class="quick-note">No playlists yet.</p>'}<div style="margin-top:14px;"><button class="primary-button" data-create-pl>+ Create New Playlist</button></div></section></div>`;
     }
     if (state.overlay === 'Now Playing') {
+      if (!state.current) return '';
       const pct = state.durTime > 0 ? Math.min(100, (state.curTime / state.durTime) * 100) : 0;
       const artUrl = thumbOf(state.current);
       const cropStyle = /hqdefault\.jpg/.test(artUrl) ? 'transform:scale(1.34);' : '';
@@ -1881,7 +1883,7 @@
           : esc(l.text);
         return `<button data-lyric-time="${l.time != null ? l.time : ''}" style="text-align:left;background:none;border:0;color:${active ? '#c1aaff' : '#96919c'};font-size:${active ? '17px' : '15px'};font-weight:700;padding:2px 0;">${lineBody}${tr}</button>`;
       }).join('')}</div>` : `<div class="lyrics-empty">♫<h3>No synced lyrics found</h3><p>Try another track or check back later.</p></div>`;
-      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Lyrics"><div class="sheet-head"><div><div class="section-kicker">${esc(state.current.title)}</div><h2>Synced Lyrics</h2></div>${close}</div><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;"><button class="secondary-button" data-lyr-off="-0.5">-0.5s</button><span style="font-size:12px;color:#c1aaff;">Offset: ${state.lyricsOffset.toFixed(1)}s</span><button class="secondary-button" data-lyr-off="0.5">+0.5s</button>${state.lyrics.length ? `<button class="secondary-button" data-lyric-word-mode style="${state.lyricsWordMode ? 'background:#8b5cf6;color:#fff;border-color:#a78bfa;' : ''}">${state.lyricsWordMode ? '1-Word: ON' : '1-Word Mode'}</button><button class="secondary-button" data-lyric-translate>${state.lyricsTranslating ? 'Translating...' : (state.lyricsShowTrans ? 'Original' : 'Translate → EN')}</button><button class="secondary-button" data-lyric-copy style="margin-left:auto;">Copy Quote</button>` : ''}</div>${lyrHtml}</section></div>`;
+      return `<div class="modal-backdrop open" data-backdrop><section class="sheet" role="dialog" aria-modal="true" aria-label="Lyrics"><div class="sheet-head"><div><div class="section-kicker">${esc(state.current?.title || 'Lyrics')}</div><h2>Synced Lyrics</h2></div>${close}</div><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;"><button class="secondary-button" data-lyr-off="-0.5">-0.5s</button><span style="font-size:12px;color:#c1aaff;">Offset: ${state.lyricsOffset.toFixed(1)}s</span><button class="secondary-button" data-lyr-off="0.5">+0.5s</button>${state.lyrics.length ? `<button class="secondary-button" data-lyric-word-mode style="${state.lyricsWordMode ? 'background:#8b5cf6;color:#fff;border-color:#a78bfa;' : ''}">${state.lyricsWordMode ? '1-Word: ON' : '1-Word Mode'}</button><button class="secondary-button" data-lyric-translate>${state.lyricsTranslating ? 'Translating...' : (state.lyricsShowTrans ? 'Original' : 'Translate → EN')}</button><button class="secondary-button" data-lyric-copy style="margin-left:auto;">Copy Quote</button>` : ''}</div>${lyrHtml}</section></div>`;
     }
     if (state.overlay === 'Party Room') {
       const shareUrl = `https://scempyy.me/music/?room=${encodeURIComponent(state.partyRoomCode || 'SCEMPYY')}`;
@@ -3303,7 +3305,7 @@
       return;
     }
     if (t.id === 'p-seek' || t.id === 'm-seek') {
-      const sec = (Number(t.value) / 1000) * (state.durTime || state.current.dur || 180);
+      const sec = (Number(t.value) / 1000) * (state.durTime || state.current?.dur || 180);
       if (nativeStreamActive && window.ScempyyNativeMedia?.seekNative) window.ScempyyNativeMedia.seekNative(sec);
       else if (ytFallbackActive && ytPlayer && ytReady) ytPlayer.seekTo(sec);
       else if (activeDeck.duration) activeDeck.currentTime = sec;

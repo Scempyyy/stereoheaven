@@ -1318,6 +1318,19 @@
   };
 
   // --- Account & Cloud Sync ---
+  const resetSessionState = () => {
+    state.mix = null; state.mixTracks = [];
+    state.postQueueRecs = []; state.postQueueKey = ''; state.queueSeedTrack = null;
+    state.handoffData = null; state.wrappedData = null;
+    state.artistProfile = null; artistResults = [];
+    searchResults = []; state.search = '';
+    state.lyrics = []; state.lyricsTrackKey = ''; state.lyricsTranslated = [];
+    state.listeningStats = {}; state.followedArtists = []; state.pinnedPls = [];
+    state.liked = []; state.queue = []; customPlaylists = {}; state.history = [];
+    state.curTime = 0; state.durTime = 0;
+    state.route = 'home';
+    playBackStack.length = 0; playForwardStack.length = 0; shuffledSeen.clear();
+  };
   const mergeGuestData = (guestLiked, guestPls) => {
     let changed = false;
     if (Array.isArray(guestLiked)) {
@@ -2737,6 +2750,7 @@
         const d = await r.json();
         state.acctBusy = false;
         if (r.ok && d.token) {
+          resetSessionState();
           state.userToken = d.token; state.userName = d.username || u; state.acctErr = '';
           if (dob) { state.userDob = dob; localStorage.setItem('scempyy_user_dob', dob); }
           if (gender) { state.userGender = gender; localStorage.setItem('scempyy_user_gender', gender); }
@@ -2748,6 +2762,7 @@
           try { window.ScempyyNativeMedia?.saveAuth?.(state.userToken, state.userName, state.userEmail || ''); } catch {}
           await syncAccountPull(guestLiked, guestPls);
           fetchSessions();
+          if (state.current) fetchPostQueueRecs(true);
           state.overlay = target.dataset.auth === 'register' ? 'TastePicker' : '';
           render(); toast(`Welcome, ${state.userName}`);
         } else { state.acctErr = d.error || 'Auth failed'; render(); }
@@ -2853,11 +2868,12 @@
       try { window.ScempyyNativeMedia?.stop?.(); } catch {}
       state.userToken = ''; state.userName = ''; state.userEmail = ''; state.sessionsList = []; state.authMode = 'login';
       state.userAvatar = ''; state.userDob = ''; state.userGender = ''; state.userLang = ''; state.linkedOAuth = [];
-      state.tastePrefs = { genres: [], artists: [], songs: [] }; state.postQueueRecs = []; state.postQueueKey = '';
-      state.queueSeedTrack = null; state.search = ''; state.searchResults = []; state.route = 'home';
-      state.liked = []; state.queue = []; customPlaylists = {}; state.pinnedPls = []; state.history = [];
+      state.tastePrefs = { genres: [], artists: [], songs: [] };
+      state.current = null;
+      state.overlay = '';
+      resetSessionState();
       saveLocal();
-      ['scempyy_user_tok', 'scempyy_user_token', 'scempyy_user_name', 'scempyy_user_email', 'scempyy_user_avatar', 'scempyy_user_dob', 'scempyy_user_gender', 'scempyy_user_lang', 'scempyy_taste_prefs', 'scempyy_taste_done'].forEach(k => localStorage.removeItem(k));
+      ['scempyy_user_tok', 'scempyy_user_token', 'scempyy_user_name', 'scempyy_user_email', 'scempyy_user_avatar', 'scempyy_user_dob', 'scempyy_user_gender', 'scempyy_user_lang', 'scempyy_taste_prefs', 'scempyy_taste_done', 'scempyy_current', 'scempyy_cur_time'].forEach(k => localStorage.removeItem(k));
       try { window.ScempyyNativeMedia?.clearAuth?.(); } catch {}
       try { sessionStorage.removeItem('scempyy_unlocked_pls'); } catch {}
       render(); toast('Logged out'); return;
@@ -3261,6 +3277,7 @@
   };
   window.__handleOAuthReturn = async (oaTok, oaUser) => {
     if (!oaTok || !oaUser) return;
+    resetSessionState();
     state.userToken = oaTok;
     state.userName = oaUser;
     localStorage.setItem('scempyy_user_tok', oaTok);
@@ -3269,6 +3286,8 @@
     localStorage.setItem('scempyy_auth_seen', '1');
     try { window.ScempyyNativeMedia?.saveAuth?.(oaTok, oaUser, state.userEmail || ''); } catch {}
     await syncAccountPull();
+    fetchSessions();
+    if (state.current) fetchPostQueueRecs(true);
     state.overlay = (!localStorage.getItem('scempyy_taste_done') && !state.liked.length) ? 'TastePicker' : '';
     render();
     toast(`Signed in as ${oaUser}`);

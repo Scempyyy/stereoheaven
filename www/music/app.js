@@ -1387,6 +1387,11 @@
         if (typeof prof.dob === 'string' && prof.dob) { state.userDob = prof.dob; localStorage.setItem('scempyy_user_dob', prof.dob); }
         if (typeof prof.gender === 'string' && prof.gender) { state.userGender = prof.gender; localStorage.setItem('scempyy_user_gender', prof.gender); }
         if (typeof prof.lang === 'string' && prof.lang) { state.userLang = prof.lang; localStorage.setItem('scempyy_user_lang', prof.lang); }
+        if (prof.taste_prefs && typeof prof.taste_prefs === 'object') { state.tastePrefs = prof.taste_prefs; localStorage.setItem('scempyy_taste_prefs', JSON.stringify(prof.taste_prefs)); }
+        if (prof.playlist_covers && typeof prof.playlist_covers === 'object') state.playlistCovers = prof.playlist_covers;
+        if (Array.isArray(prof.followed_artists)) state.followedArtists = prof.followed_artists;
+        if (Array.isArray(prof.pinned_pls)) state.pinnedPls = prof.pinned_pls;
+        if (prof.listening_stats && typeof prof.listening_stats === 'object') state.listeningStats = prof.listening_stats;
         const ho = d.handoff || prof.handoff;
         if (ho && ho.track && (!state.current || ho.device !== deviceLabel())) state.handoffData = ho;
         const merged = (guestLiked || guestPls) ? mergeGuestData(guestLiked, guestPls) : false;
@@ -1428,7 +1433,21 @@
       await fetch(`${API_BASE}/api/music/auth/sync`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.userToken}` },
-        body: JSON.stringify({ liked: state.liked, queue: state.queue, custom_playlists: customPlaylists, ...(handoff ? { handoff } : {}), ...(state.userAvatar ? { avatar: state.userAvatar } : {}), ...(state.userDob ? { dob: state.userDob } : {}), ...(state.userGender ? { gender: state.userGender } : {}), ...(state.userLang ? { lang: state.userLang } : {}) })
+        body: JSON.stringify({
+          liked: state.liked,
+          queue: state.queue,
+          custom_playlists: customPlaylists,
+          taste_prefs: state.tastePrefs,
+          playlist_covers: state.playlistCovers,
+          followed_artists: state.followedArtists,
+          pinned_pls: state.pinnedPls,
+          listening_stats: state.listeningStats,
+          ...(handoff ? { handoff } : {}),
+          ...(state.userAvatar ? { avatar: state.userAvatar } : {}),
+          ...(state.userDob ? { dob: state.userDob } : {}),
+          ...(state.userGender ? { gender: state.userGender } : {}),
+          ...(state.userLang ? { lang: state.userLang } : {})
+        })
       });
     } catch {}
   };
@@ -2779,7 +2798,12 @@
         });
         const d = await r.json();
         state.acctBusy = false;
-        if (r.ok) { state.userEmail = d.email || ''; localStorage.setItem('scempyy_user_email', state.userEmail); state.acctMsg = 'Recovery email saved'; }
+        if (r.ok) {
+          state.userEmail = d.email || '';
+          localStorage.setItem('scempyy_user_email', state.userEmail);
+          try { window.ScempyyNativeMedia?.saveAuth?.(state.userToken, state.userName, state.userEmail); } catch {}
+          state.acctMsg = 'Recovery email saved';
+        }
         else state.acctErr = d.error || 'Save failed';
       } catch { state.acctBusy = false; state.acctErr = 'Network error'; }
       render(); return;
@@ -3188,17 +3212,17 @@
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
           const c = document.createElement('canvas');
-          c.width = 160; c.height = 160;
+          c.width = 128; c.height = 128;
           const ctx = c.getContext('2d');
           const s = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 160, 160);
-          const dataUrl = c.toDataURL('image/jpeg', 0.8);
+          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128);
+          const dataUrl = c.toDataURL('image/jpeg', 0.72);
           state.userAvatar = dataUrl;
           try { localStorage.setItem('scempyy_user_avatar', dataUrl); } catch {}
-          syncAccountPush();
           render();
+          await syncAccountPush();
           toast('Profile picture updated!');
         };
         img.src = String(reader.result || '');

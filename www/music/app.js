@@ -991,15 +991,25 @@
       const isNoisyLabel = /studios|records|t-series|vlogs|official|channel|entertainment/i.test(cleanArtist) || !cleanArtist || cleanArtist === 'YouTube' || cleanArtist.toLowerCase() === 'unknown';
       const mixHint = (state.route === 'playlist' && state.mix?.title && !/imported|cloud/i.test(state.mix.title)) ? state.mix.title : '';
       const anchorVibes = (anchor.vibes || []).map(v => v.toLowerCase());
+      const caLow = cleanArtist.toLowerCase();
+      const inPunjCat = caLow.length >= 3 && punjabiTracks.some(t => (t.artist || '').toLowerCase().includes(caLow));
+      const baseMatch = caLow.length >= 3 ? baseTracks.find(t => (t.artist || '').toLowerCase().includes(caLow)) : null;
+      const effVibes = anchorVibes.length ? anchorVibes : (inPunjCat ? ['punjabi'] : (baseMatch?.vibes || []).map(v => v.toLowerCase()));
       const aLow = `${cleanArtist} ${cleanTitle} ${mixHint}`.toLowerCase();
-      const vibeQuery = anchorVibes.includes('punjabi') || /diljit|aujla|ap dhillon|shubh|moose|arjan|guru|amrinder|babbu|satinder/i.test(aLow)
-        ? 'Punjabi hits Karan Aujla AP Dhillon Shubh'
-        : (anchorVibes.includes('dhh') || /emiway|kr\$na|krsna|seedhe|raftaar|divine|karma|talha|ikka|badshah|mc stan/i.test(aLow)
+      const isPunj = effVibes.includes('punjabi') || inPunjCat || /diljit|aujla|ap dhillon|shubh|moose|arjan|guru|amrinder|babbu|satinder|talwiinder|prem dhillon|navaan|cheema|harkirat|parmish|garry sandhu|jass manak|mankirt|jordan sandhu|ammy virk|gippy|jazzy|sharry|tarsem|ranjit bawa|prabh gill|b praak|jaani|harrdy|bohemia|imran khan|riar saab|prophec|pav dharia|bilal saeed|nooran|punjabi|\b(jatt|pind|yaar|kudi|munde|gaddi|tainu|mainu|sanu|nakhre|akhiyan|wakhra|sohniye|rabba|gallan)\b/i.test(aLow);
+      const isDhh = !isPunj && (effVibes.includes('dhh') || /emiway|kr\$na|krsna|seedhe|raftaar|divine|karma|talha|ikka|badshah|mc stan|king|bella|paradox|panther|yungsta|raga|mc square/i.test(aLow));
+      const isHindi = !isPunj && !isDhh && (/arijit|pritam|shreya|atif|jubin|darshan|armaan|vishal|amit trivedi|mohit chauhan|kk\b|sonu nigam|rahat|nusrat|ankit tiwari|tulsi kumar|neha kakkar|sachin-jigar|\b(dil|ishq|pyaar|tere|mere|tu|hum|tum|khuda|zindagi|mohabbat)\b/i.test(aLow));
+      const isLofi = !isPunj && !isDhh && (effVibes.includes('lofi') || /anuv|prateek|lofi|mitraz|zaeden|when chai met toast|local train|oaff/i.test(aLow));
+      const vibeQuery = isPunj
+        ? 'Punjabi Pop hits Karan Aujla Diljit Dosanjh Shubh Talwiinder'
+        : (isDhh
           ? 'Desi Hip Hop Seedhe Maut KR$NA Raftaar Divine'
-          : (anchorVibes.includes('lofi') || /anuv|prateek|lofi|mitraz|zaeden/i.test(aLow)
-            ? 'Indian Indie Lofi Anuv Jain Prateek Kuhad'
-            : (mixHint || `${cleanTitle} radio hits`)));
-      const q1 = !isNoisyLabel ? (force ? `${cleanArtist} similar songs` : `${cleanTitle} ${cleanArtist} radio`) : (mixHint || `${cleanTitle} song`);
+          : (isLofi
+            ? 'Indian Indie Lofi Anuv Jain Prateek Kuhad Mitraz'
+            : (isHindi
+              ? 'Bollywood Hindi Hits Arijit Singh Pritam Atif Aslam'
+              : (mixHint || `${cleanArtist} similar artists`))));
+      const q1 = !isNoisyLabel ? `${cleanArtist} top songs` : (mixHint || `${cleanTitle} song`);
       const q2 = force && secondArtist ? `${secondArtist} hits` : vibeQuery;
       const [r1, r2] = await Promise.all([
         fetch(`${API_BASE}/api/music/search?q=${encodeURIComponent(q1)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null),
@@ -1007,7 +1017,8 @@
       ]);
       const localVibePool = [...punjabiTracks, ...baseTracks].filter(t => {
         if (!t || !t.artist) return false;
-        if (anchorVibes.length && Array.isArray(t.vibes) && t.vibes.some(v => anchorVibes.includes(v.toLowerCase()))) return true;
+        if (isPunj) return punjabiTracks.includes(t) || (t.vibes || []).includes('punjabi');
+        if (effVibes.length && Array.isArray(t.vibes) && t.vibes.some(v => effVibes.includes(v.toLowerCase()))) return true;
         return false;
       }).sort(() => Math.random() - 0.5).slice(0, 12);
       const list = [

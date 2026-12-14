@@ -301,6 +301,14 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public void setRepeatMode(int mode) {
+            Intent i = new Intent(MainActivity.this, MediaPlaybackService.class);
+            i.setAction(MediaPlaybackService.ACTION_SET_REPEAT_MODE);
+            i.putExtra("repeatMode", mode);
+            startService(i);
+        }
+
+        @JavascriptInterface
         public void saveAuth(String token, String username, String email) {
             getSharedPreferences("ScempyyAuthPrefs", MODE_PRIVATE).edit()
                     .putString("token", token != null ? token : "")

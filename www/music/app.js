@@ -1373,10 +1373,11 @@
     state.artistProfile = null; artistResults = [];
     searchResults = []; state.search = '';
     state.lyrics = []; state.lyricsTrackKey = ''; state.lyricsTranslated = [];
-    state.listeningStats = {}; state.followedArtists = []; state.pinnedPls = [];
+    state.listeningStats = {}; state.followedArtists = []; state.pinnedPls = []; state.playlistCovers = {};
     state.liked = []; state.queue = []; customPlaylists = {}; state.history = [];
     state.curTime = 0; state.durTime = 0;
     state.route = 'home';
+    lastNativeQueueSig = ''; shuffledPoolOrder = []; shuffledPoolSig = '';
     playBackStack.length = 0; playForwardStack.length = 0; shuffledSeen.clear();
   };
   const mergeGuestData = (guestLiked, guestPls) => {
@@ -2381,6 +2382,7 @@
     }
     if (target.hasAttribute('data-repeat')) {
       state.repeatMode = (state.repeatMode + 1) % 3;
+      try { window.ScempyyNativeMedia?.setRepeatMode?.(state.repeatMode); } catch {}
       saveLocal(); render();
       toast(['Repeat OFF', 'Repeat All', 'Repeat One'][state.repeatMode]);
       return;

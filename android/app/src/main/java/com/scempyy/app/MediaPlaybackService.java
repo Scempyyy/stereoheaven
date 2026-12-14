@@ -57,6 +57,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
     public static final String ACTION_CMD_NEXT = "com.scempyy.app.ACTION_CMD_NEXT";
     public static final String ACTION_CMD_PREV = "com.scempyy.app.ACTION_CMD_PREV";
     public static final String ACTION_SET_SLEEP_EOT = "com.scempyy.app.ACTION_SET_SLEEP_EOT";
+    public static final String ACTION_SET_REPEAT_MODE = "com.scempyy.app.ACTION_SET_REPEAT_MODE";
     public static final String ACTION_STOP = "com.scempyy.app.ACTION_STOP";
 
     private MediaSessionCompat mediaSession;
@@ -73,6 +74,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
     private boolean nativePrepared = false;
     private volatile boolean nativeShouldPlay = true;
     private volatile boolean sleepEndOfTrack = false;
+    private volatile int repeatMode = 0;
     private float nativeVolume = 0.9f;
     private float nativeSpeed = 1.0f;
     private long pendingSeekMs = 0L;
@@ -401,6 +403,9 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
             case ACTION_SET_SLEEP_EOT:
                 sleepEndOfTrack = intent.getBooleanExtra("enabled", false);
                 break;
+            case ACTION_SET_REPEAT_MODE:
+                repeatMode = intent.getIntExtra("repeatMode", 0);
+                break;
             case ACTION_CMD_PLAY_PAUSE:
                 if (nativePlayer != null) { if (currentIsPlaying) nativePause(); else nativePlay(); }
                 else MainActivity.dispatchMediaAction(currentIsPlaying ? "pause" : "play", 0);
@@ -491,6 +496,13 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
                     MainActivity.dispatchMediaAction("sleep_stop", 0);
                     return;
                 }
+                if (repeatMode == 2) {
+                    try {
+                        nativeSeek(0L);
+                        nativePlay();
+                        return;
+                    } catch (Exception ignored) {}
+                }
                 updatePlaybackState();
                 if (!nativeQueue.isEmpty()) {
                     nativeSkip(1);
@@ -560,6 +572,10 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat {
     }
 
     private void nativeSkip(int dir) {
+        if (dir < 0 && currentPositionMs > 3000L && nativePlayer != null) {
+            nativeSeek(0L);
+            return;
+        }
         if (nativeQueue.isEmpty()) {
             MainActivity.dispatchMediaAction(dir > 0 ? "next" : "prev", 0);
             return;

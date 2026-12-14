@@ -47,7 +47,7 @@
 
   const state = {
     route: location.hash.slice(2) || 'home',
-    current: loadJSON('scempyy_now_playing', loadJSON('scempyy_last_track', { yt: 'm8lM_vP0T_c', title: 'With You', artist: 'AP Dhillon', image: images.portrait, dur: 155 })),
+    current: loadJSON('scempyy_now_playing', loadJSON('scempyy_last_track', null)),
     queue: loadJSON('scempyy_queue', []),
     liked: loadJSON('scempyy_liked', []),
     history: loadJSON('scempyy_history', []),
@@ -1357,8 +1357,6 @@
     const isAutoStuffedQueue = arr => Array.isArray(arr) && arr.length === 5 && arr.map(x => x?.title).join('|') === '8 Saal|Focus|Haq hai|Machayenge|Firse Machayenge';
     if (isAutoStuffedQueue(state.queue)) { state.queue = []; saveLocal(); }
     if (baseTracks.length) {
-      const fallbackTrack = state.tastePrefs?.songs?.[0] || state.liked?.[0] || punjabiTracks[0] || baseTracks[0];
-      if (!state.current || !state.current.yt) state.current = { ...fallbackTrack, image: thumbOf(fallbackTrack) };
       const preTracks = state.current?.yt ? [state.current] : baseTracks.slice(0, 2);
       preTracks.forEach(t => resolveStream(t).catch(() => {}));
     }

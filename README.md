@@ -22,6 +22,7 @@
 - **Party Aux DJ:** https://scempyy.me/music/party/
 - **Portfolio:** https://scempyy.me/
 - **Report Bugs / Feature Requests:** https://github.com/Scempyyy/stereoheaven/issues
+- **Version History & Changelog:** [CHANGELOG.md](CHANGELOG.md) · [GitHub Releases](https://github.com/Scempyyy/stereoheaven/releases)
 - **Business & Feedback:** `business.scempyy@outlook.com`
 
 ---

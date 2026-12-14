@@ -1273,10 +1273,13 @@
     baseTracks = Array.isArray(main) ? main : (main.tracks || []);
     punjabiTracks = Array.isArray(punj) ? punj : (punj.tracks || []);
     maaTracks = Array.isArray(maa) ? maa : (maa.tracks || []);
+    const isAutoStuffedQueue = arr => Array.isArray(arr) && arr.length === 5 && arr.map(x => x?.title).join('|') === '8 Saal|Focus|Haq hai|Machayenge|Firse Machayenge';
+    if (isAutoStuffedQueue(state.queue)) { state.queue = []; saveLocal(); }
     if (baseTracks.length) {
-      if (!state.current || !state.current.yt) state.current = { ...baseTracks[0], image: thumbOf(baseTracks[0]) };
-      if (!state.queue.length) state.queue = baseTracks.slice(1, 6);
-      baseTracks.slice(0, 2).forEach(t => resolveStream(t).catch(() => {}));
+      const fallbackTrack = state.tastePrefs?.songs?.[0] || state.liked?.[0] || punjabiTracks[0] || baseTracks[0];
+      if (!state.current || !state.current.yt) state.current = { ...fallbackTrack, image: thumbOf(fallbackTrack) };
+      const preTracks = state.current?.yt ? [state.current] : baseTracks.slice(0, 2);
+      preTracks.forEach(t => resolveStream(t).catch(() => {}));
     }
     if (state.userToken) syncAccountPull();
     if (state.partyRoomCode) startPartyPolling();
@@ -1330,7 +1333,10 @@
         if (d.username) { state.userName = d.username; localStorage.setItem('scempyy_user_name', d.username); }
         if (typeof prof.email === 'string') { state.userEmail = prof.email; localStorage.setItem('scempyy_user_email', prof.email); }
         if (Array.isArray(prof.liked)) state.liked = prof.liked;
-        if (Array.isArray(prof.queue)) state.queue = prof.queue;
+        if (Array.isArray(prof.queue)) {
+          const isAuto = prof.queue.length === 5 && prof.queue.map(x => x?.title).join('|') === '8 Saal|Focus|Haq hai|Machayenge|Firse Machayenge';
+          state.queue = isAuto ? [] : prof.queue;
+        }
         if (prof.custom_playlists) customPlaylists = prof.custom_playlists;
         if (Array.isArray(prof.linked_oauth)) state.linkedOAuth = prof.linked_oauth;
         if (typeof prof.avatar === 'string' && prof.avatar) { state.userAvatar = prof.avatar; localStorage.setItem('scempyy_user_avatar', prof.avatar); }
@@ -1462,7 +1468,8 @@
         }
       });
     }
-    const jump = [...state.history.slice(-4).reverse(), ...tasteTracks, ...baseTracks.slice(0, 4)].slice(0, 4);
+    const diversePool = [...punjabiTracks, ...baseTracks].filter((t, i, arr) => arr.findIndex(x => x.artist === t.artist) === i);
+    const jump = [...state.history.slice(-4).reverse(), ...state.liked.slice(0, 4), ...tasteTracks, ...diversePool].filter((t, i, arr) => t && arr.findIndex(x => isSameTrack(x, t)) === i).slice(0, 4);
     window.__scempyyLists = window.__scempyyLists || {};
     window.__scempyyLists['jump'] = jump;
     const ho = state.handoffData && state.handoffData.track ? `<div class="handoff-banner" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin-bottom:16px;border-radius:14px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.35);"><div><small style="color:var(--accent,#c4b5fd);font-weight:700;letter-spacing:.06em;text-transform:uppercase;">CONTINUE FROM ${esc(state.handoffData.device || 'OTHER DEVICE')}</small><div style="font-weight:700;margin-top:2px;">${esc(state.handoffData.track.title)} · ${esc(state.handoffData.track.artist)}</div></div><button class="primary-button" data-handoff-resume style="flex-shrink:0;">${icon('play', 14)} Resume (${fmtTime(state.handoffData.pos || 0)})</button></div>` : '';

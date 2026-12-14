@@ -990,22 +990,30 @@
     try {
       const isNoisyLabel = /studios|records|t-series|vlogs|official|channel|entertainment/i.test(cleanArtist) || !cleanArtist || cleanArtist === 'YouTube' || cleanArtist.toLowerCase() === 'unknown';
       const mixHint = (state.route === 'playlist' && state.mix?.title && !/imported|cloud/i.test(state.mix.title)) ? state.mix.title : '';
-      const queries = !isNoisyLabel
-        ? [cleanArtist, `${cleanArtist} hits`, secondArtist || `${cleanTitle} song`, `${cleanArtist} chill`]
-        : [mixHint || `${cleanTitle} song`, `${cleanTitle} similar`, 'Desi Hip Hop'];
-      const q1 = force ? queries[pqRefreshCount % queries.length] : queries[0];
-      const q2 = force ? queries[(pqRefreshCount + 1) % queries.length] : '';
+      const anchorVibes = (anchor.vibes || []).map(v => v.toLowerCase());
+      const aLow = `${cleanArtist} ${cleanTitle} ${mixHint}`.toLowerCase();
+      const vibeQuery = anchorVibes.includes('punjabi') || /diljit|aujla|ap dhillon|shubh|moose|arjan|guru|amrinder|babbu|satinder/i.test(aLow)
+        ? 'Punjabi hits Karan Aujla AP Dhillon Shubh'
+        : (anchorVibes.includes('dhh') || /emiway|kr\$na|krsna|seedhe|raftaar|divine|karma|talha|ikka|badshah|mc stan/i.test(aLow)
+          ? 'Desi Hip Hop Seedhe Maut KR$NA Raftaar Divine'
+          : (anchorVibes.includes('lofi') || /anuv|prateek|lofi|mitraz|zaeden/i.test(aLow)
+            ? 'Indian Indie Lofi Anuv Jain Prateek Kuhad'
+            : (mixHint || `${cleanTitle} radio hits`)));
+      const q1 = !isNoisyLabel ? (force ? `${cleanArtist} similar songs` : `${cleanTitle} ${cleanArtist} radio`) : (mixHint || `${cleanTitle} song`);
+      const q2 = force && secondArtist ? `${secondArtist} hits` : vibeQuery;
       const [r1, r2] = await Promise.all([
         fetch(`${API_BASE}/api/music/search?q=${encodeURIComponent(q1)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null),
-        q2
-          ? fetch(`${API_BASE}/api/music/search?q=${encodeURIComponent(q2)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null)
-          : ((!isNoisyLabel && cleanTitle)
-            ? fetch(`${API_BASE}/api/music/artist?name=${encodeURIComponent(cleanArtist)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null)
-            : (mixHint ? fetch(`${API_BASE}/api/music/search?q=${encodeURIComponent(mixHint)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null)))
+        fetch(`${API_BASE}/api/music/search?q=${encodeURIComponent(q2)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null)
       ]);
+      const localVibePool = [...punjabiTracks, ...baseTracks].filter(t => {
+        if (!t || !t.artist) return false;
+        if (anchorVibes.length && Array.isArray(t.vibes) && t.vibes.some(v => anchorVibes.includes(v.toLowerCase()))) return true;
+        return false;
+      }).sort(() => Math.random() - 0.5).slice(0, 12);
       const list = [
+        ...((r2 && (r2.tracks || r2.results)) || []),
         ...((r1 && (r1.results || r1.tracks)) || []),
-        ...((r2 && (r2.tracks || r2.results)) || [])
+        ...localVibePool
       ];
       if (force) list.sort(() => Math.random() - 0.5);
       // Prioritize Spotify/JioSaavn clean tracks over raw YouTube video titles
@@ -1015,8 +1023,11 @@
         return sA - sB;
       });
       const baseName = s => String(s || '').toLowerCase().replace(/\(.*?\)|\[.*?\]|eclipsa.*|audio|remix|slowed|reverb/gi, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      const primaryArtistKey = s => String(s || '').split(',')[0].toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
       const seen = new Set([anchor.yt, state.current?.yt, ...state.queue.map(q => q.yt)].filter(Boolean));
       const seenNames = new Set([baseName(anchor.title), baseName(state.current?.title)]);
+      const artistCounts = {};
+      const seedArtKey = primaryArtistKey(cleanArtist);
       const cleanTitleLow = cleanTitle.toLowerCase();
       const clean = [];
       const fallback = [];
@@ -1029,9 +1040,13 @@
         if (seenNames.has(tn) || (bn && seenNames.has(bn))) continue;
         if (cleanTitleLow.length >= 4 && tn.includes(cleanTitleLow)) continue;
         if (tr.yt && seen.has(tr.yt)) continue;
+        const ak = primaryArtistKey(tr.artist);
+        const cap = (ak && ak === seedArtKey) ? 1 : 2;
+        if (ak && (artistCounts[ak] || 0) >= cap) continue;
         if (tr.yt) seen.add(tr.yt);
         seenNames.add(tn);
         if (bn) seenNames.add(bn);
+        if (ak) artistCounts[ak] = (artistCounts[ak] || 0) + 1;
         if (force && (prevShown.has(tr.yt) || prevShown.has(tn))) fallback.push(tr);
         else clean.push(tr);
         if (clean.length >= 10) break;

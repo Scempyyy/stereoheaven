@@ -60,9 +60,9 @@
 @keyframes shSheetRight{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
 @keyframes shSheetUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
 @keyframes shToastPop{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
-.modal-backdrop.open{animation:shFadeIn .16s ease-out}
-.modal-backdrop.open .sheet{animation:shSheetRight .2s cubic-bezier(.22,1,.36,1)}
-@media(max-width:760px){.modal-backdrop.open .sheet{animation:shSheetUp .22s cubic-bezier(.22,1,.36,1)}}
+.modal-backdrop.open.anim-in{animation:shFadeIn .16s ease-out}
+.modal-backdrop.open.anim-in .sheet{animation:shSheetRight .2s cubic-bezier(.22,1,.36,1)}
+@media(max-width:760px){.modal-backdrop.open.anim-in .sheet{animation:shSheetUp .22s cubic-bezier(.22,1,.36,1)}}
 .toast:not([hidden]){animation:shToastPop .18s ease-out}
 @keyframes shPageIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
 .content.page-anim{animation:shPageIn .18s cubic-bezier(.22,1,.36,1)}
@@ -76,8 +76,16 @@
 .stats-insight{min-width:148px;max-width:165px;background:linear-gradient(155deg,#251f33,#15141b);border:1px solid #352e46;border-radius:14px;padding:12px;flex-shrink:0;display:flex;flex-direction:column;gap:8px}
 .stats-insight img{width:100%;aspect-ratio:1;border-radius:8px;object-fit:cover}
 .stats-insight strong{font-size:12px;line-height:1.3}
-.modal-backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(4,3,8,0.82)!important}
-.mobile-topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0b0b0ef7!important}
+*{-webkit-tap-highlight-color:transparent}
+button:focus,a:focus,input:focus{outline:none}
+.modal-backdrop,.mobile-topbar,.library-actions{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.modal-backdrop{background:rgba(4,3,8,0.82)!important}
+.mobile-topbar{background:#0b0b0ef7!important}
+.now-art{background:#181520}
+.icon-button{position:relative}
+.icon-button.ctrl-active{color:#c2a7ff!important}
+.icon-button.ctrl-active::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#c2a7ff}
+.icon-button sup{position:absolute;top:5px;right:4px;font-size:9px;font-weight:800;line-height:1;color:#c2a7ff}
 .studio-list>button{gap:10px}
 .studio-list>button>span:first-child{min-width:0;flex:1;overflow:hidden}
 .studio-list>button>span:first-child strong,.studio-list>button>span:first-child small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
